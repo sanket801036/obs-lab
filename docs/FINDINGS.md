@@ -215,3 +215,78 @@ to WARNING. Their warnings and errors still come through.
 
 **The lesson.** Library loggers default to useful-once, noise-forever. Setting
 third-party log levels is part of configuring logging, not an optimisation.
+
+---
+
+## 10. A blocking Redis call in an async middleware, on every request
+
+**The most expensive bug in the lab, and entirely self-inflicted.**
+
+**What happened.** Under a modest 12 req/s the whole stack fell over: the load
+generator could only achieve ~1-2 req/s, average latency was 3-10 seconds,
+and requests failed with `TimeoutError` and 503s. No fault was injected.
+Postgres was idle: longest query 5.8 ms, connection pools at 0%. Host CPU 70%
+across 4 cores, with no single container above 0.40 cores.
+
+So nothing was busy and nothing was waiting on the database. The time was
+going somewhere else.
+
+**Why.** `chaos.get_all()` is called on every request from inside the
+`async` observability middleware, and the first version of it did this:
+
+```python
+def _client() -> redis.Redis:
+    return redis.Redis.from_url(REDIS_URL, ...)   # a NEW client per call
+
+def get_all() -> dict:
+    raw = _client().get(_KEY)                     # blocking I/O
+```
+
+Two faults in four lines:
+
+1. **A new TCP connection per request.** `from_url` builds a fresh client and
+   pool every time, so nothing was ever reused.
+2. **Blocking I/O inside the event loop.** An `async def` middleware that
+   calls a synchronous Redis client stops the loop for the whole round trip.
+   The service could not overlap anything: every request serialised behind a
+   Redis call.
+
+`/health` and `/ready` paid the same cost, which is why the watchdog's probes
+started timing out and healthy services were restarted.
+
+**Fix.** Two changes, both necessary:
+
+1. One module-level pooled client for the process, instead of one per call.
+2. A background thread refreshes the fault state into memory once a second,
+   and the request path reads that dict. Zero I/O on the hot path. Writes are
+   write-through, so `POST /chaos/{fault}` and the very next request agree.
+
+A fault now takes up to a second to take effect. That is irrelevant for a
+fault you injected by hand, and it is the whole cost of the fix.
+
+**Measured, same load generator, same 12 req/s heavy profile:**
+
+| | Before | After |
+|---|---|---|
+| Requests completed in ~100s | ~140 | 745 |
+| Average latency | 3.1-10.5 s | 137 ms |
+| Failures | `TimeoutError`, 503s | zero |
+
+Roughly a 23x improvement in latency, and the service finally reaches the
+offered load.
+
+**The lesson, and why it is a good interview answer.** All four golden signals
+pointed away from the cause. Traffic was low, errors were a symptom, latency
+said "slow" without saying where, and saturation metrics were clean *because
+the resource being exhausted was the event loop, and nothing was measuring
+it*. The clue was the shape: slow, with nothing busy. That means waiting -
+and the only thing left to wait on, once the database was ruled out, was the
+application's own concurrency.
+
+Two habits come out of it:
+
+- Never call a synchronous client from an `async` function. If a library has
+  no async version, push the call to a thread pool - or, better, get it off
+  the request path entirely.
+- Anything on the hot path should be measured. A per-request Redis call that
+  nothing graphed was invisible until load made it obvious.
