@@ -1,0 +1,91 @@
+# Custom metrics for postgres_exporter. The built-in collectors cover
+# connections, transactions and table stats; these add the three things this
+# lab's incidents actually need.
+
+# Blocked sessions. This single metric is what turns the shared-database
+# lock incident from a mystery into a two-second diagnosis: orders is
+# throwing 503s and pg_blocked_sessions is non-zero, so someone else holds
+# the lock. Without it you are reading application logs for twenty minutes.
+pg_blocking:
+  query: |
+    SELECT
+      count(*) FILTER (WHERE cardinality(pg_blocking_pids(pid)) > 0) AS blocked_sessions,
+      coalesce(max(extract(epoch FROM (now() - query_start)))
+               FILTER (WHERE cardinality(pg_blocking_pids(pid)) > 0), 0) AS longest_block_seconds
+    FROM pg_stat_activity
+    WHERE datname = current_database()
+  master: true
+  metrics:
+    - blocked_sessions:
+        usage: GAUGE
+        description: Sessions currently waiting on a lock held by another session
+    - longest_block_seconds:
+        usage: GAUGE
+        description: How long the longest-blocked session has been waiting
+
+# Session states. idle_in_transaction is the one to watch: a session that
+# opened a transaction and wandered off holds its locks and its snapshot,
+# which blocks writers and stops vacuum.
+pg_activity_states:
+  query: |
+    SELECT
+      count(*) FILTER (WHERE state = 'active')                        AS active,
+      count(*) FILTER (WHERE state = 'idle')                          AS idle,
+      count(*) FILTER (WHERE state = 'idle in transaction')           AS idle_in_transaction,
+      count(*) FILTER (WHERE wait_event_type = 'Lock')                AS waiting_on_lock,
+      coalesce(max(extract(epoch FROM (now() - query_start)))
+               FILTER (WHERE state = 'active'), 0)                    AS longest_active_seconds
+    FROM pg_stat_activity
+    WHERE datname = current_database()
+  master: true
+  metrics:
+    - active:
+        usage: GAUGE
+        description: Sessions running a query right now
+    - idle:
+        usage: GAUGE
+        description: Idle sessions
+    - idle_in_transaction:
+        usage: GAUGE
+        description: Sessions holding an open transaction while doing nothing
+    - waiting_on_lock:
+        usage: GAUGE
+        description: Sessions blocked on a lock
+    - longest_active_seconds:
+        usage: GAUGE
+        description: Runtime of the longest currently running query
+
+# Top statements by total time. pg_stat_statements normalises the query text,
+# so these are statement *shapes*, which is what you want -- one slow shape
+# called 10,000 times is the real problem, not one slow call.
+pg_statements_top:
+  query: |
+    SELECT
+      left(regexp_replace(query, '\s+', ' ', 'g'), 90) AS statement,
+      calls,
+      total_exec_time  AS total_time_ms,
+      mean_exec_time   AS mean_time_ms,
+      rows             AS rows_returned
+    FROM pg_stat_statements s
+    JOIN pg_database d ON d.oid = s.dbid
+    WHERE d.datname = current_database()
+      AND query NOT LIKE '%pg_stat_statements%'
+    ORDER BY total_exec_time DESC
+    LIMIT 10
+  master: true
+  metrics:
+    - statement:
+        usage: LABEL
+        description: Normalised statement text
+    - calls:
+        usage: COUNTER
+        description: Times this statement shape has been executed
+    - total_time_ms:
+        usage: COUNTER
+        description: Total execution time for this statement shape
+    - mean_time_ms:
+        usage: GAUGE
+        description: Mean execution time for this statement shape
+    - rows_returned:
+        usage: COUNTER
+        description: Rows returned by this statement shape

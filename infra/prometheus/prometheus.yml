@@ -1,0 +1,189 @@
+# obs-lab Prometheus.
+#
+# Scrape interval is 15s everywhere. That number is not cosmetic: it sets the
+# floor for every rate() window you can write. rate() needs at least two
+# samples, so a 1m window over a 15s scrape has 4 points -- workable. Anything
+# below 4x the scrape interval gives you empty graphs and a confusing
+# afternoon, which is why the dashboards here all use [5m] or more.
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: obs-lab
+    env: lab
+
+# Alert rules are loaded from here. Empty until Phase 4 -- a glob that matches
+# nothing is not an error.
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+      path_prefix: /alertmanager
+
+scrape_configs:
+  # ------------------------------------------------------------- Prometheus
+  - job_name: prometheus
+    metrics_path: /prometheus/metrics
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # -------------------------------------------------- the 12 app services
+  #
+  # Note what is deliberately NOT here: a `service` label.
+  #
+  # Every app metric already carries service="orders" from obslib. If the
+  # scrape config also set a `service` label, Prometheus would keep the
+  # target's value and rename the one from the application to
+  # `exported_service` -- so half your queries would silently match nothing.
+  # The scraped target owns `instance`; the application owns `service`.
+  - job_name: obs-services
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - api-gateway:8000
+          - auth:8000
+          - users:8000
+          - orders:8000
+          - inventory:8000
+          - payments:8000
+          - notifications:8000
+          - reports:8000
+          - search:8000
+          - scheduler:8000
+          - chaos-controller:8000
+          - watchdog:8000
+    relabel_configs:
+      # instance reads better as "orders" than "orders:8000"
+      - source_labels: [__address__]
+        regex: '([^:]+):\d+'
+        target_label: instance
+        replacement: '$1'
+      - target_label: tier
+        replacement: application
+
+  # ------------------------------------------------------------ host level
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          tier: host
+
+  # Container-level metrics are exported by the watchdog (docker_container_*),
+  # not by cAdvisor -- see the note in docker-compose.yml for why. They arrive
+  # on the obs-services job above, already carrying a `service` label.
+
+  # ---------------------------------------------------------- data stores
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          tier: database
+
+  - job_name: redis
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels:
+          tier: cache
+
+  - job_name: nginx
+    static_configs:
+      - targets: ["nginx-exporter:9113"]
+        labels:
+          tier: edge
+
+  # ---------------------------------------------- black-box availability
+  #
+  # Everything above is white-box: the service describing itself. This job is
+  # the outside view -- can something actually reach the endpoint? You need
+  # both. A service can report itself perfectly healthy while nginx, DNS or
+  # the network makes it unreachable, and only the black-box probe notices.
+  #
+  # The relabel dance below is the standard blackbox pattern and worth being
+  # able to explain:
+  #   __address__ starts as the URL to probe (from static_configs)
+  #   -> copy it into __param_target, the query parameter blackbox reads
+  #   -> copy it into `instance`, so the series is named after the URL
+  #   -> then overwrite __address__ with the *exporter*, which is what
+  #      Prometheus actually connects to
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://api-gateway:8000/health
+          - http://auth:8000/health
+          - http://users:8000/health
+          - http://orders:8000/health
+          - http://inventory:8000/health
+          - http://payments:8000/health
+          - http://notifications:8000/health
+          - http://reports:8000/health
+          - http://search:8000/health
+          - http://scheduler:8000/health
+          - http://nginx:80/health
+        labels:
+          tier: probe
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # The readiness probe is a separate job because it means something
+  # different: ready=false is "do not send me traffic", not "I am down".
+  - job_name: blackbox-ready
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://api-gateway:8000/ready
+          - http://auth:8000/ready
+          - http://users:8000/ready
+          - http://orders:8000/ready
+          - http://inventory:8000/ready
+          - http://payments:8000/ready
+          - http://notifications:8000/ready
+          - http://reports:8000/ready
+          - http://search:8000/ready
+          - http://scheduler:8000/ready
+        labels:
+          tier: probe
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # TLS from the outside, including certificate expiry
+  - job_name: blackbox-tls
+    metrics_path: /probe
+    params:
+      module: [https_2xx_insecure]
+    static_configs:
+      - targets: ["https://nginx:443/api/status"]
+        labels:
+          tier: probe
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: blackbox-exporter
+    static_configs:
+      - targets: ["blackbox-exporter:9115"]
+        labels:
+          tier: probe

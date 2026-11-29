@@ -1,0 +1,16 @@
+apiVersion: 1
+
+providers:
+  - name: obs-lab
+    orgId: 1
+    folder: obs-lab
+    type: file
+    disableDeletion: false
+    # allowUiUpdates lets you edit a panel in the browser to try something out.
+    # The file on disk stays the source of truth: restart Grafana and your
+    # experiment is gone. Edit the JSON when you want it to stick.
+    allowUiUpdates: true
+    updateIntervalSeconds: 20
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

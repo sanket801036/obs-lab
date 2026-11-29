@@ -1,0 +1,18 @@
+# Normalise to LF in the repository and in the working tree.
+#
+# This matters here, not just cosmetically: shell scripts and the config files
+# that get bind-mounted into containers must have LF endings. With CRLF,
+# make-certs.sh fails with "bad interpreter: no such file or directory" and
+# nginx.conf fails to parse -- both with errors that point nowhere near the
+# real cause.
+* text=auto eol=lf
+
+# PowerShell and batch stay CRLF, which is their convention on Windows.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.ico binary

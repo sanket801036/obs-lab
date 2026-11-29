@@ -1,0 +1,414 @@
+# obs-lab -- production-shaped monitoring, alerting and incident response lab.
+#
+#   docker compose up -d --build     bring the stack up
+#   docker compose ps                what is running
+#   docker compose logs -f orders    follow one service
+#
+# Everything the services share lives in the anchors below, so adding a 13th
+# service is three lines.
+
+name: obs-lab
+
+x-service-env: &service-env
+  DATABASE_URL: postgresql://obs:obs@postgres:5432/obslab
+  REDIS_URL: redis://redis:6379/0
+  LOG_LEVEL: INFO
+  DB_POOL_MIN: "1"
+  DB_POOL_MAX: "5"
+  TZ: Asia/Kolkata
+  # Phase 3 wires this to Tempo. Harmless while Tempo is not running.
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+
+x-py-service: &py-service
+  restart: unless-stopped
+  mem_limit: 512m
+  networks: [obs]
+  # Labels are how Promtail and cAdvisor identify what they are looking at.
+  labels:
+    obslab.tier: application
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+networks:
+  obs:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  nginxlogs:
+  labdata:
+  promdata:
+  grafanadata:
+  lokidata:
+  tempodata:
+  alertmanagerdata:
+
+services:
+  # ----------------------------------------------------------- data stores
+  postgres:
+    image: postgres:16-alpine
+    container_name: obs-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: obs
+      POSTGRES_PASSWORD: obs
+      POSTGRES_DB: obslab
+    # pg_stat_statements is loaded so you can actually find the slow query
+    # instead of guessing; max_connections is small on purpose so connection
+    # exhaustion is reachable in a lab.
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - max_connections=100
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - log_lock_waits=on
+      - -c
+      - log_line_prefix=%m [%p] %u@%d
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    ports: ["55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U obs -d obslab"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks: [obs]
+
+  redis:
+    image: redis:7-alpine
+    container_name: obs-redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--appendonly", "no"]
+    volumes: [redisdata:/data]
+    ports: ["56379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [obs]
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: obs-mailhog
+    restart: unless-stopped
+    # SMTP sink + web UI. Alert emails are real SMTP but never leave the host.
+    ports:
+      - "8025:8025"   # web UI: every alert email lands here
+      - "1025:1025"   # SMTP
+    networks: [obs]
+
+  # ---------------------------------------------------- application services
+  api-gateway:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: api-gateway } }
+    container_name: obs-api-gateway
+    environment:
+      <<: *service-env
+      DEPENDENCY_TIMEOUT_SECONDS: "5"
+    ports: ["8001:8000"]   # 8000 is taken on this host
+
+  auth:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: auth } }
+    container_name: obs-auth
+    environment:
+      <<: *service-env
+      TOKEN_TTL_SECONDS: "3600"
+
+  users:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: users } }
+    container_name: obs-users
+    environment: *service-env
+
+  orders:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: orders } }
+    container_name: obs-orders
+    # the unpaginated endpoint builds a ~50MB document in memory, so this one
+    # gets more headroom -- and is still small enough to OOM if you push it
+    mem_limit: 1g
+    environment: *service-env
+
+  inventory:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: inventory } }
+    container_name: obs-inventory
+    environment:
+      <<: *service-env
+      CACHE_TTL_SECONDS: "30"
+
+  payments:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: payments } }
+    container_name: obs-payments
+    environment:
+      <<: *service-env
+      ORDERS_URL: http://orders:8000
+      INVENTORY_URL: http://inventory:8000
+      DEPENDENCY_TIMEOUT_SECONDS: "3"
+      DEPENDENCY_RETRIES: "2"
+
+  notifications:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: notifications } }
+    container_name: obs-notifications
+    environment:
+      <<: *service-env
+      SMTP_HOST: mailhog
+      SMTP_PORT: "1025"
+      MAIL_FROM: obs-lab@example.com
+      MAIL_TO: oncall@example.com
+      NOTIFY_WORKERS: "1"
+
+  reports:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: reports } }
+    container_name: obs-reports
+    environment:
+      <<: *service-env
+      SCHEDULER_ENABLED: "false"
+      SCHEDULER_INTERVAL_SECONDS: "120"
+      SCHEDULER_LOCK_ROWS: "500"
+      SCHEDULER_HOLD_SECONDS: "45"
+    volumes:
+      - labdata:/data
+
+  search:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: search } }
+    container_name: obs-search
+    # tighter memory so the leak scenario reaches an OOM kill in minutes,
+    # and two CPUs so the saturation scenario is visible but not fatal
+    mem_limit: 384m
+    cpus: 2.0
+    environment: *service-env
+
+  scheduler:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: scheduler } }
+    container_name: obs-scheduler
+    environment:
+      <<: *service-env
+      SLA_TICK_SECONDS: "60"
+      NOTIFICATIONS_URL: http://notifications:8000
+      DIGEST_HOUR_UTC: "6"
+
+  chaos-controller:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: chaos-controller } }
+    container_name: obs-chaos
+    environment: *service-env
+    ports: ["8099:8000"]
+
+  watchdog:
+    <<: *py-service
+    build: { context: ./services, args: { SERVICE: watchdog } }
+    container_name: obs-watchdog
+    environment:
+      <<: *service-env
+      WATCHDOG_INTERVAL_SECONDS: "15"
+      WATCHDOG_FAIL_THRESHOLD: "3"
+      WATCHDOG_COOLDOWN_SECONDS: "120"
+      WATCHDOG_AUTO_RESTART: "true"
+      NOTIFICATIONS_URL: http://notifications:8000
+      COMPOSE_PROJECT_NAME: obs-lab
+    # read-write on the socket because it must be able to issue a restart.
+    # In production this is exactly the privilege you argue about in review:
+    # the docker socket is root on the host. The safer pattern is systemd
+    # Restart=on-failure, which is why scripts/systemd/ carries that version.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports: ["8098:8000"]
+
+  # ------------------------------------------------------------------- edge
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: obs-nginx
+    restart: unless-stopped
+    depends_on: [api-gateway]
+    ports:
+      - "8088:80"
+      - "8443:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/certs:/etc/nginx/certs:ro
+      - nginxlogs:/var/log/nginx
+    healthcheck:
+      # 127.0.0.1, not localhost: busybox wget prefers ::1 and nginx only
+      # listens on IPv4 here, so "localhost" gives a confusing
+      # "connection refused" on a container that is serving traffic fine.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks: [obs]
+
+  # ------------------------------------------------------ observability core
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: obs-prometheus
+    restart: unless-stopped
+    user: root
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # 15 days is plenty for a lab and keeps the volume small
+      - --storage.tsdb.retention.time=15d
+      # served under a sub-path so nginx can front it at /prometheus/
+      - --web.external-url=http://localhost:8443/prometheus/
+      - --web.route-prefix=/prometheus
+      # lets you POST reloads instead of restarting: curl -XPOST .../-/reload
+      - --web.enable-lifecycle
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/rules:/etc/prometheus/rules:ro
+      - promdata:/prometheus
+    ports: ["9090:9090"]
+    networks: [obs]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/prometheus/-/healthy"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: obs-grafana
+    restart: unless-stopped
+    depends_on: [prometheus]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      # anonymous viewer so you can open a dashboard without logging in,
+      # while edits still need the admin account
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: dark
+      # required for the /grafana/ sub-path behind nginx
+      GF_SERVER_ROOT_URL: https://localhost:8443/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_INSTALL_PLUGINS: ""
+      GF_FEATURE_TOGGLES_ENABLE: ""
+      GF_LOG_LEVEL: warn
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["3000:3000"]
+    networks: [obs]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/grafana/api/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------- exporters
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: obs-node-exporter
+    restart: unless-stopped
+    # On Docker Desktop this reports the Linux VM that runs the containers --
+    # which is the correct "host" for everything in this lab.
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc|run/credentials)($$|/)
+    pid: host
+    volumes:
+      # plain :ro, not :ro,rslave -- Docker Desktop's VM does not present / as a
+      # shared or slave mount, so rslave fails the container outright. On a real
+      # Linux host rslave is correct: it lets node-exporter see filesystems
+      # mounted after it started.
+      - /:/host:ro
+    ports: ["9100:9100"]
+    networks: [obs]
+
+  # cAdvisor is deliberately NOT part of this stack. It is the standard tool
+  # for per-container metrics and on a normal Linux host it is the right
+  # answer, so the working configuration is kept here for reference:
+  #
+  #   cadvisor:
+  #     image: gcr.io/cadvisor/cadvisor:v0.49.1
+  #     privileged: true
+  #     command: [--housekeeping_interval=10s, --docker_only=true]
+  #     volumes:
+  #       - /:/rootfs:ro
+  #       - /var/run:/var/run:ro
+  #       - /sys:/sys:ro
+  #       - /var/lib/docker/:/var/lib/docker:ro
+  #     devices: [/dev/kmsg]
+  #
+  # Why it is off here: Docker Desktop stores images with the containerd
+  # snapshotter ("overlayfs" driver). In that layout cAdvisor's Docker handler
+  # cannot resolve a container's read-write layer, logs
+  # "failed to identify the read-write layer ID" for every container, and
+  # drops them all. Pointing it at containerd instead
+  # (--containerd=/run/containerd/containerd.sock --containerd-namespace=moby)
+  # does produce cgroup metrics -- but with an empty `name` and none of
+  # Docker's labels, because containerd does not hold them. Series with no
+  # service name cannot drive a per-service dashboard.
+  #
+  # So the watchdog reads the Docker API directly and exports
+  # docker_container_* with a proper `service` label. See
+  # services/watchdog/dockerstats.py. A monitoring target that scrapes
+  # successfully while delivering nothing usable is worse than no target --
+  # it looks like coverage.
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: obs-postgres-exporter
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATA_SOURCE_NAME: postgresql://obs:obs@postgres:5432/obslab?sslmode=disable
+      PG_EXPORTER_EXTEND_QUERY_PATH: /etc/pgexporter/queries.yml
+    volumes:
+      - ./infra/postgres/queries.yml:/etc/pgexporter/queries.yml:ro
+    ports: ["9187:9187"]
+    networks: [obs]
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.67.0
+    container_name: obs-redis-exporter
+    restart: unless-stopped
+    depends_on:
+      redis: { condition: service_healthy }
+    command: ["--redis.addr=redis://redis:6379"]
+    ports: ["9121:9121"]
+    networks: [obs]
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.4.0
+    container_name: obs-nginx-exporter
+    restart: unless-stopped
+    depends_on: [nginx]
+    command: ["--nginx.scrape-uri=http://nginx:8080/nginx_status"]
+    ports: ["9113:9113"]
+    networks: [obs]
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: obs-blackbox-exporter
+    restart: unless-stopped
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./infra/blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    ports: ["9115:9115"]
+    networks: [obs]

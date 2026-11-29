@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+infra/nginx/certs/*.key
+infra/nginx/certs/*.crt
+infra/nginx/certs/openssl.cnf
+scratch/
+*.log

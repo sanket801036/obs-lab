@@ -1,0 +1,19 @@
+# Datasources as code. The `uid` values are fixed and referenced by every
+# dashboard JSON in this repo -- if you let Grafana generate them, the
+# dashboards break the moment you rebuild the container.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: obs-prometheus
+    access: proxy
+    url: http://prometheus:9090/prometheus
+    isDefault: true
+    jsonData:
+      # must match global.scrape_interval, or Grafana suggests step values
+      # that silently under-sample your graphs
+      timeInterval: 15s
+      httpMethod: POST
+      manageAlerts: false
+    editable: false
