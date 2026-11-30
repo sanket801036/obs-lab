@@ -45,6 +45,16 @@ SHEETS = {
                 "finding rules in or out.",
         "meta": ["15 scenarios", "Symptom to command", "Press / to search"],
     },
+    "linux-answers": {
+        "title": "Linux Scenario Answers",
+        "brand": "Linux Answers",
+        "subtitle": "Kaise bolna hai",
+        "h1": "Linux answers, out loud",
+        "lede": "Fifteen scenarios, each with the spoken answer in the order you would say it, "
+                "and the cross-questions that follow with short answers. The flow is always the "
+                "same: what I check first, what next, and the branch -- if X, then Y.",
+        "meta": ["15 scenarios", "72 cross-questions", "Press / to search"],
+    },
     "interview-questions": {
         "title": "Interview Question Bank",
         "brand": "Question Bank",

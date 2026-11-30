@@ -1,0 +1,770 @@
+<title>Linux Scenario Answers</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground:#F2F5F6; --surface:#FFFFFF; --surface-2:#E8EEEF; --raise:#FBFCFC;
+  --ink:#0E171B; --ink-2:#42545C; --ink-3:#72868E;
+  --rule:#D2DBDE; --rule-soft:#E3EAEC;
+  --accent:#0C5768; --accent-2:#0C5768; --accent-soft:#D6E8EC;
+  --good:#0D6846; --good-soft:#D8ECE3;
+  --bad:#982828; --bad-soft:#F5E0E0;
+  --warn:#835609; --warn-soft:#F5E9CF;
+  --code-bg:#0B1518; --code-ink:#D3E3E7; --code-dim:#6E8A92; --code-rule:#1E2E33;
+  --mark:#FDE68A; --mark-ink:#422006;
+  --shadow:0 1px 2px rgba(14,23,27,.05), 0 10px 26px -14px rgba(14,23,27,.2);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.66;margin:0;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ---------------------------------------------------------------- shell */
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto;align-items:start}
+.rail{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:26px 20px 40px 20px;border-right:1px solid var(--rule)}
+.main{padding:26px 28px 96px 36px;min-width:0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule);padding:16px 16px 18px}
+  .main{padding:20px 16px 72px}
+  #toc{display:none}
+  #toc.open{display:block}
+}
+
+/* ------------------------------------------------------------- the rail */
+.brand{font-family:var(--sans);font-weight:700;font-size:16px;letter-spacing:-.1px;line-height:1.25;margin:0}
+.brand span{display:block;font-weight:500;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
+.searchbox{position:relative;margin:16px 0 10px}
+#q{width:100%;font-family:var(--mono);font-size:12.5px;padding:9px 11px 9px 30px;border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
+#q::placeholder{color:var(--ink-3)}
+.searchbox::before{content:"/";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.hits{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-height:16px;margin:0 0 10px}
+.railbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.railbtns button{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.railbtns button:hover{border-color:var(--accent);color:var(--accent)}
+.progress{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin:0 0 6px}
+.bar{height:3px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#toc{list-style:none;margin:0;padding:0;font-family:var(--sans)}
+#toc li{margin:0}
+#toc a{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 7px;border-radius:6px;font-size:13.2px;line-height:1.35;color:var(--ink-2);text-decoration:none}
+#toc a:hover{background:var(--surface-2);color:var(--ink)}
+#toc a.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600}
+#toc a.done{color:var(--ink-3)}
+#toc a.done .n::after{content:" \2713";color:var(--good)}
+#toc .n{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:2px;text-align:right}
+#toc a.on .n{color:var(--accent-2)}
+</style>
+<style>
+/* ----------------------------------------------------------- the content */
+.lede{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:4px}
+.lede h1{font-family:var(--sans);font-size:clamp(26px,4.2vw,38px);font-weight:700;letter-spacing:-.5px;line-height:1.1;margin:0;text-wrap:balance}
+.lede p{color:var(--ink-2);max-width:62ch;margin:10px 0 0}
+.lede .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+section{border-bottom:1px solid var(--rule-soft);padding:26px 0 8px;scroll-margin-top:16px}
+section.hide{display:none}
+.shead{display:flex;align-items:flex-start;gap:12px}
+.shead .idx{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);padding-top:9px;min-width:22px}
+h2{font-family:var(--sans);font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.25px;line-height:1.22;margin:0;flex:1;text-wrap:balance}
+.mark{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:11.5px;color:var(--ink-3);cursor:pointer;user-select:none;white-space:nowrap;padding-top:4px}
+.mark input{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+.sbody{padding-left:34px}
+@media (max-width:620px){.sbody{padding-left:0}.shead .idx{display:none}}
+
+h3{font-family:var(--sans);font-size:16.5px;font-weight:600;letter-spacing:-.1px;margin:22px 0 6px;color:var(--ink)}
+p{margin:0 0 11px;max-width:66ch}
+strong{font-weight:600}
+em{font-style:italic;color:var(--ink-2)}
+a{color:var(--accent-2);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+hr{display:none}
+
+/* inline code */
+code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);color:var(--ink);padding:1.5px 5px;border-radius:4px;white-space:nowrap}
+
+/* blockquote = "interview me bolo" */
+blockquote{margin:14px 0 16px;padding:13px 16px 13px 15px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;max-width:66ch}
+blockquote p{margin:0 0 7px;color:var(--ink)}
+blockquote p:last-child{margin-bottom:0}
+blockquote code{background:rgba(0,0,0,.08)}
+:root[data-theme="dark"] blockquote code{background:rgba(255,255,255,.08)}
+
+/* code blocks */
+.cb{position:relative;margin:0 0 14px}
+.cb pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:12.9px;line-height:1.62;padding:13px 15px;border-radius:8px;overflow-x:auto;border:1px solid var(--code-rule)}
+.cb pre code{background:none;padding:0;color:inherit;white-space:pre;font-size:inherit}
+.cb .lang{position:absolute;top:0;right:60px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);padding:5px 7px;pointer-events:none}
+.cb .cp{position:absolute;top:6px;right:7px;font-family:var(--sans);font-size:10.5px;font-weight:500;padding:3px 8px;border:1px solid var(--code-rule);border-radius:5px;background:var(--code-bg);color:var(--code-dim);cursor:pointer;opacity:0;transition:opacity .15s}
+.cb:hover .cp,.cb .cp:focus-visible{opacity:1}
+.cb .cp.ok{color:var(--good);border-color:var(--good)}
+@media (hover:none){.cb .cp{opacity:1}}
+
+/* promql tokens */
+.t-cm{color:var(--code-dim);font-style:italic}
+.t-cm.bad{color:var(--bad);font-style:normal;font-weight:500}
+.t-cm.good{color:var(--good);font-style:normal;font-weight:500}
+.t-st{color:#8FD6A6}
+.t-du{color:#F0C06A}
+.t-fn{color:#7FC8DE;font-weight:500}
+.t-nu{color:#E3A6C8}
+.t-kw{color:#C7A6E8}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 0 15px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.6px}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td code,th code{font-size:12.2px;white-space:normal}
+table{font-variant-numeric:tabular-nums}
+
+mark{background:var(--mark);color:var(--mark-ink);padding:0 2px;border-radius:2px}
+.empty{font-family:var(--sans);color:var(--ink-3);padding:30px 0}
+</style>
+
+<div class="wrap">
+  <aside class="rail">
+    <p class="brand">Linux Answers<span>Kaise bolna hai</span></p>
+
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="search queries, traps, scenarios" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="hits" id="hits"></p>
+
+    <div class="railbtns">
+      <button id="toggleToc" type="button" hidden>Sections</button>
+      <button id="clearDone" type="button">Reset progress</button>
+    </div>
+
+    <p class="progress" id="prog">0 sections marked</p>
+    <div class="bar"><i id="barfill"></i></div>
+
+    <ul id="toc"><li><a href="#1-your-production-server-is-slow-how-will-you-troubleshoot"><span class="n">1</span><span>&quot;Your production server is slow. How will you troubleshoot?&quot;</span></a></li>
+<li><a href="#2-cpu-is-at-100-how-will-you-find-what-s-causing-it"><span class="n">2</span><span>&quot;CPU is at 100%. How will you find what&#x27;s causing it?&quot;</span></a></li>
+<li><a href="#3-a-process-got-killed-on-its-own-how-will-you-find-out-why"><span class="n">3</span><span>&quot;A process got killed on its own. How will you find out why?&quot;</span></a></li>
+<li><a href="#4-the-disk-is-full-how-will-you-fix-it"><span class="n">4</span><span>&quot;The disk is full. How will you fix it?&quot;</span></a></li>
+<li><a href="#5-load-average-is-20-but-cpu-is-idle-what-s-happening"><span class="n">5</span><span>&quot;Load average is 20 but CPU is idle. What&#x27;s happening?&quot;</span></a></li>
+<li><a href="#6-a-service-won-t-start-how-will-you-debug-it"><span class="n">6</span><span>&quot;A service won&#x27;t start. How will you debug it?&quot;</span></a></li>
+<li><a href="#7-the-application-can-t-connect-to-a-service-on-port-8000-how-will-you-debug"><span class="n">7</span><span>&quot;The application can&#x27;t connect to a service on port 8000. How will you debug?&quot;</span></a></li>
+<li><a href="#8-dns-resolution-seems-broken-how-will-you-check"><span class="n">8</span><span>&quot;DNS resolution seems broken. How will you check?&quot;</span></a></li>
+<li><a href="#9-find-out-what-s-erroring-in-the-logs"><span class="n">9</span><span>&quot;Find out what&#x27;s erroring in the logs.&quot;</span></a></li>
+<li><a href="#10-a-process-is-hung-and-kill-9-isn-t-working-what-now"><span class="n">10</span><span>&quot;A process is hung and kill -9 isn&#x27;t working. What now?&quot;</span></a></li>
+<li><a href="#11-nginx-is-returning-502-how-will-you-debug-it"><span class="n">11</span><span>&quot;Nginx is returning 502. How will you debug it?&quot;</span></a></li>
+<li><a href="#12-a-container-keeps-restarting-how-will-you-debug-it"><span class="n">12</span><span>&quot;A container keeps restarting. How will you debug it?&quot;</span></a></li>
+<li><a href="#13-a-script-runs-manually-but-not-from-cron-why"><span class="n">13</span><span>&quot;A script runs manually but not from cron. Why?&quot;</span></a></li>
+<li><a href="#14-permission-denied-but-the-permissions-look-correct"><span class="n">14</span><span>&quot;Permission denied, but the permissions look correct.&quot;</span></a></li>
+<li><a href="#15-you-re-on-call-an-alert-fires-at-2am-walk-me-through-what-you-do"><span class="n">15</span><span>&quot;You&#x27;re on-call, an alert fires at 2am. Walk me through what you do.&quot;</span></a></li>
+<li><a href="#16-bolne-ke-liye-paanch-rule"><span class="n">16</span><span>Bolne ke liye paanch rule</span></a></li></ul>
+  </aside>
+
+  <main class="main">
+    <div class="lede">
+      <h1>Linux answers, out loud</h1>
+      <p>Fifteen scenarios, each with the spoken answer in the order you would say it, and the cross-questions that follow with short answers. The flow is always the same: what I check first, what next, and the branch -- if X, then Y.</p>
+      <p class="meta"><span>15 scenarios</span><span>72 cross-questions</span><span>Press / to search</span></p>
+    </div>
+    <p>Har scenario me teen cheezein:</p>
+<ol>
+<li><strong>Question</strong> — jaise interviewer poochega</li>
+<li><strong>Say this</strong> — exactly kya bolna hai, simple English me, flow ke saath</li>
+<li><strong>Cross-questions</strong> — jo wo aage poochega, chhote jawab ke saath</li>
+</ol>
+<p>Bolne ka pattern har jagah same rakho:</p>
+<blockquote>
+<p><strong>First</strong> — kya check karunga. <strong>Then</strong> — uske baad kya. <strong>If X, then Y</strong> — branch logic.</p>
+</blockquote>
+<p>Ye pattern isliye kaam karta hai ki interviewer ko dikhta hai tumhare paas ek
+<strong>method</strong> hai, sirf commands ki list nahi. Aur branch wali line ("If load is
+high but CPU is idle...") sabse zyada marks deti hai, kyunki wo batati hai ki
+tum output <strong>padh</strong> sakte ho.</p>
+<hr />
+<section id="1-your-production-server-is-slow-how-will-you-troubleshoot"><div class="shead"><span class="idx">1</span><h2>&quot;Your production server is slow. How will you troubleshoot?&quot;</h2><label class="mark"><input type="checkbox" id="done-1-your-production-server-is-slow-how-will-you-troubleshoot"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"I'll start with basic server health checks. First, I'll run <code>uptime</code> and <code>nproc</code> to compare load average with CPU cores. Then I'll check available memory with <code>free -h</code>, disk utilisation with <code>df -h</code>, and the top resource consumers with <code>top -c</code>.</p>
+<p>I'll also check kernel logs with <code>dmesg -T</code> for OOM kills or I/O errors, and <code>systemctl --failed</code> for failed services.</p>
+<p>If load is high but CPU is idle, I'll investigate D-state processes and storage I/O rather than assuming a CPU shortage."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why compare load with core count?</strong>
+<strong>A:</strong> "Load average is an absolute number, not a percentage. On a 4-core box, load 4 means fully busy and load 8 means work is queueing. Without the core count the number means nothing."</p>
+<p><strong>Q: What exactly does load average measure?</strong>
+<strong>A:</strong> "Runnable processes plus processes in uninterruptible sleep. On Linux, I/O wait counts towards load. That's why you can see load 20 with an idle CPU."</p>
+<p><strong>Q: Why <code>dmesg</code> and not application logs?</strong>
+<strong>A:</strong> "OOM kills and disk errors are kernel events. They never appear in application logs — the application just dies. <code>dmesg</code> is the only place you see them."</p>
+<p><strong>Q: 1-minute load is 20, 15-minute is 5. What does that tell you?</strong>
+<strong>A:</strong> "The pressure is new and still building. If it were the other way round, the problem would be clearing on its own."</p>
+<p><strong>Q: Everything looks normal but users still complain. Now what?</strong>
+<strong>A:</strong> "Then the problem isn't on this host. I'd check the application's own metrics, its downstream dependencies, and whether requests are even reaching this box — nginx logs or a black-box probe from outside."</p>
+<hr />
+</div></section>
+<section id="2-cpu-is-at-100-how-will-you-find-what-s-causing-it"><div class="shead"><span class="idx">2</span><h2>&quot;CPU is at 100%. How will you find what&#x27;s causing it?&quot;</h2><label class="mark"><input type="checkbox" id="done-2-cpu-is-at-100-how-will-you-find-what-s-causing-it"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First I'll identify the process with <code>top -c</code> sorted by CPU, or <code>ps aux --sort=-%cpu | head</code>.</p>
+<p>Then I'll look at the CPU breakdown with <code>mpstat -P ALL 1</code>, because the mode matters. High <code>user</code> means application code. High <code>system</code> means syscalls, usually network or disk. High <code>iowait</code> means it isn't really CPU-bound. High <code>steal</code> means the hypervisor is taking our time slice.</p>
+<p>Once I have the process, I'll go one level deeper with <code>top -H -p &lt;pid&gt;</code> to find the thread, and then get a stack — <code>py-spy dump</code> for Python or <code>jstack</code> for Java — so I know which function is actually burning the CPU."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why not just restart the process?</strong>
+<strong>A:</strong> "A restart buys time but loses the evidence. Once it's restarted I can't tell whether it was a hot loop, a bad query or genuine load — and it will come back."</p>
+<p><strong>Q: What is <code>steal</code> time and what would you do about it?</strong>
+<strong>A:</strong> "It's CPU time the hypervisor gave to another VM. It means the host is oversubscribed, so it isn't our process at all. The fix sits with the infrastructure team or a different instance type."</p>
+<p><strong>Q: <code>top</code> shows 400% but <code>nproc</code> is 4. Is that wrong?</strong>
+<strong>A:</strong> "No. In <code>top</code>, per-process CPU is per-core, so 400% means four full cores. The summary line at the top is the whole machine."</p>
+<p><strong>Q: Why <code>py-spy</code> instead of <code>strace</code>?</strong>
+<strong>A:</strong> "<code>py-spy</code> reads the Python stack without stopping the process, so it's safe in production. <code>strace</code> traps every syscall and can slow the process badly — I keep that for last."</p>
+<p><strong>Q: CPU is high on only one core out of eight. What does that mean?</strong>
+<strong>A:</strong> "Single-threaded work. The application isn't parallelising, so adding cores won't help — that's an application change, not a sizing problem."</p>
+<hr />
+</div></section>
+<section id="3-a-process-got-killed-on-its-own-how-will-you-find-out-why"><div class="shead"><span class="idx">3</span><h2>&quot;A process got killed on its own. How will you find out why?&quot;</h2><label class="mark"><input type="checkbox" id="done-3-a-process-got-killed-on-its-own-how-will-you-find-out-why"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First I'll confirm whether it was an OOM kill, because that's the most common cause. I'll run <code>dmesg -T | grep -i "killed process"</code> or <code>journalctl -k | grep -i oom</code>.</p>
+<p>In a container I'll check <code>docker inspect &lt;c&gt; --format '{{.State.OOMKilled}}'</code> and the exit code — 137 is 128 plus 9, meaning SIGKILL, which is almost always an OOM kill.</p>
+<p>Then I'll work out whether it was a leak or genuine load. I'll watch RSS over time with <code>ps -o pid,rss,etime</code>. If RSS climbs steadily and never comes back down, it's a leak. If it spiked with traffic, the limit is simply too low."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why read <code>available</code> in <code>free -h</code> and not <code>free</code>?</strong>
+<strong>A:</strong> "Linux uses spare RAM for page cache, so <code>free</code> is almost always low on a healthy box. <code>available</code> is what the kernel can actually give an application, including reclaimable cache."</p>
+<p><strong>Q: Difference between RSS and VSZ?</strong>
+<strong>A:</strong> "RSS is physical memory actually in use — that's what the OOM killer looks at. VSZ is virtual address space including mapped files and reservations, so it's normally much larger and not a concern."</p>
+<p><strong>Q: Exit code 143 instead of 137 — what changed?</strong>
+<strong>A:</strong> "143 is 128 plus 15, so SIGTERM. That's a graceful stop — something asked it to shut down. It isn't an OOM kill."</p>
+<p><strong>Q: Swap is being used. Is that a problem?</strong>
+<strong>A:</strong> "A little swap in use is fine. The problem is active swapping — in <code>vmstat 1</code>, if the <code>si</code> and <code>so</code> columns are continuously non-zero, the system is thrashing and performance will be terrible."</p>
+<p><strong>Q: How would you have caught this before the kill?</strong>
+<strong>A:</strong> "Alert on the trend, not the level. <code>predict_linear</code> on RSS against the memory limit gives a few hours of warning, and restart count confirms it's recurring."</p>
+<p><strong>Q: The OOM killer killed the wrong process. Why?</strong>
+<strong>A:</strong> "It picks by score, roughly proportional to memory used, so the biggest process dies — not necessarily the one that caused it. If a specific process must survive, you adjust its <code>oom_score_adj</code>."</p>
+<hr />
+</div></section>
+<section id="4-the-disk-is-full-how-will-you-fix-it"><div class="shead"><span class="idx">4</span><h2>&quot;The disk is full. How will you fix it?&quot;</h2><label class="mark"><input type="checkbox" id="done-4-the-disk-is-full-how-will-you-fix-it"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First I'll find which filesystem with <code>df -h</code>, and I'll also check <code>df -i</code> for inodes, because the disk can be out of inodes while space is still free.</p>
+<p>Then I'll drill down with <code>du -sh /* | sort -h</code>, and keep going into the biggest directory until I find the files.</p>
+<p>If <code>df</code> shows full but <code>du</code> doesn't account for it, that's a deleted file still held open by a process. I'll find it with <code>lsof +L1</code> and restart that process to release the space."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why does deleting a file not free the space?</strong>
+<strong>A:</strong> "The kernel frees the blocks only when the last file handle closes. If a process still has it open, the directory entry is gone — so <code>du</code> can't see it — but the space is still allocated. <code>lsof +L1</code> lists files with a link count of zero."</p>
+<p><strong>Q: What causes inode exhaustion?</strong>
+<strong>A:</strong> "Millions of small files — session files, cache entries, unrotated per-request logs. Space looks fine but you can't create a new file."</p>
+<p><strong>Q: You found a 40 GB log file. Can you just delete it?</strong>
+<strong>A:</strong> "Not while it's open, or I hit exactly the problem we just discussed. I'd truncate it instead — <code>truncate -s 0 file</code> — which frees the space even with the handle open. Then fix log rotation."</p>
+<p><strong>Q: How do you stop this recurring?</strong>
+<strong>A:</strong> "Log rotation with a size limit, <code>max-size</code> and <code>max-file</code> on the Docker logging driver, journal vacuuming, and an alert based on rate of change rather than a static percentage."</p>
+<p><strong>Q: Why rate of change instead of a threshold?</strong>
+<strong>A:</strong> "A disk sitting at 86% for a year is noise. A disk at 60% and falling fast is a real problem that no static threshold catches. <code>predict_linear</code> tells me hours remaining, which is actionable."</p>
+<hr />
+</div></section>
+<section id="5-load-average-is-20-but-cpu-is-idle-what-s-happening"><div class="shead"><span class="idx">5</span><h2>&quot;Load average is 20 but CPU is idle. What&#x27;s happening?&quot;</h2><label class="mark"><input type="checkbox" id="done-5-load-average-is-20-but-cpu-is-idle-what-s-happening"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"That combination means processes are waiting, not computing. On Linux, load average includes processes in uninterruptible sleep, so I/O wait pushes it up.</p>
+<p>First I'll confirm with <code>iostat -xz 1</code>. I look at <code>await</code>, which is average wait in milliseconds — not <code>%util</code>, because on an SSD 100% utilisation is normal since it handles requests in parallel.</p>
+<p>Then I'll find who's doing the I/O with <code>iotop -o</code>, and list the blocked processes with <code>ps -eo state,pid,cmd | grep "^D"</code>.</p>
+<p>If it's an NFS or network mount, the processes will be stuck in D state on the mount, and the fix is on the storage side rather than the host."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why is <code>await</code> more useful than <code>%util</code>?</strong>
+<strong>A:</strong> "<code>%util</code> only says the device was busy during the interval. A modern SSD can be 100% busy and still fast. <code>await</code> tells me how long requests actually waited, which is what the application feels."</p>
+<p><strong>Q: What is D state exactly?</strong>
+<strong>A:</strong> "Uninterruptible sleep. The process is inside a kernel call waiting on I/O and cannot receive signals — so even <code>kill -9</code> won't work until the I/O completes or times out."</p>
+<p><strong>Q: Can you kill a D-state process?</strong>
+<strong>A:</strong> "Not directly. Signals can't be delivered. You either wait for the I/O to finish or time out, or you fix the underlying storage. In the worst case the host needs a reboot."</p>
+<p><strong>Q: How do you tell disk I/O from network I/O?</strong>
+<strong>A:</strong> "<code>iostat</code> only covers block devices. If the disks look fine but processes are still blocked, I check mounts — <code>mount | grep nfs</code> — and look at <code>/proc/&lt;pid&gt;/stack</code> to see which kernel function it's sitting in."</p>
+<p><strong>Q: Load is 20 and you have 32 cores. Still a problem?</strong>
+<strong>A:</strong> "Not from a CPU point of view — there's headroom. But the I/O wait still means those processes are slow, so users still feel it. Load relative to cores tells you about CPU queueing, not about I/O."</p>
+<hr />
+</div></section>
+<section id="6-a-service-won-t-start-how-will-you-debug-it"><div class="shead"><span class="idx">6</span><h2>&quot;A service won&#x27;t start. How will you debug it?&quot;</h2><label class="mark"><input type="checkbox" id="done-6-a-service-won-t-start-how-will-you-debug-it"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First <code>systemctl status myapp</code>. The exit code in that output usually tells me the cause straight away — 203 means the binary wasn't found or isn't executable, 217 means the user in the unit file doesn't exist, and 1 means the application itself exited with an error.</p>
+<p>Then <code>journalctl -xeu myapp</code> for the actual error, because <code>status</code> only shows the last few lines.</p>
+<p>I'll also run <code>systemctl cat myapp</code> to see the effective unit file including any drop-ins, since the file I'm reading may not be the one in use.</p>
+<p>And if I see 'start request repeated too quickly', that's the restart limit — I'll clear it with <code>systemctl reset-failed</code> before trying again."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: You edited the unit file and restarted, but nothing changed. Why?</strong>
+<strong>A:</strong> "<code>systemctl daemon-reload</code> was missing. systemd caches unit files, so without a reload it keeps using the old definition."</p>
+<p><strong>Q: Difference between <code>Type=simple</code> and <code>Type=notify</code>?</strong>
+<strong>A:</strong> "With <code>simple</code>, systemd considers the service ready as soon as the process starts — which is often a lie. With <code>notify</code>, the application signals readiness itself through <code>sd_notify</code>, so dependent units start at the right time."</p>
+<p><strong>Q: How do you stop a restart loop from hammering the box?</strong>
+<strong>A:</strong> "<code>Restart=on-failure</code> with <code>RestartSec</code> for a delay, plus <code>StartLimitBurst</code> and <code>StartLimitIntervalSec</code> so systemd gives up after N attempts in a window instead of retrying forever."</p>
+<p><strong>Q: How do you change a unit without editing the vendor file?</strong>
+<strong>A:</strong> "<code>systemctl edit myapp</code> creates a drop-in under <code>/etc/systemd/system/myapp.service.d/</code>. The original stays intact and survives package upgrades."</p>
+<p><strong>Q: The service starts manually but not at boot.</strong>
+<strong>A:</strong> "It isn't enabled — <code>systemctl enable --now</code>. Or it is enabled but a dependency isn't ready at boot, in which case I'd check <code>After=</code> and <code>Wants=</code> in the unit."</p>
+<hr />
+</div></section>
+<section id="7-the-application-can-t-connect-to-a-service-on-port-8000-how-will-you-debug"><div class="shead"><span class="idx">7</span><h2>&quot;The application can&#x27;t connect to a service on port 8000. How will you debug?&quot;</h2><label class="mark"><input type="checkbox" id="done-7-the-application-can-t-connect-to-a-service-on-port-8000-how-will-you-debug"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"The error message tells me which direction to go, so I'll get that first.</p>
+<p>Connection refused means the packet arrived but nothing is listening — so it's the process, the port, or the bind address. Connection timed out means the packet never got a reply — so it's a firewall, a security group, or routing.</p>
+<p>For refused, I'll run <code>ss -tlnp</code> on the target and check both the port and the bind address. If it shows <code>127.0.0.1:8000</code>, it's only reachable from that host — <code>0.0.0.0:8000</code> is reachable from everywhere.</p>
+<p>For timeout, I'll test with <code>nc -zv host 8000</code>, then check <code>iptables -L -n</code> and the cloud security group."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: It works with <code>curl localhost:8000</code> on the server but not from another machine.</strong>
+<strong>A:</strong> "Almost certainly a bind address. The service is listening on loopback only. The fix is in the application config, not the firewall."</p>
+<p><strong>Q: Why use <code>127.0.0.1</code> instead of <code>localhost</code> in a health check?</strong>
+<strong>A:</strong> "<code>localhost</code> resolves to <code>::1</code> first on most systems. If the service listens only on IPv4, the check gets connection refused from a perfectly healthy server. I hit exactly this with an nginx health check."</p>
+<p><strong>Q: What does 'no route to host' mean?</strong>
+<strong>A:</strong> "The kernel has no path to that network at all — a routing table or gateway problem, which I'd check with <code>ip r</code>."</p>
+<p><strong>Q: You see thousands of TIME_WAIT connections. Is that a problem?</strong>
+<strong>A:</strong> "TIME_WAIT is normal after closing a connection. It becomes a problem when you exhaust the local port range on an outbound-heavy service. The real fix is connection pooling and keep-alive, not kernel tuning."</p>
+<p><strong>Q: The app logs 'too many open files'. What's happening?</strong>
+<strong>A:</strong> "Usually sockets, not files — sockets are file descriptors too. Either the application isn't closing connections, or <code>LimitNOFILE</code> in the unit is too low. Note that a shell <code>ulimit</code> doesn't apply to a systemd service — it has to be set in the unit."</p>
+<hr />
+</div></section>
+<section id="8-dns-resolution-seems-broken-how-will-you-check"><div class="shead"><span class="idx">8</span><h2>&quot;DNS resolution seems broken. How will you check?&quot;</h2><label class="mark"><input type="checkbox" id="done-8-dns-resolution-seems-broken-how-will-you-check"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"I'll check it two ways, because they test different paths.</p>
+<p><code>dig +short hostname</code> asks the DNS server directly. <code>getent hosts hostname</code> goes through the system resolver, which follows <code>/etc/nsswitch.conf</code> — so it also sees <code>/etc/hosts</code>, mDNS and any other source.</p>
+<p>That distinction matters because the application resolves like <code>getent</code>, not like <code>dig</code>. So if <code>dig</code> works but the app can't resolve, I'd look at <code>/etc/hosts</code> for a stale entry, and at <code>/etc/resolv.conf</code> for the wrong resolver."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: <code>dig</code> works but the application fails. What's the most likely cause?</strong>
+<strong>A:</strong> "A stale or wrong entry in <code>/etc/hosts</code>, which <code>dig</code> never reads. Second most likely is the resolver order in <code>nsswitch.conf</code>."</p>
+<p><strong>Q: How do you check DNS inside a container?</strong>
+<strong>A:</strong> "The container has its own <code>/etc/resolv.conf</code>, usually pointing at Docker's embedded DNS on <code>127.0.0.11</code>. I'd <code>docker exec</code> in and run <code>getent hosts</code> from there — resolution works per namespace, so testing from the host proves nothing."</p>
+<p><strong>Q: Resolution works but is slow.</strong>
+<strong>A:</strong> "Often an unreachable first nameserver — the resolver waits for a timeout before trying the second. I'd check <code>/etc/resolv.conf</code> and the <code>timeout</code> and <code>attempts</code> options. In Kubernetes, <code>ndots:5</code> causes extra lookups for external names."</p>
+<p><strong>Q: How do you separate a DNS problem from a connectivity problem?</strong>
+<strong>A:</strong> "<code>curl -w</code> breaks the request into phases. If <code>time_namelookup</code> is high, it's DNS. If that's fast but <code>time_connect</code> is slow, it's the network or the server."</p>
+<hr />
+</div></section>
+<section id="9-find-out-what-s-erroring-in-the-logs"><div class="shead"><span class="idx">9</span><h2>&quot;Find out what&#x27;s erroring in the logs.&quot;</h2><label class="mark"><input type="checkbox" id="done-9-find-out-what-s-erroring-in-the-logs"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"I'll start narrow and then look for patterns rather than reading lines.</p>
+<p>For a systemd service, <code>journalctl -u myapp --since "10 min ago" -p err</code> gives me errors in the recent window only.</p>
+<p>Then I'll group them, because ten thousand lines usually come down to three distinct problems: <code>grep -oE "(timeout|connection refused|deadlock)" app.log | sort | uniq -c | sort -rn</code>.</p>
+<p>If the logs are JSON, I use <code>jq</code> and filter on fields instead of regex — <code>jq -r 'select(.level=="ERROR") | .error_type'</code> — which is one reason I write structured logs."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why group instead of reading the log?</strong>
+<strong>A:</strong> "Volume hides the signal. <code>sort | uniq -c | sort -rn</code> tells me in one line whether this is one problem repeating or several problems at once, and which is biggest."</p>
+<p><strong>Q: How do you trace one request across several services?</strong>
+<strong>A:</strong> "A request id generated at the gateway and passed downstream in a header. Then one grep on that id gives the whole chain. In my setup the gateway sets <code>x-request-id</code> and every service logs it."</p>
+<p><strong>Q: <code>tail -f</code> stops showing new lines. Why?</strong>
+<strong>A:</strong> "The file was rotated — <code>tail -f</code> is still following the old inode. <code>tail -F</code> follows the name and picks up the new file."</p>
+<p><strong>Q: Logs are filling the disk. What do you do?</strong>
+<strong>A:</strong> "Short term, rotate and truncate. Longer term, fix the cause — usually a library logging at INFO per request. I had <code>httpx</code> logging every outbound call, about eighty lines a minute of pure noise, and setting that logger to WARNING fixed it."</p>
+<p><strong>Q: What makes a log line useful?</strong>
+<strong>A:</strong> "Structured fields rather than a sentence, a request id, the error type, and enough context to act — service, route, duration. A line that says 'error occurred' costs storage and gives nothing."</p>
+<hr />
+</div></section>
+<section id="10-a-process-is-hung-and-kill-9-isn-t-working-what-now"><div class="shead"><span class="idx">10</span><h2>&quot;A process is hung and kill -9 isn&#x27;t working. What now?&quot;</h2><label class="mark"><input type="checkbox" id="done-10-a-process-is-hung-and-kill-9-isn-t-working-what-now"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First I'll check the process state with <code>ps -eo state,pid,wchan:25,cmd</code>.</p>
+<p>If the state is D, that's uninterruptible sleep — the process is inside a kernel call waiting on I/O and signals can't be delivered, which is why <code>kill -9</code> has no effect. The <code>wchan</code> column and <code>/proc/&lt;pid&gt;/stack</code> tell me which kernel function it's waiting in, and that usually points at a disk or an NFS mount.</p>
+<p>If the state is Z, it's a zombie — the process has already exited, it's just still in the process table because the parent never called <code>wait()</code>. You can't kill it; the fix is in the parent.</p>
+<p>For anything else I'd use <code>lsof -p &lt;pid&gt;</code> to see which file or socket it's sitting on, and <code>strace -p &lt;pid&gt;</code> to see what it keeps retrying."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: So how do you actually clear a D-state process?</strong>
+<strong>A:</strong> "You wait for the I/O to complete or time out, or you fix the storage. If it's an NFS mount, remounting or recovering the server releases it. Sometimes a reboot is the only option — that's an honest answer, not a cop-out."</p>
+<p><strong>Q: Are zombies dangerous?</strong>
+<strong>A:</strong> "A few are harmless — they hold only a process table entry, no memory. Thousands mean the parent has a reaping bug, and you can exhaust the PID limit. Restarting the parent lets init reap them."</p>
+<p><strong>Q: Process is in S state and doing nothing. Is it hung?</strong>
+<strong>A:</strong> "S is interruptible sleep, which is the normal state for a process waiting for work. It's only a problem if it should be doing something — then I'd look at what it's waiting on with <code>lsof</code> and <code>strace</code>."</p>
+<p><strong>Q: Can you tell whether it's deadlocked in the application?</strong>
+<strong>A:</strong> "Yes — a thread dump shows it. <code>py-spy dump</code> or <code>jstack</code> will show two threads each holding a lock the other wants. The process looks alive and uses no CPU."</p>
+<hr />
+</div></section>
+<section id="11-nginx-is-returning-502-how-will-you-debug-it"><div class="shead"><span class="idx">11</span><h2>&quot;Nginx is returning 502. How will you debug it?&quot;</h2><label class="mark"><input type="checkbox" id="done-11-nginx-is-returning-502-how-will-you-debug-it"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"502 means nginx couldn't get a valid response from the backend, so the error log tells me which case it is.</p>
+<p><code>tail -f /var/log/nginx/error.log</code>. 'connect() failed (111: Connection refused) while connecting to upstream' means the backend is down. 'upstream timed out' means the backend is alive but slow. 'no live upstreams' means all backends were marked down after <code>max_fails</code>.</p>
+<p>Then I'll test the backend directly, bypassing nginx, to confirm where the problem is.</p>
+<p>One thing I wouldn't do first is raise <code>proxy_read_timeout</code> — on a timeout that hides the symptom. The fix is in the backend."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: How do you tell whether the time is going to nginx or the backend?</strong>
+<strong>A:</strong> "Log both <code>$request_time</code> and <code>$upstream_response_time</code>. <code>upstream_response_time</code> is the backend only. If upstream is 20 ms and request is 3 seconds, the backend is fine and the time is lost in the network, the client, or a very large response body."</p>
+<p><strong>Q: Why <code>nginx -t</code> before reloading?</strong>
+<strong>A:</strong> "A reload with a bad config fails and, depending on how it's invoked, can leave you without a running nginx. <code>nginx -t</code> validates first. <code>nginx -T</code> dumps the full effective config, which is how I check what's actually loaded including includes."</p>
+<p><strong>Q: Difference between reload and restart?</strong>
+<strong>A:</strong> "<code>reload</code> starts new workers with the new config and lets old workers finish their in-flight requests — no dropped connections. <code>restart</code> kills everything. In production I always reload."</p>
+<p><strong>Q: What does <code>accepted</code> minus <code>handled</code> tell you?</strong>
+<strong>A:</strong> "Connections nginx accepted but dropped — it ran out of worker connections. Those requests never reached the application, so they're invisible in application metrics. It's a signal you only get from nginx."</p>
+<p><strong>Q: 504 instead of 502 — what's different?</strong>
+<strong>A:</strong> "502 is a bad or refused response. 504 is a gateway timeout — the backend never answered in time. Both point at the backend, but 504 means it's slow rather than down."</p>
+<hr />
+</div></section>
+<section id="12-a-container-keeps-restarting-how-will-you-debug-it"><div class="shead"><span class="idx">12</span><h2>&quot;A container keeps restarting. How will you debug it?&quot;</h2><label class="mark"><input type="checkbox" id="done-12-a-container-keeps-restarting-how-will-you-debug-it"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First the exit code and the reason: <code>docker inspect &lt;c&gt; --format '{{.State.ExitCode}} {{.State.OOMKilled}} {{.RestartCount}}'</code>. 137 means SIGKILL, usually an OOM kill. 127 means command not found. 126 means not executable.</p>
+<p>Then the logs from the container that actually died — in Docker, <code>docker logs &lt;c&gt;</code> after a restart can show the new one, so I use <code>--since</code>. In Kubernetes it's <code>kubectl logs &lt;pod&gt; --previous</code>, which is the single most important flag here.</p>
+<p>If it's OOM, I'd compare <code>container_memory_working_set_bytes</code> against the limit. If it's a config error, the logs will show it in the first few lines."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: In Kubernetes, CrashLoopBackOff — what are your first three commands?</strong>
+<strong>A:</strong> "<code>kubectl describe pod</code> for the Events section, <code>kubectl logs --previous</code> for the dead container's output, and <code>kubectl get events --sort-by=.lastTimestamp</code> for anything happening around it."</p>
+<p><strong>Q: Why does <code>describe</code> matter more than logs sometimes?</strong>
+<strong>A:</strong> "Because some failures never produce logs. ImagePullBackOff, a missing ConfigMap, a failed liveness probe, an OOM kill — all of those show in Events, and the container may never have started to log anything."</p>
+<p><strong>Q: The container exits with code 0 immediately. What's wrong?</strong>
+<strong>A:</strong> "The main process finished. Usually the command is a one-shot script or the shell form of CMD, so there's nothing to keep running. The container isn't crashing — it's completing."</p>
+<p><strong>Q: Why does <code>CMD app</code> behave differently from <code>CMD [\"app\"]</code>?</strong>
+<strong>A:</strong> "Shell form runs the app under <code>/bin/sh</code>, so PID 1 is the shell and it doesn't forward SIGTERM. The app never gets a chance to shut down gracefully and gets SIGKILLed after the grace period. Exec form makes the app PID 1."</p>
+<p><strong>Q: Liveness probe is restarting a healthy pod. Why?</strong>
+<strong>A:</strong> "Usually the probe checks a dependency, or its timeout is too aggressive for a loaded service. I hit this in my own lab — a slow endpoint blocked the event loop, the health endpoint timed out, and the watchdog restarted a service that was only slow. Liveness should be cheap and dependency-free; dependency checks belong in readiness."</p>
+<hr />
+</div></section>
+<section id="13-a-script-runs-manually-but-not-from-cron-why"><div class="shead"><span class="idx">13</span><h2>&quot;A script runs manually but not from cron. Why?&quot;</h2><label class="mark"><input type="checkbox" id="done-13-a-script-runs-manually-but-not-from-cron-why"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"Four causes, and I'd check them in this order.</p>
+<p>First, PATH. Cron gives you a minimal PATH, so any command found by the shell interactively may not be found by cron. I use absolute paths in the script.</p>
+<p>Second, environment variables. Cron doesn't load <code>.bashrc</code> or <code>.profile</code>, so anything the script expects from the environment won't be there.</p>
+<p>Third, the <code>%</code> character is special in a crontab and has to be escaped — that bites anyone using <code>date +%Y-%m-%d</code>.</p>
+<p>Fourth, output goes nowhere, so the error is invisible. I always append <code>&gt;&gt; /var/log/myjob.log 2&gt;&amp;1</code>.</p>
+<p>To reproduce it I run the script with an empty environment: <code>env -i /bin/sh -c '/opt/scripts/myjob.sh'</code>. That's the closest thing to how cron runs it."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: How do you confirm cron even tried to run it?</strong>
+<strong>A:</strong> "<code>grep -i cron /var/log/syslog</code> on Debian or Ubuntu, or <code>journalctl -u cron</code>. That tells me whether cron fired the job at all, which separates a scheduling problem from a script problem."</p>
+<p><strong>Q: Two instances of the job overlapped. How do you prevent that?</strong>
+<strong>A:</strong> "<code>flock -n /var/lock/myjob.lock</code> in front of the command. The <code>-n</code> makes it exit immediately rather than queue, so a slow run doesn't stack up behind itself."</p>
+<p><strong>Q: Cron or systemd timer — which would you pick?</strong>
+<strong>A:</strong> "Timers for anything new. You get real logs through journald, dependency ordering, <code>Persistent=true</code> so a missed run catches up after a reboot, and randomised delays. Cron is fine for simple jobs and is everywhere."</p>
+<p><strong>Q: The job runs but produces nothing. Where do you look?</strong>
+<strong>A:</strong> "The redirect log first. If that's empty too, the script probably exited early — so I check its exit code and add <code>set -euo pipefail</code>, because without that a failed command just carries on and the script looks like it worked."</p>
+<hr />
+</div></section>
+<section id="14-permission-denied-but-the-permissions-look-correct"><div class="shead"><span class="idx">14</span><h2>&quot;Permission denied, but the permissions look correct.&quot;</h2><label class="mark"><input type="checkbox" id="done-14-permission-denied-but-the-permissions-look-correct"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First <code>namei -l</code> on the full path, not <code>ls -l</code> on the file. That prints the permissions of every directory along the way, and the usual cause is a parent directory missing the execute bit — you can't traverse into it, no matter what the file itself allows.</p>
+<p>Then I'd test as the actual user with <code>sudo -u appuser -- /path/to/thing</code>, because my own permissions prove nothing.</p>
+<p>If everything looks right and it's still denied, on RHEL or CentOS I'd check SELinux — <code>getenforce</code>, then <code>ausearch -m avc -ts recent</code> for the exact denial."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: Why does a directory need the execute bit?</strong>
+<strong>A:</strong> "On a directory, execute means 'traverse'. Read lets you list the names; execute lets you reach what's inside. Without it you can't open a file in there even with full permissions on the file."</p>
+<p><strong>Q: SELinux is blocking it. Would you disable SELinux?</strong>
+<strong>A:</strong> "No. <code>setenforce 0</code> makes the symptom go away and leaves the box less secure. The right fix is the correct context — <code>restorecon</code> for a file in the wrong place, or <code>semanage fcontext</code> to add a rule for a non-standard path."</p>
+<p><strong>Q: What's the difference between 755 and 644?</strong>
+<strong>A:</strong> "755 is read-write-execute for the owner and read-execute for everyone else — directories and executables. 644 is read-write for the owner and read-only for others — normal files. A script needs the execute bit, so 644 gives 'permission denied' even though you can read it."</p>
+<p><strong>Q: <code>chmod 777</code> fixes it. Is that acceptable?</strong>
+<strong>A:</strong> "It proves it's a permissions issue, so it's useful as a diagnostic, but it isn't a fix — it lets anyone on the box write there. I'd find the minimum that works, which is usually group ownership plus group write."</p>
+<hr />
+</div></section>
+<section id="15-you-re-on-call-an-alert-fires-at-2am-walk-me-through-what-you-do"><div class="shead"><span class="idx">15</span><h2>&quot;You&#x27;re on-call, an alert fires at 2am. Walk me through what you do.&quot;</h2><label class="mark"><input type="checkbox" id="done-15-you-re-on-call-an-alert-fires-at-2am-walk-me-through-what-you-do"><span>done</span></label></div><div class="sbody">
+<h3>Say this</h3>
+<blockquote>
+<p>"First I acknowledge it, so nobody else duplicates the work and the clock starts.</p>
+<p>Then I assess impact before I touch anything — how many users, which feature, is there data loss risk. That decides severity, not how alarming the alert sounds.</p>
+<p>Then I stabilise. Rollback, scale out, turn off a feature flag, shift traffic — whatever stops the bleeding. Mitigation comes before diagnosis, because users shouldn't wait for me to understand it.</p>
+<p>Then I communicate — a short update at a fixed interval, in business terms.</p>
+<p>Only then do I diagnose properly: metrics, logs, traces, and recent changes. And afterwards I write the RCA with corrective and preventive actions, plus whatever monitoring gap let it get this far."</p>
+</blockquote>
+<h3>Cross-questions</h3>
+<p><strong>Q: You restarted the service and it recovered. Is the incident closed?</strong>
+<strong>A:</strong> "The outage is over; the incident isn't. A restart is a mitigation, not a fix. If the RCA says 'restarted the service', there is no RCA — it will happen again."</p>
+<p><strong>Q: How do you decide severity?</strong>
+<strong>A:</strong> "Impact times scope. Complete outage or data loss is the top severity. A major feature down for a large subset is next. Degraded with a workaround is lower. I'd rather state the impact in numbers than argue about a label."</p>
+<p><strong>Q: What goes in an RCA?</strong>
+<strong>A:</strong> "Summary, impact in numbers, a timeline in UTC built from monitoring data rather than memory, the actual root cause, how it was detected, corrective and preventive actions with an owner — and the monitoring gap. If a user told us before an alert did, that gap is itself an action item."</p>
+<p><strong>Q: The same incident has happened three times. What does that tell you?</strong>
+<strong>A:</strong> "The preventive action never got done. I'd raise the permanent fix with a priority and, until it lands, at least improve detection so we aren't finding out from users."</p>
+<p><strong>Q: What's a blameless postmortem and why does it matter?</strong>
+<strong>A:</strong> "If people expect blame, they leave details out, and then you never find the real cause. The question isn't who made the mistake — it's what in the system allowed the mistake to reach production."</p>
+<hr />
+</div></section>
+<section id="16-bolne-ke-liye-paanch-rule"><div class="shead"><span class="idx">16</span><h2>Bolne ke liye paanch rule</h2><label class="mark"><input type="checkbox" id="done-16-bolne-ke-liye-paanch-rule"><span>done</span></label></div><div class="sbody">
+<ol>
+<li><strong>Flow bolo, list nahi.</strong> "First... then... if X then Y" — har jawab me ye structure rakho.</li>
+<li><strong>Branch wali line sabse zyada marks deti hai.</strong> "If load is high but CPU is idle, I'll look at I/O" — ye batati hai tum output padh sakte ho.</li>
+<li><strong>Ek galat jawab bhi bolo jo tum nahi karoge.</strong> "I wouldn't raise the timeout first, because that hides the symptom." Isse judgement dikhta hai.</li>
+<li><strong>Jo nahi pata, seedha bol do.</strong> "I haven't done that in production, but the approach would be..." — bluff pakda jaata hai, honesty score karti hai.</li>
+<li><strong>Jawab 45–60 second me khatam karo.</strong> Lamba jawab me interviewer rok dega. Chhota jawab doge to wo khud aage poochega — aur wahi tum chahte ho.</li>
+</ol></div></section>
+    <p class="empty" id="nohits" hidden>No section matches that. Try a metric name, a function, or a
+       word like <code>lock</code>, <code>cardinality</code> or <code>absence</code>.</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var sections = [].slice.call(document.querySelectorAll("section[id]"));
+  var links = [].slice.call(document.querySelectorAll("#toc a"));
+  var q = document.getElementById("q");
+  var hits = document.getElementById("hits");
+  var nohits = document.getElementById("nohits");
+  var KEY = "promql-prep-done-v1";
+
+  function readDone() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function writeDone(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private window */ }
+  }
+  function paintProgress() {
+    var d = readDone();
+    links.forEach(function (a) {
+      a.classList.toggle("done", d.indexOf(a.getAttribute("href").slice(1)) > -1);
+    });
+    document.getElementById("prog").textContent =
+      d.length + " of " + sections.length + " sections marked";
+    document.getElementById("barfill").style.width =
+      (sections.length ? Math.round((d.length / sections.length) * 100) : 0) + "%";
+  }
+  var initial = readDone();
+  sections.forEach(function (s) {
+    var cb = s.querySelector(".mark input");
+    if (!cb) return;
+    cb.checked = initial.indexOf(s.id) > -1;
+    cb.addEventListener("change", function () {
+      var list = readDone(), i = list.indexOf(s.id);
+      if (cb.checked && i < 0) list.push(s.id);
+      if (!cb.checked && i > -1) list.splice(i, 1);
+      writeDone(list);
+      paintProgress();
+    });
+  });
+  document.getElementById("clearDone").addEventListener("click", function () {
+    writeDone([]);
+    sections.forEach(function (s) {
+      var cb = s.querySelector(".mark input");
+      if (cb) cb.checked = false;
+    });
+    paintProgress();
+  });
+  paintProgress();
+
+  var hay = sections.map(function (s) {
+    return { el: s, text: (s.textContent || "").toLowerCase() };
+  });
+  /* Plain substring matching, no regex. Search terms are whatever the user
+     types -- "5..", "$labels", "rate(" -- and every one of those is regex
+     punctuation. Escaping it correctly is a bug waiting to happen; indexOf
+     cannot be confused by it. */
+  function unhighlight(el) {
+    [].slice.call(el.querySelectorAll("mark")).forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    el.normalize();
+  }
+  function highlight(el, term) {
+    var len = term.length;
+    if (!len) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.toLowerCase().indexOf(term) > -1) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var value = node.nodeValue;
+      var lower = value.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var last = 0, at;
+      while ((at = lower.indexOf(term, last)) > -1) {
+        if (at > last) frag.appendChild(document.createTextNode(value.slice(last, at)));
+        var mk = document.createElement("mark");
+        mk.textContent = value.slice(at, at + len);
+        frag.appendChild(mk);
+        last = at + len;
+      }
+      frag.appendChild(document.createTextNode(value.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function runSearch() {
+    var term = q.value.trim().toLowerCase();
+    hay.forEach(function (h) { unhighlight(h.el); });
+    if (!term) {
+      hay.forEach(function (h) { h.el.classList.remove("hide"); });
+      links.forEach(function (a) { a.parentNode.hidden = false; });
+      hits.textContent = "";
+      nohits.hidden = true;
+      return;
+    }
+    var shown = 0;
+    hay.forEach(function (h) {
+      var match = h.text.indexOf(term) > -1;
+      h.el.classList.toggle("hide", !match);
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === h.el.id) a.parentNode.hidden = !match;
+      });
+      if (match) { shown++; highlight(h.el, term); }
+    });
+    hits.textContent = shown + (shown === 1 ? " section" : " sections");
+    nohits.hidden = shown !== 0;
+  }
+  var timer;
+  q.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 110);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== q) {
+      e.preventDefault(); q.focus(); q.select();
+    } else if (e.key === "Escape" && document.activeElement === q) {
+      q.value = ""; runSearch(); q.blur();
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle("on", a.getAttribute("href").slice(1) === en.target.id);
+        });
+      });
+    }, { rootMargin: "-8% 0px -82% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  [].slice.call(document.querySelectorAll(".cb")).forEach(function (box) {
+    var pre = box.querySelector("pre");
+    if (!pre) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var reset = function () {
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.innerText).then(function () {
+          btn.textContent = "Copied"; btn.classList.add("ok"); reset();
+        }, function () {
+          btn.textContent = "Select and copy"; reset();
+        });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = "Press Ctrl+C"; reset();
+      }
+    });
+    box.appendChild(btn);
+  });
+
+  var tocBtn = document.getElementById("toggleToc");
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    tocBtn.hidden = false;
+    tocBtn.addEventListener("click", function () {
+      document.getElementById("toc").classList.toggle("open");
+    });
+  }
+})();
+</script>
+<style>
+/* -------------------------------------------------------------- printing
+   The page is a tool on screen and a handout on paper, and they want
+   different things. On paper there is no search, no scroll-spy and no
+   progress to tick, so all of that goes. The dark code blocks go too:
+   they are right on a screen and wrong on paper, where they cost a lot of
+   ink and lose contrast. Tokens are redefined to the light palette so the
+   PDF never depends on the viewer's theme. */
+@media print {
+  @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+
+  :root, :root[data-theme="dark"] {
+    --ground:#FFFFFF; --surface:#FFFFFF; --surface-2:#EEF2F3;
+    --ink:#101819; --ink-2:#36474D; --ink-3:#5E7076;
+    --rule:#C3CED1; --rule-soft:#DCE3E5;
+    --accent:#0A4F5E; --accent-2:#0A4F5E; --accent-soft:#EAF3F5;
+    --good:#0C5B3E; --bad:#8E2525; --warn:#7A4F08;
+    --code-bg:#F5F8F8; --code-ink:#121B1D; --code-dim:#5A6B70; --code-rule:#CBD6D9;
+    --shadow:none;
+  }
+  html, body { background:#fff; }
+  body { font-size:9.5pt; line-height:1.46; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  .rail, .mark, .cb .cp, .cb .lang, #nohits, .lede .meta { display:none !important; }
+  .wrap { display:block; max-width:none; margin:0; }
+  .main { padding:0; }
+
+  .lede { padding-bottom:8pt; margin-bottom:0; border-bottom:1pt solid var(--rule); }
+  .lede h1 { font-size:20pt; }
+  .lede p { font-size:9.5pt; margin-top:6pt; max-width:none; }
+
+  section { border-bottom:0; padding:12pt 0 0; }
+  .shead { gap:7pt; }
+  .shead .idx { font-size:9pt; padding-top:3pt; min-width:16pt; }
+  h2 { font-size:13.5pt; break-after:avoid; page-break-after:avoid; }
+  h3 { font-size:10.5pt; margin:11pt 0 3pt; break-after:avoid; page-break-after:avoid; }
+  .sbody { padding-left:0; }
+  p, ul, ol { max-width:none; margin-bottom:6pt; }
+  li { margin-bottom:2pt; }
+
+  /* nothing splits across a page if it can be helped */
+  .cb, .tw, blockquote, tr { break-inside:avoid; page-break-inside:avoid; }
+  .cb { margin-bottom:8pt; }
+  .cb pre { font-size:8.3pt; line-height:1.44; padding:7pt 9pt; border:0.6pt solid var(--code-rule); border-radius:3pt; }
+
+  /* token colours restepped for contrast on white */
+  .t-cm { color:#5A6B70; }
+  .t-cm.bad { color:#8E2525; }
+  .t-cm.good { color:#0C5B3E; }
+  .t-st { color:#0C5B3E; }
+  .t-du { color:#7A4F08; }
+  .t-fn { color:#0A4F5E; }
+  .t-nu { color:#8A3660; }
+  .t-kw { color:#55357F; }
+
+  .tw { border:0.6pt solid var(--rule); border-radius:3pt; margin-bottom:8pt; overflow:visible; }
+  table { font-size:8.6pt; }
+  th { font-size:7.6pt; padding:5pt 7pt; }
+  td { padding:5pt 7pt; }
+  td code, th code { font-size:8pt; }
+
+  blockquote { margin:8pt 0 9pt; padding:7pt 9pt; border-left:2pt solid var(--accent); border-radius:0; background:var(--accent-soft); }
+  blockquote p { font-size:9.2pt; }
+
+  code { background:var(--surface-2); font-size:8.6pt; padding:0.5pt 2.5pt; }
+  a { color:var(--accent); text-decoration:none; }
+  mark { background:none; color:inherit; }
+}
+</style>
