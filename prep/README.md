@@ -5,6 +5,7 @@ rebuild, and the study page and the PDF both follow.
 
 | Sheet | Shape | Source |
 |---|---|---|
+| **Grafana scenarios** | 2 A4 pages, 26 scenarios, no reference sections | `grafana-scenarios.html` (hand-laid) |
 | **PromQL cheat sheet** | 2 A4 pages: syntax, then 10 scenarios | `promql-onepager.html` (hand-laid) |
 | **Linux cheat sheet** | 2 A4 pages: 206 commands, then 10 scenarios | `linux-onepager.html` (hand-laid) |
 | **PromQL revision** | 8 pages, worked explanations | `promql-cheatsheet.md` |
@@ -19,12 +20,16 @@ python scripts/python/build_cheatsheet_page.py                    # all
 python scripts/python/build_cheatsheet_page.py linux-scenarios    # one
 ```
 
-The two cheat sheets are hand-laid HTML rather than generated: fitting an
+The three printable sheets are hand-laid HTML rather than generated: fitting an
 exact page count needs control over columns and type size that a markdown
-pipeline cannot give. Each is built in two halves -- a dense reference page
-where every entry is a command or query with a one-line gloss, and a scenario
-page where each block is a symptom, the commands you would actually run, and
-the explanation to give out loud.
+pipeline cannot give. The PromQL and Linux sheets are built in two halves --
+a dense reference page where every entry is a command or query with a one-line
+gloss, then a scenario page. The Grafana sheet is scenarios throughout, since
+Grafana questions arrive as symptoms rather than as syntax.
+
+A scenario block is always the same three parts: the symptom as it would be
+put to you, the config, query or command you would actually run, and the
+answer to say out loud -- which is the part that decides the round.
 
 ## PDFs
 

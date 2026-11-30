@@ -1,0 +1,362 @@
+<title>Grafana Scenarios</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#FFFFFF; --ground:#EDF1F2; --ink:#0D1517; --cmd:#101A1D; --gloss:#4A5C63;
+  --rule:#C9D4D7; --head:#0A4F5E; --headbg:#E7F1F3; --danger:#8E2525; --good:#0C5B3E;
+  --qbg:#F4F8F9;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111A1D; --ground:#0A1113; --ink:#E3EDEF; --cmd:#EAF3F5; --gloss:#9AB0B7;
+  --rule:#27373C; --head:#5EC0D3; --headbg:#143037; --danger:#E58A8A; --good:#5CC795;
+  --qbg:#0C1518;
+}}
+:root[data-theme="dark"]{
+  --paper:#111A1D; --ground:#0A1113; --ink:#E3EDEF; --cmd:#EAF3F5; --gloss:#9AB0B7;
+  --rule:#27373C; --head:#5EC0D3; --headbg:#143037; --danger:#E58A8A; --good:#5CC795;
+  --qbg:#0C1518;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans)}
+.sheet{background:var(--paper);max-width:1100px;margin:0 auto;padding:18px 20px 22px}
+
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1.5px solid var(--head);padding-bottom:7px;margin-bottom:11px}
+h1{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:0}
+header .sub{font-size:11px;color:var(--gloss);font-weight:500}
+header .hint{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--gloss)}
+
+.cols{column-count:2;column-gap:20px;column-fill:balance}
+@media (max-width:720px){.cols{column-count:1}}
+
+section{break-inside:avoid;page-break-inside:avoid;margin:0 0 9px}
+h2{font-size:9.3px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;
+   color:var(--head);background:var(--headbg);margin:0 0 3px;padding:2.5px 5px;border-radius:2.5px}
+
+/* short entry: code then inline gloss */
+.e{font-family:var(--mono);font-size:9.2px;line-height:1.44;padding:.5px 0 .5px 8px;text-indent:-8px;color:var(--cmd)}
+.e b{font-weight:500}
+.e i{font-family:var(--sans);font-style:normal;font-size:8.8px;color:var(--gloss)}
+.e i::before{content:"  ";white-space:pre}
+
+/* a named query that needs the full width */
+.q{margin:3px 0 4px}
+.q em{display:block;font-family:var(--sans);font-style:normal;font-size:8.5px;font-weight:600;
+      color:var(--gloss);letter-spacing:.02em;margin-bottom:1px}
+.q code{display:block;font-family:var(--mono);font-size:8.9px;line-height:1.36;color:var(--cmd);
+        background:var(--qbg);border-left:2px solid var(--head);padding:2px 5px;
+        white-space:pre-wrap;word-break:break-word}
+
+/* a rule / gotcha line */
+.t{font-size:8.6px;color:var(--gloss);border-left:2px solid var(--rule);padding-left:5px;margin:3px 0 2px;line-height:1.4}
+.t b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.t.bad b{color:var(--danger)}
+.t.ok b{color:var(--good)}
+
+
+/* scenario: symptom, the queries you run, the sentence you say */
+.sc{margin:0 0 7px;break-inside:avoid;page-break-inside:avoid}
+.sc em{display:block;font-family:var(--sans);font-style:normal;font-size:9.1px;font-weight:600;
+       color:var(--ink);line-height:1.35;margin-bottom:2px}
+.sc code{display:block;font-family:var(--mono);font-size:8.6px;line-height:1.4;color:var(--cmd);
+         background:var(--qbg);border-left:2px solid var(--head);padding:2px 5px;
+         white-space:pre-wrap;word-break:break-word;margin-bottom:2px}
+.sc span{display:block;font-size:8.6px;color:var(--gloss);line-height:1.38}
+.sc span b{font-family:var(--sans);font-weight:600;color:var(--ink)}
+
+@media print{
+  @page{size:A4 portrait;margin:7mm 6mm}
+  body{background:#fff}
+  .sheet{max-width:none;margin:0;padding:0;background:#fff}
+  :root,:root[data-theme="dark"]{--paper:#fff;--ink:#000;--cmd:#000;--gloss:#3C4A50;
+    --rule:#B9C6CA;--head:#07404D;--headbg:#E9F2F4;--danger:#7E1E1E;--good:#0A4A33;--qbg:#F4F8F9}
+  header{padding-bottom:3pt;margin-bottom:4pt;border-bottom:1pt solid var(--head)}
+  h1{font-size:13pt} header .sub{font-size:7.6pt} header .hint{font-size:6.4pt}
+  .cols{column-count:2;column-gap:5mm}
+  section{margin-bottom:4.4pt}
+  h2{font-size:6.6pt;padding:1.7pt 3.5pt;margin-bottom:1.7pt}
+  .e{font-size:6.5pt;line-height:1.3;padding:.15pt 0 .15pt 5pt;text-indent:-5pt}
+  .e i{font-size:6.25pt}
+  .q{margin:2pt 0 2.6pt}
+  .q em{font-size:6.1pt;margin-bottom:.6pt}
+  .q code{font-size:6.35pt;line-height:1.28;padding:1.8pt 4pt}
+  .sc{margin-bottom:5pt}
+  .sc em{font-size:6.5pt;margin-bottom:1.2pt;line-height:1.28}
+  .sc code{font-size:6.15pt;line-height:1.28;padding:1.5pt 3.5pt;margin-bottom:1.2pt}
+  .sc span{font-size:6.15pt;line-height:1.34}
+  .t{font-size:6.1pt;margin:1.6pt 0 1.1pt;padding-left:3.5pt;line-height:1.33}
+}
+</style>
+
+<div class="sheet">
+<header>
+  <h1>Grafana, scenario by scenario</h1>
+  <span class="sub">Sirf scenarios &mdash; jo interview me actually poochte hain</span>
+  <span class="hint">A4 &middot; 2 pages &middot; 22 scenarios</span>
+</header>
+<div class="cols">
+<section><h2>1 &mdash; Panel "No data" dikha raha hai</h2>
+<div class="sc"><em>Dashboard khula, panel khaali</em>
+<code>1. Panel -&gt; Explore me query chalao
+2. Metric name alone, bina labels
+3. Prometheus -&gt; Status -&gt; Targets (up? lastError?)
+4. {__name__="x"} se actual labels dekho
+5. Time range aur rate window</code>
+<span><b>Bolo:</b> Main order se chalta hoon. Explore me bhi khaali hai to panel ka issue nahi, query ka hai. Metric name alone try karne se do cheezein alag ho jaati hain &mdash; metric hi nahi aa raha (scrape ka issue) ya metric aa raha hai par mere labels galat hain. Teesra step Targets hai, kyunki <b>up</b> dikhne ke baad bhi <b>lastError</b> me scrape ka asli error hota hai. Aur sabse aakhir me time range, kyunki wo sabse aasan miss hai.</span></div>
+</section>
+
+<section><h2>2 &mdash; Stat panel pe "N/A"</h2>
+<div class="sc"><em>Query data de rahi hai par number nahi dikh raha</em>
+<code>Reduce options -&gt; Calculation = Last *  (not Last)
+Query: count(up == 0) or vector(0)</code>
+<span><b>Bolo:</b> Do common causes. Ek, reduce calculation <b>Last</b> pe hai aur aakhri sample null hai &mdash; <b>Last *</b> (lastNotNull) karna chahiye. Do, query hi khaali vector return kar rahi hai: <b>count(x == 0)</b> jab kuch zero nahi hota to empty deta hai, 0 nahi &mdash; Grafana ko dene ke liye kuch hi nahi hota. <b>or vector(0)</b> se fallback milta hai. Ye distinction important hai: khaali result aur zero do alag cheez hain.</span></div>
+</section>
+
+<section><h2>3 &mdash; Dashboard bahut slow hai</h2>
+<div class="sc"><em>Khulne me 30 second lag rahe hain</em>
+<code>Panel count, time range, query cost
+Fix: recording rules, $__rate_interval,
+     Max data points kam, high-cardinality by() hatao
+Prometheus: prometheus_engine_query_duration_seconds</code>
+<span><b>Bolo:</b> Pehle dekhta hoon kitne panels hain aur kitna time range &mdash; 40 panels x 7 din ka range matlab 40 heavy queries. Fix char tarah se: jo expensive query baar-baar chalti hai usko <b>recording rule</b> bana do taaki Prometheus pehle se calculate rakhe; <b>$__rate_interval</b> use karo hardcoded window ki jagah; panel ke <b>Max data points</b> kam karo kyunki 4000 points ki zaroorat nahi jab screen pe 800 pixel hain; aur <b>by (pod)</b> jaise high-cardinality grouping hatao.</span></div>
+</section>
+
+<section><h2>4 &mdash; "Datasource not found"</h2>
+<div class="sc"><em>Dashboard import kiya ya container rebuild hua, sab panels toot gaye</em>
+<code># provisioning/datasources/datasources.yml
+datasources:
+  - name: Prometheus
+    uid: obs-prometheus      # &lt;- FIX rakho
+    type: prometheus
+    url: http://prometheus:9090</code>
+<span><b>Bolo:</b> Dashboard JSON me datasource <b>uid</b> se refer hota hai, naam se nahi. Agar uid Grafana ko generate karne do, to container rebuild pe naya uid banta hai aur saare dashboards toot jaate hain. Isliye main provisioning me uid <b>hardcode</b> karta hoon aur dashboards usi uid ko refer karte hain. Import kiye hue community dashboards me yahi problem aati hai &mdash; unme kisi aur ka uid hota hai, import ke time map karna padta hai.</span></div>
+</section>
+
+<section><h2>5 &mdash; UI me edit kiya, restart pe gayab</h2>
+<div class="sc"><em>Panel theek kiya, save kiya, phir chala gaya</em>
+<code># provisioning/dashboards/dashboards.yml
+providers:
+  - name: obs-lab
+    type: file
+    allowUiUpdates: true
+    options: { path: /var/lib/grafana/dashboards }</code>
+<span><b>Bolo:</b> Wo dashboard <b>file-provisioned</b> hai, matlab disk pe rakhi JSON hi source of truth hai. <b>allowUiUpdates: true</b> se browser me edit kar sakte ho experiment ke liye, par Grafana restart pe disk wali file jeet jaati hai. Permanent change ke liye JSON update karna padta hai. Mere project me main dashboards ek Python script se generate karta hoon, isliye change script me jaata hai &mdash; isse golden signal ki definition ek hi jagah rehti hai aur diff padhne layak hota hai.</span></div>
+</section>
+
+<section><h2>6 &mdash; Graph me gaps dikh rahe hain</h2>
+<div class="sc"><em>Line toot-toot ke aa rahi hai</em>
+<code>Panel -&gt; Connect null values
+Query: rate window badhao ([1m] -&gt; [5m])
+Prometheus: scrape_duration_seconds, up</code>
+<span><b>Bolo:</b> Gaps teen wajah se aate hain. Ek, scrape actually miss ho rahe hain &mdash; <b>up</b> aur <b>scrape_duration_seconds</b> se confirm hota hai, target timeout kar raha hoga. Do, rate window scrape interval se bahut chhota hai: 15s scrape pe <b>[30s]</b> window me do hi samples hain, to beech beech me rate calculate hi nahi hota. Teen, data theek hai par panel <b>Connect null values</b> off hai. Pehle do asli problem hain, teesra cosmetic.</span></div>
+</section>
+
+<section><h2>7 &mdash; Variable dropdown khaali hai</h2>
+<div class="sc"><em>$service me kuch nahi aa raha</em>
+<code>label_values(app_build_info, service)
+label_values(up{job="obs-services"}, instance)
+query_result(sum by (cluster) (up))        # value chahiye to
+
+# multi-value ke saath query me:
+http_requests_total{service=~"$service"}   # =~ , not =</code>
+<span><b>Bolo:</b> <b>label_values</b> ko ek metric chahiye jo actually exist karta ho &mdash; agar wo metric hi scrape nahi ho raha to dropdown khaali rahega. Aur variable use karte waqt do galtiyan hoti hain: multi-value variable ke saath <b>=</b> likh dena (Grafana usko <b>a|b|c</b> me expand karta hai, to <b>=~</b> chahiye), aur variable ka refresh <b>Never</b> pe chhod dena, jisse naye services dropdown me kabhi aate hi nahi &mdash; <b>On time range change</b> rakhna chahiye.</span></div>
+</section>
+
+<section><h2>8 &mdash; Zoom karne pe graph ka shape badal jaata hai</h2>
+<div class="sc"><em>1 ghante me spike, 1 din me flat</em>
+<code>rate(x[$__rate_interval])    # hardcoded [5m] ki jagah
+Panel -&gt; Min interval, Max data points</code>
+<span><b>Bolo:</b> Ye bug nahi, <b>aggregation</b> hai. Jab time range bada hota hai, Grafana step badha deta hai, to har point zyada time cover karta hai aur spike average me ghul jaata hai. Hardcoded <b>[5m]</b> isko aur bigaadta hai: 7 din ke range pe step 10 minute ho sakta hai, aur 5-minute window us step se chhota hai &mdash; to beech ka data skip ho jaata hai. <b>$__rate_interval</b> scrape interval aur panel width dono dekh ke safe window chunta hai.</span></div>
+</section>
+<section><h2>9 &mdash; Alert fire nahi hua</h2>
+<div class="sc"><em>Problem thi, alert chup raha</em>
+<code>Alerting -&gt; Alert rules -&gt; rule ka State (Normal/Pending/Alerting)
+Rule: Evaluate every / for  duration
+Prometheus: ALERTS{alertname="x"}
+promtool test rules tests.yml      # unit test</code>
+<span><b>Bolo:</b> Pehle rule ka <b>state history</b> dekhta hoon &mdash; agar <b>Pending</b> tak gaya tha par <b>Alerting</b> nahi, to <b>for</b> duration problem se lamba tha. Agar <b>Normal</b> hi raha, to query hi threshold cross nahi kar rahi thi &mdash; Explore me wahi query us time range pe chalake dekhta hoon. Teesra case: query ne <b>empty</b> result diya, aur empty "false" nahi hota, wo <b>No Data</b> hota hai &mdash; alag handling chahiye. Isiliye main <b>promtool test rules</b> likhta hoon: synthetic series dekar assert karo ki alert fire hua &mdash; "alert likha tha par kabhi fire nahi hua" CI me pakda jaata hai.</span></div>
+</section>
+
+<section><h2>10 &mdash; Alert fire hua par email nahi aaya</h2>
+<div class="sc"><em>Rule Alerting dikha raha hai, inbox khaali</em>
+<code>Contact point -&gt; Test
+Notification policies -&gt; label match dekho
+Silences -&gt; koi active silence?
+docker logs grafana | grep -i alert
+# Alertmanager side:
+amtool alert query ; amtool silence query</code>
+<span><b>Bolo:</b> Char jagah dekhta hoon. Contact point ka <b>Test</b> button &mdash; isse SMTP config turant clear ho jaata hai. Phir <b>notification policy</b> ka label match: agar rule pe <b>severity=critical</b> hai aur policy <b>team=platform</b> dhoondh rahi hai, to alert kahin route hi nahi hoga. Phir active <b>silence</b> ya mute timing. Aur aakhir me logs, kyunki SMTP auth fail wahi dikhta hai. Alertmanager wale setup me <b>amtool</b> se seedha pooch sakte ho ki alert pahuncha ya nahi.</span></div>
+</section>
+
+<section><h2>11 &mdash; Alert flapping kar raha hai</h2>
+<div class="sc"><em>Firing, resolved, firing &mdash; raat bhar</em>
+<code>for: 5m                     # spike pe page nahi
+# ratio, count nahi:
+sum(rate(errors[5m])) / sum(rate(total[5m])) &gt; 0.05
+# multi-window: problem asli thi AUR abhi bhi hai
+(ratio_1h &gt; 0.05) and (ratio_5m &gt; 0.05)</code>
+<span><b>Bolo:</b> Flapping ka matlab condition threshold ke bilkul kinare pe hai. Teen fix: <b>for</b> duration badhao taaki sustained problem pe page aaye, spike pe nahi; <b>absolute count</b> ki jagah <b>ratio</b> pe alert karo kyunki count traffic ke saath upar-neeche hota hai; aur multi-window lagao &mdash; bada window confirm karta hai problem asli thi, chhota window ki abhi bhi chal rahi hai. Flapping alert ka nuksaan ye hai ki team usko ignore karna seekh jaati hai, aur phir asli alert bhi ignore hota hai.</span></div>
+</section>
+
+<section><h2>12 &mdash; Alert "No Data" me atak gaya</h2>
+<div class="sc"><em>Na firing, na normal</em>
+<code>Rule -&gt; Configure no data and error handling
+  No Data   -&gt; Alerting | No Data | OK
+  Error     -&gt; Alerting | Error | OK</code>
+<span><b>Bolo:</b> Ye setting soch ke rakhni padti hai, default pe chhodne ki nahi. Agar koi service band ho gayi to uska metric aana band ho jaata hai &mdash; query khaali, aur agar No Data ko <b>OK</b> treat kiya to outage chup-chap nikal jaayega. Scheduler ya batch job wale rules me main No Data ko <b>Alerting</b> karta hoon, kyunki wahan data ka na hona hi problem hai. Lekin aise panel pe jahan metric legitimately kabhi-kabhi nahi hota, No Data pe alert karna noise banega &mdash; wahan <b>absent_over_time</b> wala rule behtar hai.</span></div>
+</section>
+
+<section><h2>13 &mdash; Maintenance window me alerts band</h2>
+<div class="sc"><em>Deploy chal raha hai, 20 alerts aa gaye</em>
+<code>Silences      -&gt; temporary, manual, label matcher ke saath
+Mute timings  -&gt; recurring (har raat 2-4 baje)
+Alertmanager: inhibit_rules (bade alert pe chhote daba do)
+amtool silence add alertname=~".*" --duration=1h</code>
+<span><b>Bolo:</b> Teen alag tools hain. <b>Silence</b> one-off hai &mdash; deploy se pehle lagao, label matcher se scope karo, aur expiry zaroor do warna hamesha ke liye andha ho jaoge. <b>Mute timing</b> recurring schedule hai. Aur <b>inhibit_rules</b> causal hai: node down hai to us node ke saare service alerts suppress karo, kyunki wo 15 alerts ek hi cause hain. Main silence ko blanket nahi lagata &mdash; scope karta hoon, warna us window me asli outage bhi chhup jaayega.</span></div>
+</section>
+
+<section><h2>14 &mdash; Grafana khud down hai</h2>
+<div class="sc"><em>Port 3000 pe kuch nahi</em>
+<code>systemctl status grafana-server
+journalctl -u grafana-server -n 100 --no-pager
+tail -f /var/log/grafana/grafana.log
+ss -tlnp | grep 3000
+curl -s localhost:3000/api/health     # database: ok?
+df -h /var/lib/grafana               # disk full?</code>
+<span><b>Bolo:</b> <b>/api/health</b> se shuru karta hoon kyunki wo teen cheez ek saath batata hai &mdash; process zinda hai, database reachable hai, aur version. Agar <b>database</b> ok nahi hai to config DB ka issue hai; SQLite pe usually disk full ya file permission, Postgres pe connectivity. Logs me sabse common do cheezein milti hain: <b>port already in use</b>, aur plugin load failure jo startup hi rok deta hai. Aur <b>/var/lib/grafana</b> ka disk check karta hoon, kyunki SQLite full disk pe likh nahi sakta aur Grafana silently start nahi hoti.</span></div>
+</section>
+<section><h2>15 &mdash; "50 services ka dashboard banao"</h2>
+<div class="sc"><em>Ek-ek ka alag dashboard nahi banana</em>
+<code>Variable: label_values(app_build_info, service)
+Query:    rate(http_requests_total{service=~"$service"}[5m])
+Repeat panel / Repeat row by $service
+Overview dashboard -&gt; panel link -&gt; drilldown dashboard</code>
+<span><b>Bolo:</b> Do dashboards banata hoon, 50 nahi. Ek <b>overview</b> jisme saari services ek saath dikhti hain &mdash; traffic, error ratio, p95, saturation. Aur ek <b>drilldown</b> jo <b>$service</b> variable se templated hai, jisme us ek service ki har cheez hai. Overview ke panel pe <b>data link</b> lagata hoon jo variable pass karke drilldown pe le jaata hai. Agar sach me per-service panel chahiye to <b>Repeat by variable</b> use karte hain, par wo 50 pe slow ho jaata hai &mdash; overview plus drilldown pattern scale karta hai.</span></div>
+</section>
+
+<section><h2>16 &mdash; Dashboards version control me laao</h2>
+<div class="sc"><em>"Kisne ye panel badla?" ka jawab nahi hai</em>
+<code>infra/grafana/provisioning/dashboards/*.yml   # provider
+infra/grafana/dashboards/*.json               # dashboards
+# ya generate karo:
+python scripts/build_dashboards.py
+# CI: JSON validate + uid unique check</code>
+<span><b>Bolo:</b> Hand-written Grafana JSON ek hafte me drift kar jaata hai &mdash; panel id collide karte hain, do panels "error rate" ka alag matlab lagate hain, aur 4000-line diff koi review nahi karta. Mere project me 6 dashboards ek Python script se generate hote hain, to golden signal ki definition <b>ek hi jagah</b> hai aur <b>git diff</b> padhne layak hota hai. Disk se provision hote hain, aur Grafana 20 second me uthaa leta hai &mdash; restart ki zaroorat nahi.</span></div>
+</section>
+
+<section><h2>17 &mdash; API se dashboard banao / bulk update</h2>
+<div class="sc"><em>100 dashboards me ek datasource badalna hai</em>
+<code>TOKEN=glsa_xxx   # service account token, API key nahi
+curl -H "Authorization: Bearer $TOKEN" \
+  localhost:3000/api/search?type=dash-db
+curl -H "Authorization: Bearer $TOKEN" \
+  localhost:3000/api/dashboards/uid/&lt;uid&gt;
+curl -XPOST -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @dash.json localhost:3000/api/dashboards/db</code>
+<span><b>Bolo:</b> <b>/api/search</b> se list, <b>/api/dashboards/uid/&lt;uid&gt;</b> se JSON, modify karke <b>POST /api/dashboards/db</b> pe wapas &mdash; payload me <b>overwrite: true</b> aur wahi uid rakhna padta hai warna duplicate ban jaata hai. Auth ke liye ab <b>service account token</b> use karte hain; purani API keys deprecated hain, aur service account pe role assign aur rotate kar sakte ho. Main ye script karke git me rakhta hoon, kyunki 100 dashboards manually chhoona practical nahi.</span></div>
+</section>
+
+<section><h2>18 &mdash; Team ko access do</h2>
+<div class="sc"><em>Dev team ko dekhna hai, badalna nahi</em>
+<code>Org -&gt; Teams -&gt; add users
+Folder -&gt; Permissions -&gt; Team: Viewer / Editor
+Roles: Viewer &lt; Editor &lt; Admin
+GF_AUTH_ANONYMOUS_ENABLED / OAuth / LDAP / SAML</code>
+<span><b>Bolo:</b> Permission <b>folder</b> level pe deta hoon, dashboard level pe nahi &mdash; per-dashboard permissions do mahine me unmanageable ho jaate hain. Users ko seedha nahi, <b>team</b> me daalta hoon, phir team ko folder pe role. Viewer dekh sakta hai, Editor dashboard badal sakta hai par datasource nahi, Admin sab kuch. Read-only wall-screen ke liye anonymous Viewer enable kar sakte ho, par wo poore org ko khol deta hai &mdash; isliye usko alag org ya read-only folder me rakhna behtar hai.</span></div>
+</section>
+
+<section><h2>19 &mdash; Grafana nginx ke peeche sub-path pe</h2>
+<div class="sc"><em>/grafana/ pe khulna chahiye, redirect loop aa raha hai</em>
+<code>GF_SERVER_ROOT_URL=https://host/grafana/
+GF_SERVER_SERVE_FROM_SUB_PATH=true
+
+location /grafana/ {
+  proxy_pass http://grafana:3000$request_uri;   # prefix KEEP
+  proxy_set_header Host $host;
+  proxy_set_header Upgrade $http_upgrade;       # live tail
+  proxy_set_header Connection "upgrade";
+}</code>
+<span><b>Bolo:</b> Do cheezein saath chahiye: Grafana ko <b>root_url</b> aur <b>serve_from_sub_path</b> batao taaki wo apne assets aur redirects me prefix lagaye, aur nginx prefix <b>strip na kare</b>. Agar prefix strip kar do to Grafana ko lagega wo root pe hai aur redirect loop ya 404 assets milenge. WebSocket headers bhi zaroori hain warna live tail aur alert UI atak jaate hain. Mere setup me ek extra catch tha: variable wale <b>proxy_pass</b> me nginx prefix replacement nahi karta, to path khud likhna padta hai.</span></div>
+</section>
+
+<section><h2>20 &mdash; Grafana HA chahiye</h2>
+<div class="sc"><em>Ek instance single point of failure hai</em>
+<code># SQLite se Postgres pe
+GF_DATABASE_TYPE=postgres
+GF_DATABASE_HOST=pg:5432
+GF_DATABASE_NAME=grafana
+# alerting state bhi shared chahiye
+GF_UNIFIED_ALERTING_HA_PEERS=g1:9094,g2:9094</code>
+<span><b>Bolo:</b> Pehla kaam: SQLite se hatna. Do Grafana instance ek SQLite file share nahi kar sakte, to config DB Postgres ya MySQL pe le jaana padta hai. Doosra, unified alerting ka state bhi shared hona chahiye, warna dono instance alag-alag evaluate karenge aur duplicate notification bhejenge &mdash; iske liye HA peers configure karte hain. Teesra, dashboards provisioning se aane chahiye taaki dono instance pe same hon. Aur session/stateless rakhne ke liye load balancer pe sticky sessions ki zaroorat nahi rehti.</span></div>
+</section>
+
+<section><h2>21 &mdash; Grafana upgrade karna hai</h2>
+<div class="sc"><em>Production me, bina toote</em>
+<code>1. grafana.db / Postgres ka backup
+2. provisioning + dashboards git me hain? (hone chahiye)
+3. Release notes: breaking changes, deprecated plugins
+4. Staging pe pehle, dashboards spot-check
+5. Rollback plan: purana image tag + DB restore</code>
+<span><b>Bolo:</b> Upgrade me jo actually toot_ta hai wo do cheez hain: <b>plugins</b> (purana plugin naye version pe load nahi hota aur Grafana start hi nahi hoti) aur <b>alerting migration</b> &mdash; legacy alerting se unified alerting wala jump sabse bada tha. Isliye DB backup pehle, aur dashboards git me hone chahiye taaki worst case me fresh instance pe provision kar do. Aur rollback plan me DB restore bhi hona chahiye, sirf image tag wapas karna kaafi nahi, kyunki naya version schema migrate kar deta hai.</span></div>
+</section>
+
+<section><h2>22 &mdash; "Ye dashboard design kaisa hai?"</h2>
+<div class="sc"><em>Review ya design question</em>
+<code>Top row: 6 stat tiles  (ready, rate, error %, p95, size, faults)
+Then:    traffic, errors, latency, saturation
+Then:    drilldown by route / dependency / pool
+Panel description me "ye kya batata hai" likho</code>
+<span><b>Bolo:</b> Mera rule: dashboard <b>top se neeche</b> padhna chahiye &mdash; sabse upar 6 numbers jo 5 second me batayein sab theek hai ya nahi, uske neeche char golden signals time ke saath, aur sabse neeche breakdown. Do cheezein jaan-boojh ke nahi karta: <b>dual-axis</b> panel (do alag scale ek chart pe, jisse jo relation dikhta hai wo scaling ka artifact hota hai), aur status colors (green/amber/red) ko series identity ke liye use karna &mdash; wo <b>threshold</b> ke liye reserved hain. Aur har panel ki <b>description</b> bharta hoon, kyunki 3 baje raat ko panel ka naam kaafi nahi hota.</span></div>
+</section>
+<section><h2>23 &mdash; Naya datasource add karo (Loki / ES)</h2>
+<div class="sc"><em>Logs bhi Grafana me laane hain</em>
+<code>datasources:
+  - name: Loki
+    type: loki
+    uid: obs-loki
+    url: http://loki:3100
+    jsonData:
+      derivedFields:                 # log se trace pe jump
+        - name: TraceID
+          matcherRegex: "trace_id=(\w+)"
+          datasourceUid: obs-tempo
+          url: "$${__value.raw}"</code>
+<span><b>Bolo:</b> Provisioning se add karta hoon, UI se nahi, aur <b>uid</b> fix rakhta hoon. Asli value <b>derivedFields</b> me hai: log line se trace id nikaal ke Tempo pe link bana deta hai, to logs se trace pe ek click me ja sakte ho. Yahi cheez metrics side pe <b>exemplars</b> karti hai. Correlation ka yahi matlab hai &mdash; teen pillars ek jagah hona kaafi nahi, unke beech <b>jump</b> hona chahiye, warna banda teen tabs me manually timestamp match karta rehta hai.</span></div>
+</section>
+
+<section><h2>24 &mdash; Query timeout ya 502 from datasource</h2>
+<div class="sc"><em>Panel pe "query timeout" ya gateway error</em>
+<code>Datasource -&gt; Timeout, Max query length
+GF_DATAPROXY_TIMEOUT=60
+# Prometheus side:
+--query.timeout=2m  --query.max-samples=50000000
+# nginx (agar beech me hai):
+proxy_read_timeout 60s;</code>
+<span><b>Bolo:</b> Timeout <b>teen jagah</b> hota hai aur sabse chhota jeetta hai: Grafana ka dataproxy, nginx ka proxy_read_timeout, aur Prometheus ka query.timeout. 502 usually nginx ka hai, "query timeout" Grafana ka. Par timeout badhana pehla jawab nahi hona chahiye &mdash; agar ek query 60 second le rahi hai to wo query galat hai. Main pehle <b>max-samples</b> wala error dekhta hoon, kyunki wo batata hai ki query bahut zyada series touch kar rahi hai, aur asli fix recording rule ya kam cardinality hai.</span></div>
+</section>
+
+<section><h2>25 &mdash; Deploy marker chahiye graph pe</h2>
+<div class="sc"><em>"Ye deploy ke baad shuru hua kya?"</em>
+<code>Annotations -&gt; Add annotation query
+  Prometheus: changes(app_build_info[5m]) &gt; 0
+  ya HTTP API se CI pipeline me:
+curl -XPOST -H "Authorization: Bearer $TOKEN"   -d '{"text":"deploy v1.4.2","tags":["deploy"]}'   localhost:3000/api/annotations</code>
+<span><b>Bolo:</b> Annotation timeline pe vertical line banata hai. Do tarah se lagata hoon: Prometheus query se (<b>app_build_info</b> ka version label badla = deploy hua), ya CI pipeline se API call karke. Doosra behtar hai kyunki usme commit sha aur version daal sakte ho. Iska faida incident me hai &mdash; "p95 2:14 pe badha, aur deploy 2:13 pe tha" ye ek nazar me dikh jaata hai, aur <b>"did it change?"</b> incident ka pehla sawaal hota hai.</span></div>
+</section>
+
+<section><h2>26 &mdash; Table me data galat shape me aa raha</h2>
+<div class="sc"><em>Query theek hai, panel me bekaar dikh raha hai</em>
+<code>Transformations:
+  Organize fields    -&gt; column rename / hide / reorder
+  Labels to fields   -&gt; labels ko column banao
+  Reduce             -&gt; series ko ek row
+  Join by field      -&gt; do queries merge
+  Filter by value    -&gt; rows filter</code>
+<span><b>Bolo:</b> Transformation query ke <b>baad</b> aur visualization se <b>pehle</b> chalta hai &mdash; jab data sahi hai par shape galat hai. Sabse zyada <b>Organize fields</b> use karta hoon, Time aur __name__ jaise columns hide karne ke liye. Do queries ko ek table me dikhana ho to <b>Join by field</b>. Ek important baat: transformation PromQL me jo ho sakta hai uska replacement nahi hona chahiye &mdash; aggregation query me karna sasta hai, Grafana me karna mehnga, kyunki saara data pehle browser tak aata hai.</span></div>
+</section>
+
+</div>
+</div>
