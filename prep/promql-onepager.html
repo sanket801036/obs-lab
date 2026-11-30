@@ -1,0 +1,365 @@
+<title>PromQL Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#FFFFFF; --ground:#EDF1F2; --ink:#0D1517; --cmd:#101A1D; --gloss:#4A5C63;
+  --rule:#C9D4D7; --head:#0A4F5E; --headbg:#E7F1F3; --danger:#8E2525; --good:#0C5B3E;
+  --qbg:#F4F8F9;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111A1D; --ground:#0A1113; --ink:#E3EDEF; --cmd:#EAF3F5; --gloss:#9AB0B7;
+  --rule:#27373C; --head:#5EC0D3; --headbg:#143037; --danger:#E58A8A; --good:#5CC795;
+  --qbg:#0C1518;
+}}
+:root[data-theme="dark"]{
+  --paper:#111A1D; --ground:#0A1113; --ink:#E3EDEF; --cmd:#EAF3F5; --gloss:#9AB0B7;
+  --rule:#27373C; --head:#5EC0D3; --headbg:#143037; --danger:#E58A8A; --good:#5CC795;
+  --qbg:#0C1518;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans)}
+.sheet{background:var(--paper);max-width:1100px;margin:0 auto;padding:18px 20px 22px}
+
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1.5px solid var(--head);padding-bottom:7px;margin-bottom:11px}
+h1{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:0}
+header .sub{font-size:11px;color:var(--gloss);font-weight:500}
+header .hint{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--gloss)}
+
+.cols{column-count:2;column-gap:20px;column-fill:balance}
+@media (max-width:720px){.cols{column-count:1}}
+
+section{break-inside:avoid;page-break-inside:avoid;margin:0 0 9px}
+h2{font-size:9.3px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;
+   color:var(--head);background:var(--headbg);margin:0 0 3px;padding:2.5px 5px;border-radius:2.5px}
+
+/* short entry: code then inline gloss */
+.e{font-family:var(--mono);font-size:9.2px;line-height:1.44;padding:.5px 0 .5px 8px;text-indent:-8px;color:var(--cmd)}
+.e b{font-weight:500}
+.e i{font-family:var(--sans);font-style:normal;font-size:8.8px;color:var(--gloss)}
+.e i::before{content:"  ";white-space:pre}
+
+/* a named query that needs the full width */
+.q{margin:3px 0 4px}
+.q em{display:block;font-family:var(--sans);font-style:normal;font-size:8.5px;font-weight:600;
+      color:var(--gloss);letter-spacing:.02em;margin-bottom:1px}
+.q code{display:block;font-family:var(--mono);font-size:8.9px;line-height:1.36;color:var(--cmd);
+        background:var(--qbg);border-left:2px solid var(--head);padding:2px 5px;
+        white-space:pre-wrap;word-break:break-word}
+
+/* a rule / gotcha line */
+.t{font-size:8.6px;color:var(--gloss);border-left:2px solid var(--rule);padding-left:5px;margin:3px 0 2px;line-height:1.4}
+.t b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.t.bad b{color:var(--danger)}
+.t.ok b{color:var(--good)}
+
+
+/* scenario: symptom, the queries you run, the sentence you say */
+.sc{margin:0 0 7px;break-inside:avoid;page-break-inside:avoid}
+.sc em{display:block;font-family:var(--sans);font-style:normal;font-size:9.1px;font-weight:600;
+       color:var(--ink);line-height:1.35;margin-bottom:2px}
+.sc code{display:block;font-family:var(--mono);font-size:8.6px;line-height:1.4;color:var(--cmd);
+         background:var(--qbg);border-left:2px solid var(--head);padding:2px 5px;
+         white-space:pre-wrap;word-break:break-word;margin-bottom:2px}
+.sc span{display:block;font-size:8.6px;color:var(--gloss);line-height:1.38}
+.sc span b{font-family:var(--sans);font-weight:600;color:var(--ink)}
+
+@media print{
+  @page{size:A4 portrait;margin:7mm 6mm}
+  body{background:#fff}
+  .sheet{max-width:none;margin:0;padding:0;background:#fff}
+  :root,:root[data-theme="dark"]{--paper:#fff;--ink:#000;--cmd:#000;--gloss:#3C4A50;
+    --rule:#B9C6CA;--head:#07404D;--headbg:#E9F2F4;--danger:#7E1E1E;--good:#0A4A33;--qbg:#F4F8F9}
+  header{padding-bottom:3pt;margin-bottom:4pt;border-bottom:1pt solid var(--head)}
+  h1{font-size:13pt} header .sub{font-size:7.6pt} header .hint{font-size:6.4pt}
+  .cols{column-count:2;column-gap:5mm}
+  section{margin-bottom:4.4pt}
+  h2{font-size:6.6pt;padding:1.7pt 3.5pt;margin-bottom:1.7pt}
+  .e{font-size:6.5pt;line-height:1.3;padding:.15pt 0 .15pt 5pt;text-indent:-5pt}
+  .e i{font-size:6.25pt}
+  .q{margin:2pt 0 2.6pt}
+  .q em{font-size:6.1pt;margin-bottom:.6pt}
+  .q code{font-size:6.35pt;line-height:1.28;padding:1.8pt 4pt}
+  .sc{margin-bottom:4.6pt}
+  .sc em{font-size:6.3pt;margin-bottom:1.1pt;line-height:1.28}
+  .sc code{font-size:6.1pt;line-height:1.26;padding:1.4pt 3.5pt;margin-bottom:1.1pt}
+  .sc span{font-size:6.05pt;line-height:1.3}
+  .t{font-size:6.1pt;margin:1.6pt 0 1.1pt;padding-left:3.5pt;line-height:1.33}
+}
+</style>
+
+<div class="sheet">
+<header>
+  <h1>PromQL, do page</h1>
+  <span class="sub">Syntax, ready queries, traps, aur scenario-based jawab</span>
+  <span class="hint">A4 &middot; 2 pages &middot; page 2 = scenarios</span>
+</header>
+<div class="cols">
+<section><h2>Metric types</h2>
+<div class="e"><b>Counter</b><i>sirf badhta hai &rarr; rate() / increase()</i></div>
+<div class="e"><b>Gauge</b><i>upar-neeche &rarr; seedha padho, avg_over_time()</i></div>
+<div class="e"><b>Histogram</b><i>buckets &rarr; histogram_quantile()</i></div>
+<div class="e"><b>Summary</b><i>app ke quantiles &rarr; aggregate NAHI ho sakte</i></div>
+<div class="t">Multi-instance me <b>Histogram</b> use karo &mdash; buckets server-side jud sakte hain, Summary ke quantiles nahi</div>
+</section>
+
+<section><h2>Selectors</h2>
+<div class="e"><b>metric</b><i>instant vector</i></div>
+<div class="e"><b>metric{job="x"}</b><i>label filter</i></div>
+<div class="e"><b>metric[5m]</b><i>range vector</i></div>
+<div class="e"><b>metric offset 1h</b><i>1 ghanta pehle</i></div>
+<div class="e"><b>=</b> <b>!=</b><i>equal / not equal</i></div>
+<div class="e"><b>=~</b> <b>!~</b><i>regex &mdash; fully anchored</i></div>
+<div class="t bad"><b>status=~"5"</b> kaam nahi karega (^5$ banta hai). <b>status=~"5.."</b> likho</div>
+</section>
+
+<section><h2>rate / irate / increase</h2>
+<div class="e"><b>rate(x[5m])</b><i>per-second average &mdash; 99% cases</i></div>
+<div class="e"><b>increase(x[5m])</b><i>total badha = rate x 300</i></div>
+<div class="e"><b>irate(x[5m])</b><i>last 2 samples, spiky</i></div>
+<div class="t ok">Golden rule: <b>sum(rate(x[5m]))</b> &mdash; rate andar, sum bahar</div>
+<div class="t bad"><b>rate(sum(x)[5m:])</b> galat &mdash; sum ke baad series identity khatam, counter reset ka pata nahi chalta, ek restart poora graph bigaad dega</div>
+<div class="t">Window <b>&gt;= 4x scrape_interval</b>. 15s scrape &rarr; <b>[5m]</b> default. Chhota window = khaali graph</div>
+</section>
+
+<section><h2>Aggregation</h2>
+<div class="e"><b>sum / avg / min / max</b><i>rates ke liye sum, ratios ke liye avg</i></div>
+<div class="e"><b>count(x)</b><i>kitni SERIES (values ka sum nahi)</i></div>
+<div class="e"><b>topk(5,x) / bottomk(5,x)</b></div>
+<div class="e"><b>quantile(0.95,x)</b><i>series ke across (histogram p95 nahi)</i></div>
+<div class="e"><b>sum by (service) (...)</b><i>sirf ye labels rakho</i></div>
+<div class="e"><b>sum without (instance) (...)</b><i>sirf ye hatao &mdash; zyada safe</i></div>
+<div class="t"><b>without</b> behtar hai: naya label (region) aaya to <b>by</b> wali query use ignore kar degi</div>
+<div class="t bad"><b>count(up == 0)</b> empty deta hai jab kuch down nahi &mdash; Grafana "No data". <b>or vector(0)</b> lagao</div>
+</section>
+
+<section><h2>Histograms</h2>
+<div class="q"><em>p95 latency &mdash; ye query yaad karo</em><code>histogram_quantile(0.95,
+  sum by (le) (rate(http_request_duration_seconds_bucket[5m])))</code></div>
+<div class="q"><em>average latency</em><code>rate(x_duration_seconds_sum[5m])
+  / rate(x_duration_seconds_count[5m])</code></div>
+<div class="t bad"><b>le</b> aggregate me nahi rakha &rarr; NaN. <b>rate()</b> ke bina &rarr; lifetime p95, current nahi</div>
+<div class="t">p95 <b>interpolation</b> hai, measurement nahi &mdash; 52MB response pe 97MB dikha, kyunki top bucket 1e8 thi. Buckets threshold ke paas dense rakho</div>
+</section>
+
+<section><h2>Golden signals &mdash; ready</h2>
+<div class="q"><em>1. Traffic</em><code>sum by (service) (rate(http_requests_total{
+  route!~"/health|/ready|/metrics"}[5m]))</code></div>
+<div class="q"><em>2. Errors &mdash; ratio, count nahi</em><code>sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))
+  / sum by (service) (rate(http_requests_total[5m]))</code></div>
+<div class="q"><em>3. Latency</em><code>histogram_quantile(0.95, sum by (le, service) (
+  rate(http_request_duration_seconds_bucket[5m])))</code></div>
+<div class="q"><em>4. Saturation</em><code>db_pool_connections_in_use / db_pool_connections_max
+http_requests_inflight
+1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)</code></div>
+<div class="q"><em>5. Response size &mdash; jo log nahi dekhte</em><code>histogram_quantile(0.95, sum by (le, route) (
+  rate(http_response_size_bytes_bucket[5m])))</code></div>
+<div class="t">Health/metrics routes <b>exclude</b> karo &mdash; probe har 15s chalta hai, warna wahi zyadatar traffic ban jaata hai</div>
+<div class="t">Screen slow, CPU idle, DB idle, errors zero &rarr; <b>response size</b> ne pakda: API 40-50MB JSON bhej rahi thi</div>
+</section>
+<section><h2>Vector matching</h2>
+<div class="e"><b>a / b</b><i>one-to-one, labels exactly match hone chahiye</i></div>
+<div class="e"><b>a / on (service) b</b><i>sirf is label pe match</i></div>
+<div class="e"><b>a / ignoring (instance) b</b><i>ye label chhod ke</i></div>
+<div class="e"><b>a or vector(0)</b><i>fallback value</i></div>
+<div class="e"><b>a and b</b><i>a ki values jahan b exist karta hai</i></div>
+<div class="e"><b>a unless b</b><i>a ki values jahan b NAHI hai</i></div>
+<div class="q"><em>info metric se label uthana &mdash; group_left</em><code>sum by (service) (rate(http_requests_total[5m]))
+  * on (service) group_left (version) app_build_info</code></div>
+<div class="t"><b>group_left</b> = left side pe many, right pe one. Jo extra label chahiye wo brackets me. Mainly kube_pod_labels / app_build_info se join karne ke liye</div>
+</section>
+
+<section><h2>Absence pe alert</h2>
+<div class="e"><b>up{job="x"} == 0</b><i>target down</i></div>
+<div class="e"><b>absent(up{job="x"})</b><i>series hi nahi hai</i></div>
+<div class="e"><b>absent_over_time(up{job="x"}[10m])</b><i>production me yahi</i></div>
+<div class="e"><b>changes(process_start_time_seconds[1h]) &gt; 2</b><i>restart loop</i></div>
+<div class="e"><b>resets(x_total[1h]) &gt; 2</b><i>counter reset hua</i></div>
+<div class="q"><em>job chal raha hai ya nahi &mdash; sabse useful</em><code>time() - job_last_success_timestamp_seconds{job="sla_scan"} &gt; 300</code></div>
+<div class="t">Scheduler band hone pe <b>koi error nahi aata</b> &mdash; kuch nahi aata. Error rate pe alert ye kabhi nahi pakdega. <b>Absence pe alert karo, presence pe nahi</b></div>
+</section>
+
+<section><h2>Trend &amp; prediction</h2>
+<div class="e"><b>predict_linear(x[6h], 4*3600)</b><i>Gauge &mdash; 4h aage</i></div>
+<div class="e"><b>deriv(x[30m])</b><i>Gauge &mdash; per-second slope</i></div>
+<div class="e"><b>delta(x[1h])</b><i>Gauge &mdash; first/last farak</i></div>
+<div class="e"><b>increase(x[1h])</b><i>Counter &mdash; reset handle karta hai</i></div>
+<div class="q"><em>disk 4 ghante me full hogi?</em><code>predict_linear(node_filesystem_avail_bytes[6h], 4*3600) &lt; 0</code></div>
+<div class="t">Static 85% threshold do tarah se galat: 1 saal se 86% pe disk = noise; 60% pe tezi se girti = asli problem par alert nahi</div>
+</section>
+
+<section><h2>Over-time functions</h2>
+<div class="e"><b>avg_over_time(x[1h])</b><i>availability ke liye bhi</i></div>
+<div class="e"><b>max_over_time / min_over_time</b><i>window ka peak / low</i></div>
+<div class="e"><b>last_over_time / present_over_time</b></div>
+<div class="e"><b>quantile_over_time(0.95, x[1h])</b></div>
+<div class="q"><em>24 ghante ka uptime</em><code>avg(avg_over_time(probe_success[24h]))</code></div>
+</section>
+
+<section><h2>Functions &amp; operators</h2>
+<div class="e"><b>clamp_min(x,0.001)</b><i>zero-divide se bachao</i></div>
+<div class="e"><b>vector(0)</b><i>scalar &rarr; instant vector</i></div>
+<div class="e"><b>scalar(x)</b><i>single series &rarr; scalar</i></div>
+<div class="e"><b>time() / timestamp(x)</b></div>
+<div class="e"><b>label_replace(x,"new","$1","old","(.*)")</b></div>
+<div class="t bad">Zero se divide pe <b>NaN</b> aata hai, Grafana use drop kar deta hai &mdash; panel khaali, lagta hai monitoring hi nahi hai</div>
+</section>
+
+<section><h2>Subquery</h2>
+<div class="e"><b>&lt;query&gt;[range:step]</b><i>range vector ke upar range vector</i></div>
+<div class="q"><em>last 1h me rate ka peak</em><code>max_over_time( rate(http_requests_total[5m])[1h:1m] )</code></div>
+</section>
+
+<section><h2>Recording &amp; alert rules</h2>
+<div class="q"><em>recording rule &mdash; naming: level:metric:operation</em><code>- record: service:error_ratio5m
+  expr: sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))
+        / sum by (service) (rate(http_requests_total[5m]))</code></div>
+<div class="q"><em>alert rule</em><code>- alert: HighErrorRate
+  expr: service:error_ratio5m &gt; 0.05
+  for: 5m
+  labels:   { severity: critical }
+  annotations:
+    summary: "{{ $labels.service }} at {{ $value | humanizePercentage }}"
+    runbook_url: "https://runbooks/high-error-rate"</code></div>
+<div class="e"><b>promtool test rules t.yml</b><i>alerts ka UNIT TEST</i></div>
+<div class="e"><b>curl -XPOST .../-/reload</b><i>restart ke bina (needs --web.enable-lifecycle)</i></div>
+<div class="t"><b>for: 5m</b> = condition 5 min continuously sach rahe tab firing; beech me <b>pending</b>. Flapping rokta hai</div>
+<div class="q"><em>multi-window burn rate &mdash; senior answer</em><code>(rate5m_ratio &gt; 0.05) and (rate1h_ratio &gt; 0.05)</code></div>
+</section>
+<section><h2>Metric names yaad rakhne layak</h2>
+<div class="e"><b>up</b><i>Prometheus khud banata hai, 1/0 per target</i></div>
+<div class="e"><b>scrape_duration_seconds</b><i>target slow hai?</i></div>
+<div class="e"><b>prometheus_tsdb_head_series</b><i>cardinality</i></div>
+<div class="e"><b>node_cpu_seconds_total{mode="idle"}</b></div>
+<div class="e"><b>node_memory_MemAvailable_bytes</b><i>MemFree nahi</i></div>
+<div class="e"><b>node_filesystem_avail_bytes</b> / <b>node_load1</b></div>
+<div class="e"><b>container_memory_working_set_bytes</b><i>OOM killer yahi dekhta hai</i></div>
+<div class="e"><b>container_cpu_cfs_throttled_seconds_total</b><i>CPU limit hit</i></div>
+<div class="e"><b>kube_pod_container_status_restarts_total</b></div>
+<div class="e"><b>pg_stat_database_numbackends</b><i>vs pg_settings_max_connections</i></div>
+<div class="e"><b>nginx_connections_accepted</b><i>minus handled = dropped</i></div>
+<div class="e"><b>probe_success</b> / <b>probe_ssl_earliest_cert_expiry</b><i>blackbox</i></div>
+</section>
+
+<section><h2>Panel khaali &mdash; order me dekho</h2>
+<div class="e"><b>1</b><i>Explore me chalao &mdash; wahan bhi khaali = panel ka issue nahi</i></div>
+<div class="e"><b>2</b><i>Metric name alone. Nahi mila = scrape issue, mila = labels galat</i></div>
+<div class="e"><b>3</b><i>Status &rarr; Targets: up? lastError?</i></div>
+<div class="e"><b>4</b><i>{__name__="x"} se actual labels dekho (exported_* yahan pakda jaata)</i></div>
+<div class="e"><b>5</b><i>Time range, rate window, zero-divide, datasource</i></div>
+</section>
+
+<section><h2>Scenario &mdash; "API slow hai, CPU normal"</h2>
+<div class="sc"><em>Slow screen, CPU/memory/DB sab normal</em>
+<code>histogram_quantile(0.95, sum by (le,route) (rate(http_request_duration_seconds_bucket[5m])))
+histogram_quantile(0.95, sum by (le,dependency) (rate(dependency_request_duration_seconds_bucket[5m])))
+db_pool_connections_in_use / db_pool_connections_max
+histogram_quantile(0.95, sum by (le,route) (rate(http_response_size_bytes_bucket[5m])))</code>
+<span><b>Bolo:</b> CPU normal = service <b>wait</b> kar rahi hai, kaam nahi. Teen cheez dekhunga: downstream latency, pool saturation, payload size. Mere case me <b>payload</b> tha &mdash; 40-50MB response, pagination nahi thi.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Service down, alert nahi aaya"</h2>
+<div class="sc"><em>Teen possibilities, order me</em>
+<code>absent_over_time(up{job="orders"}[10m])     # target hi gaayab tha
+up{job="orders"} == 0                      # alert isi pe tha?
+changes(process_start_time_seconds[1h]) > 2  # flap, for: duration cross nahi hui</code>
+<span><b>Bolo:</b> (1) alert <b>up == 0</b> pe tha par series hi exist nahi karti thi &mdash; fix <b>absent_over_time</b>. (2) <b>for:</b> duration bahut lamba tha. (3) Alertmanager me silence/inhibit lagi thi ya route galat tha.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Scheduler chal raha hai ya nahi"</h2>
+<div class="sc"><em>Koi error nahi, koi traffic nahi, koi log nahi</em>
+<code>time() - job_last_success_timestamp_seconds{job="sla_scan"} > 300
+rate(job_runs_total{job="sla_scan"}[30m]) == 0</code>
+<span><b>Bolo:</b> Error rate pe alert ye kabhi nahi pakdega, kyunki errors hi nahi aate. Main <b>last successful run ka age</b> export karta hoon aur alert karta hoon <b>5 x expected interval</b> pe. <b>Absence pe alert, presence pe nahi.</b></span></div>
+</section>
+
+<section><h2>Scenario &mdash; "5xx aa rahe hain par deploy nahi hua"</h2>
+<div class="sc"><em>Jo service badli nahi, wo kyun toot rahi hai</em>
+<code>pg_blocking_blocked_sessions > 0
+pg_activity_states_idle_in_transaction > 0
+pg_locks_count{mode="ExclusiveLock"}</code>
+<span><b>Bolo:</b> Service badli nahi to uske <b>around</b> kuch badla hai. Main poochta hoon: <b>is database pe aur kaun likhta hai?</b> Mera case: doosra backend reporting job me orders pe row locks hold kar raha tha. Do codebase, ek DB, koi shared on-call view nahi.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Memory leak, OOM se pehle"</h2>
+<div class="sc"><em>Static threshold pe pata chalta hai jab 95% pe ho</em>
+<code>deriv(process_resident_memory_bytes[30m]) > 0
+container_memory_working_set_bytes / container_spec_memory_limit_bytes > 0.9
+predict_linear(process_resident_memory_bytes[1h], 4*3600)
+  > on(pod) group_left container_spec_memory_limit_bytes</code>
+<span><b>Bolo:</b> <b>predict_linear</b> se 4 ghante pehle pata chal jaata hai. Confirm <b>increase(container_restart_count[1h])</b> se &mdash; OOM kill ho raha hai ya nahi.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Dashboard green, users complain"</h2>
+<div class="sc"><em>Sab white-box hai &mdash; service apne baare me bata rahi hai</em>
+<code>probe_success{job="blackbox-http"} == 0
+avg(app_ready)  vs  avg(probe_success)
+rate(nginx_connections_accepted[5m]) - rate(nginx_connections_handled[5m])
+probe_ssl_earliest_cert_expiry - time()</code>
+<span><b>Bolo:</b> Service perfectly healthy report kar sakti hai jab DNS, nginx ya network use unreachable bana de. nginx ka <b>accepted minus handled</b> wo requests dikhata hai jo application tak <b>pahunchi hi nahi</b> &mdash; app metrics me kabhi nahi aayengi.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "p50 normal, p99 high"</h2>
+<div class="sc"><em>Kuch requests slow hain, sab nahi</em>
+<code>histogram_quantile(0.99, sum by (le,route) (rate(http_request_duration_seconds_bucket[5m])))
+sum by (le) (rate(http_request_duration_seconds_bucket[5m]))   # heatmap pe daalo</code>
+<span><b>Bolo:</b> p50 flat + p99 up = ek <b>subset</b> slow hai &mdash; ek route, ek tenant ka bada dataset, cold cache, GC pause, ya pool queueing. Heatmap pe <b>do bands</b> dikhein to do populations hain, usually cache hit vs miss. p50 bhi badh gaya hota to problem systemic hoti.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Alerts bahut aa rahe hain"</h2>
+<div class="sc"><em>Team ignore karne lagi hai &mdash; ye asli outage se zyada khatarnak</em>
+<code>sort_desc(sum by (alertname) (increase(ALERTS_FOR_STATE[7d])))</code>
+<span><b>Bolo:</b> Char kadam. (1) <b>Measure</b> karo &mdash; kaunsa rule noisy hai. (2) <b>count se ratio</b> pe shift karo. (3) <b>for:</b> duration badhao &mdash; spike pe page nahi, sustained pe. (4) <b>Symptom</b> pe alert karo, cause pe nahi &mdash; har cause ka alert banane se 1 outage pe 15 pages aate hain. Jo alert actionable nahi, wo alert nahi.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Alert firing par problem khatam"</h2>
+<div class="sc"><em>Single-window alerting ka classic problem</em>
+<code>(sum(rate(errors[1h])) / sum(rate(total[1h])) > 0.05)
+and
+(sum(rate(errors[5m])) / sum(rate(total[5m])) > 0.05)</code>
+<span><b>Bolo:</b> <b>[1h]</b> window me purana data hai, isliye ratio ab bhi high dikhega. Fix multi-window: bada window confirm karta hai problem <b>asli thi</b>, chhota window ki <b>abhi bhi</b> chal rahi hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Prometheus ka memory badh gaya"</h2>
+<div class="sc"><em>99% cases me cardinality explosion</em>
+<code>prometheus_tsdb_head_series
+topk(10, count by (__name__)({__name__=~".+"}))
+topk(10, count by (job)({__name__=~".+"}))
+scrape_samples_scraped > 10000</code>
+<span><b>Bolo:</b> Kisi ne high-cardinality label add kiya. <b>topk by __name__</b> se metric mil jaata hai. Fix do tarah: application me label hatao, ya scrape config me <b>metric_relabel_configs</b> se drop karo. Aur <b>sample_limit</b> / <b>label_limit</b> per scrape config set karo taaki dobara na ho.</span></div>
+</section>
+
+<section><h2>Top traps</h2>
+<div class="t bad">1. <b>rate(sum(...))</b> &rarr; sum(rate(...))</div>
+<div class="t bad">2. Counter seedha plot &rarr; <b>rate()</b> lagao</div>
+<div class="t bad">3. Gauge pe rate() &rarr; <b>deriv() / delta()</b></div>
+<div class="t bad">4. histogram_quantile me <b>le</b> drop &rarr; NaN</div>
+<div class="t bad">5. histogram_quantile bina rate() &rarr; lifetime p95</div>
+<div class="t bad">6. Window &lt; 4x scrape &rarr; khaali graph</div>
+<div class="t bad">7. Error <b>count</b> pe alert &rarr; ratio pe karo</div>
+<div class="t bad">8. /health /metrics include &rarr; probes hi traffic ban jaate hain</div>
+<div class="t bad">9. <b>count(x==0)</b> empty &rarr; or vector(0)</div>
+<div class="t bad">10. Zero-divide &rarr; clamp_min(denom, 0.001)</div>
+<div class="t bad">11. user_id / raw URL label &rarr; <b>route template</b> /orders/{id}</div>
+<div class="t bad">12. Scrape config me <b>service</b> label &rarr; Prometheus app wale ko <b>exported_service</b> kar dega, saari queries chupchap fail</div>
+<div class="t">Cardinality = labels ka product. 10 svc x 5 methods x 20 routes x 8 status = 8,000 (theek). + 10,000 users = 80,000,000 (Prometheus mar gaya)</div>
+</section>
+
+<section><h2>10 minute pehle &mdash; sirf ye</h2>
+<div class="t ok"><b>sum(rate(x[5m]))</b> &mdash; rate andar, sum bahar</div>
+<div class="t ok"><b>histogram_quantile(0.95, sum by (le) (rate(x_bucket[5m])))</b> &mdash; le chahiye</div>
+<div class="t ok">Errors <b>ratio</b> me. Health routes <b>exclude</b></div>
+<div class="t ok">Absence: <b>time() - job_last_success &gt; 5 x interval</b></div>
+<div class="t ok">Disk/memory pe <b>predict_linear</b>, static threshold nahi</div>
+<div class="t ok">Cardinality: route template, kabhi user_id nahi</div>
+<div class="t ok">Scrape config me <b>service</b> label mat daalo</div>
+<div class="t ok">Khaali panel: Explore &rarr; metric alone &rarr; Targets</div>
+<div class="t ok"><b>window &gt;= 4x scrape_interval</b></div>
+<div class="t ok"><b>count(... == 0)</b> pe <b>or vector(0)</b></div>
+
+</section>
+
+</div>
+</div>

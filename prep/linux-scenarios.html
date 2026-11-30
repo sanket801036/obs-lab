@@ -1,0 +1,1325 @@
+<title>Linux Scenario Commands</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground:#F2F5F6; --surface:#FFFFFF; --surface-2:#E8EEEF; --raise:#FBFCFC;
+  --ink:#0E171B; --ink-2:#42545C; --ink-3:#72868E;
+  --rule:#D2DBDE; --rule-soft:#E3EAEC;
+  --accent:#0C5768; --accent-2:#0C5768; --accent-soft:#D6E8EC;
+  --good:#0D6846; --good-soft:#D8ECE3;
+  --bad:#982828; --bad-soft:#F5E0E0;
+  --warn:#835609; --warn-soft:#F5E9CF;
+  --code-bg:#0B1518; --code-ink:#D3E3E7; --code-dim:#6E8A92; --code-rule:#1E2E33;
+  --mark:#FDE68A; --mark-ink:#422006;
+  --shadow:0 1px 2px rgba(14,23,27,.05), 0 10px 26px -14px rgba(14,23,27,.2);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.66;margin:0;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ---------------------------------------------------------------- shell */
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto;align-items:start}
+.rail{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:26px 20px 40px 20px;border-right:1px solid var(--rule)}
+.main{padding:26px 28px 96px 36px;min-width:0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule);padding:16px 16px 18px}
+  .main{padding:20px 16px 72px}
+  #toc{display:none}
+  #toc.open{display:block}
+}
+
+/* ------------------------------------------------------------- the rail */
+.brand{font-family:var(--sans);font-weight:700;font-size:16px;letter-spacing:-.1px;line-height:1.25;margin:0}
+.brand span{display:block;font-weight:500;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
+.searchbox{position:relative;margin:16px 0 10px}
+#q{width:100%;font-family:var(--mono);font-size:12.5px;padding:9px 11px 9px 30px;border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
+#q::placeholder{color:var(--ink-3)}
+.searchbox::before{content:"/";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.hits{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-height:16px;margin:0 0 10px}
+.railbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.railbtns button{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.railbtns button:hover{border-color:var(--accent);color:var(--accent)}
+.progress{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin:0 0 6px}
+.bar{height:3px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#toc{list-style:none;margin:0;padding:0;font-family:var(--sans)}
+#toc li{margin:0}
+#toc a{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 7px;border-radius:6px;font-size:13.2px;line-height:1.35;color:var(--ink-2);text-decoration:none}
+#toc a:hover{background:var(--surface-2);color:var(--ink)}
+#toc a.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600}
+#toc a.done{color:var(--ink-3)}
+#toc a.done .n::after{content:" \2713";color:var(--good)}
+#toc .n{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:2px;text-align:right}
+#toc a.on .n{color:var(--accent-2)}
+</style>
+<style>
+/* ----------------------------------------------------------- the content */
+.lede{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:4px}
+.lede h1{font-family:var(--sans);font-size:clamp(26px,4.2vw,38px);font-weight:700;letter-spacing:-.5px;line-height:1.1;margin:0;text-wrap:balance}
+.lede p{color:var(--ink-2);max-width:62ch;margin:10px 0 0}
+.lede .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+section{border-bottom:1px solid var(--rule-soft);padding:26px 0 8px;scroll-margin-top:16px}
+section.hide{display:none}
+.shead{display:flex;align-items:flex-start;gap:12px}
+.shead .idx{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);padding-top:9px;min-width:22px}
+h2{font-family:var(--sans);font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.25px;line-height:1.22;margin:0;flex:1;text-wrap:balance}
+.mark{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:11.5px;color:var(--ink-3);cursor:pointer;user-select:none;white-space:nowrap;padding-top:4px}
+.mark input{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+.sbody{padding-left:34px}
+@media (max-width:620px){.sbody{padding-left:0}.shead .idx{display:none}}
+
+h3{font-family:var(--sans);font-size:16.5px;font-weight:600;letter-spacing:-.1px;margin:22px 0 6px;color:var(--ink)}
+p{margin:0 0 11px;max-width:66ch}
+strong{font-weight:600}
+em{font-style:italic;color:var(--ink-2)}
+a{color:var(--accent-2);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+hr{display:none}
+
+/* inline code */
+code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);color:var(--ink);padding:1.5px 5px;border-radius:4px;white-space:nowrap}
+
+/* blockquote = "interview me bolo" */
+blockquote{margin:14px 0 16px;padding:13px 16px 13px 15px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;max-width:66ch}
+blockquote p{margin:0 0 7px;color:var(--ink)}
+blockquote p:last-child{margin-bottom:0}
+blockquote code{background:rgba(0,0,0,.08)}
+:root[data-theme="dark"] blockquote code{background:rgba(255,255,255,.08)}
+
+/* code blocks */
+.cb{position:relative;margin:0 0 14px}
+.cb pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:12.9px;line-height:1.62;padding:13px 15px;border-radius:8px;overflow-x:auto;border:1px solid var(--code-rule)}
+.cb pre code{background:none;padding:0;color:inherit;white-space:pre;font-size:inherit}
+.cb .lang{position:absolute;top:0;right:60px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);padding:5px 7px;pointer-events:none}
+.cb .cp{position:absolute;top:6px;right:7px;font-family:var(--sans);font-size:10.5px;font-weight:500;padding:3px 8px;border:1px solid var(--code-rule);border-radius:5px;background:var(--code-bg);color:var(--code-dim);cursor:pointer;opacity:0;transition:opacity .15s}
+.cb:hover .cp,.cb .cp:focus-visible{opacity:1}
+.cb .cp.ok{color:var(--good);border-color:var(--good)}
+@media (hover:none){.cb .cp{opacity:1}}
+
+/* promql tokens */
+.t-cm{color:var(--code-dim);font-style:italic}
+.t-cm.bad{color:var(--bad);font-style:normal;font-weight:500}
+.t-cm.good{color:var(--good);font-style:normal;font-weight:500}
+.t-st{color:#8FD6A6}
+.t-du{color:#F0C06A}
+.t-fn{color:#7FC8DE;font-weight:500}
+.t-nu{color:#E3A6C8}
+.t-kw{color:#C7A6E8}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 0 15px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.6px}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td code,th code{font-size:12.2px;white-space:normal}
+table{font-variant-numeric:tabular-nums}
+
+mark{background:var(--mark);color:var(--mark-ink);padding:0 2px;border-radius:2px}
+.empty{font-family:var(--sans);color:var(--ink-3);padding:30px 0}
+</style>
+
+<div class="wrap">
+  <aside class="rail">
+    <p class="brand">Linux Scenarios<span>Symptom to command</span></p>
+
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="search queries, traps, scenarios" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="hits" id="hits"></p>
+
+    <div class="railbtns">
+      <button id="toggleToc" type="button" hidden>Sections</button>
+      <button id="clearDone" type="button">Reset progress</button>
+    </div>
+
+    <p class="progress" id="prog">0 sections marked</p>
+    <div class="bar"><i id="barfill"></i></div>
+
+    <ul id="toc"><li><a href="#1-server-slow-hai-pehle-60-second"><span class="n">1</span><span>&quot;Server slow hai&quot; — pehle 60 second</span></a></li>
+<li><a href="#2-cpu-100-hai-kaun-kha-raha-hai"><span class="n">2</span><span>&quot;CPU 100% hai, kaun kha raha hai&quot;</span></a></li>
+<li><a href="#3-memory-full-hai-process-mar-gaya"><span class="n">3</span><span>&quot;Memory full hai / process mar gaya&quot;</span></a></li>
+<li><a href="#4-disk-full-hai-aur-wo-classic-trap"><span class="n">4</span><span>&quot;Disk full hai&quot; — aur wo classic trap</span></a></li>
+<li><a href="#5-load-high-hai-par-cpu-idle-hai-i-o-bottleneck"><span class="n">5</span><span>&quot;Load high hai par CPU idle hai&quot; — I/O bottleneck</span></a></li>
+<li><a href="#6-service-down-hai-start-nahi-ho-rahi"><span class="n">6</span><span>&quot;Service down hai / start nahi ho rahi&quot;</span></a></li>
+<li><a href="#7-connect-nahi-ho-raha-port-aur-network"><span class="n">7</span><span>&quot;Connect nahi ho raha&quot; — port aur network</span></a></li>
+<li><a href="#8-dns-ka-issue-lag-raha-hai"><span class="n">8</span><span>&quot;DNS ka issue lag raha hai&quot;</span></a></li>
+<li><a href="#9-logs-me-error-dhoondho"><span class="n">9</span><span>&quot;Logs me error dhoondho&quot;</span></a></li>
+<li><a href="#10-process-hang-ho-gaya-hai"><span class="n">10</span><span>&quot;Process hang ho gaya hai&quot;</span></a></li>
+<li><a href="#11-nginx-ka-issue-hai"><span class="n">11</span><span>&quot;Nginx ka issue hai&quot;</span></a></li>
+<li><a href="#12-container-ka-issue-hai"><span class="n">12</span><span>&quot;Container ka issue hai&quot;</span></a></li>
+<li><a href="#13-script-manually-chalti-hai-cron-me-nahi"><span class="n">13</span><span>&quot;Script manually chalti hai, cron me nahi&quot;</span></a></li>
+<li><a href="#14-symptom-se-command-ek-page-ka-summary"><span class="n">14</span><span>Symptom se command — ek page ka summary</span></a></li>
+<li><a href="#15-interview-se-pehle-sirf-ye-10"><span class="n">15</span><span>Interview se pehle — sirf ye 10</span></a></li></ul>
+  </aside>
+
+  <main class="main">
+    <div class="lede">
+      <h1>Linux, by symptom</h1>
+      <p>Organised by symptom, not by tool. Each scenario gives the commands in the order you would actually run them, what to look for in the output, and what that finding rules in or out.</p>
+      <p class="meta"><span>15 scenarios</span><span>Symptom to command</span><span>Press / to search</span></p>
+    </div>
+    <p>Interviewer definition nahi poochega, scenario dega. Har scenario me: <strong>commands
+order me</strong>, phir <strong>output me kya dekhna hai</strong>, phir <strong>wo kya batata hai</strong>.</p>
+<p>Sabse important baat: command ka naam bolna kaafi nahi. "<code>top</code> chalaunga" se
+koi impress nahi hota. "<code>top -c</code> chalaunga aur <code>%CPU</code>, <code>RES</code> aur <code>S</code> column
+dekhunga, <code>S</code> me <code>D</code> dikha to process disk pe block hai" — isse hota hai.</p>
+<hr />
+<section id="1-server-slow-hai-pehle-60-second"><div class="shead"><span class="idx">1</span><h2>&quot;Server slow hai&quot; — pehle 60 second</h2><label class="mark"><input type="checkbox" id="done-1-server-slow-hai-pehle-60-second"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>uptime                      <span class="t-cm"># load average: 1min, 5min, 15min</span>
+nproc                       <span class="t-cm"># kitne cores hain - load isse compare karo</span>
+free -h                     <span class="t-cm"># memory: available column dekho</span>
+df -h                       <span class="t-cm"># disk full?</span>
+top -c                      <span class="t-cm"># kaun kha raha hai (-c = pura command dikhao)</span>
+dmesg -T | tail -30         <span class="t-cm"># OOM kill? disk error? (-T = padhne layak time)</span>
+systemctl --failed          <span class="t-cm"># koi service down?</span>
+</code></pre></div>
+<p><strong>Output me kya dekho:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dikha</th>
+<th>Matlab</th>
+<th>Aage kahan jao</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load &gt; cores, CPU bhi high</td>
+<td>Genuinely CPU-bound</td>
+<td>Scenario 2</td>
+</tr>
+<tr>
+<td>Load &gt; cores, <strong>CPU idle</strong></td>
+<td>I/O pe block</td>
+<td>Scenario 5</td>
+</tr>
+<tr>
+<td><code>available</code> memory bahut kam</td>
+<td>Memory pressure, swapping</td>
+<td>Scenario 3</td>
+</tr>
+<tr>
+<td><code>df</code> me 100%</td>
+<td>Disk full</td>
+<td>Scenario 4</td>
+</tr>
+<tr>
+<td><code>dmesg</code> me "Killed process"</td>
+<td>OOM kill hua</td>
+<td>Scenario 3</td>
+</tr>
+<tr>
+<td>Load normal, sab normal</td>
+<td>Problem host pe nahi hai — app ya downstream</td>
+<td>Scenario 6, 9</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Interview line:</strong> "Main pehle ye chhe cheez dekhta hoon — load, cores,
+memory, disk, top processes aur kernel ring buffer. Isse 80% cases me
+direction mil jaati hai. <code>dmesg</code> isliye zaroori hai ki OOM kill aur disk
+error <strong>sirf wahan</strong> dikhte hain, application logs me nahi."</p>
+</blockquote>
+<p><strong>Load average ko samjho:</strong> ye runnable <strong>plus uninterruptible (D state)</strong>
+tasks ka average hai. Linux pe I/O wait bhi load me count hota hai — isliye
+"load 20 par CPU idle" ka matlab disk ya network pe block hona hai, CPU
+shortage nahi. 1min &gt; 15min = pressure naya hai; ulta = clear ho raha hai.</p>
+<hr />
+</div></section>
+<section id="2-cpu-100-hai-kaun-kha-raha-hai"><div class="shead"><span class="idx">2</span><h2>&quot;CPU 100% hai, kaun kha raha hai&quot;</h2><label class="mark"><input type="checkbox" id="done-2-cpu-100-hai-kaun-kha-raha-hai"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>top -c                                  <span class="t-cm"># P dabao = CPU se sort</span>
+ps aux --sort=-%cpu | head -10          <span class="t-cm"># snapshot, scriptable</span>
+mpstat -P ALL 1 3                       <span class="t-cm"># per-core breakdown</span>
+pidstat -u 1 5                          <span class="t-cm"># per-process, samay ke saath</span>
+top -H -p &lt;pid&gt;                         <span class="t-cm"># us process ki THREADS</span>
+</code></pre></div>
+<p><strong>CPU modes ka matlab — ye poocha jaata hai:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Matlab</th>
+<th>Kya dekho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>us</code> (user)</td>
+<td>Application code</td>
+<td>Normal busy — code ya load</td>
+</tr>
+<tr>
+<td><code>sy</code> (system)</td>
+<td>Kernel/syscalls</td>
+<td>Bahut high = network/disk syscall storm, ya context switching</td>
+</tr>
+<tr>
+<td><code>wa</code> (iowait)</td>
+<td>Storage ka intezaar</td>
+<td>Disk bottleneck — scenario 5</td>
+</tr>
+<tr>
+<td><code>si</code>/<code>hi</code></td>
+<td>Software/hardware interrupts</td>
+<td>Network card flood, driver issue</td>
+</tr>
+<tr>
+<td><code>st</code> (steal)</td>
+<td>Hypervisor ne time le liya</td>
+<td><strong>Noisy neighbour</strong> — VM pe tumhari galti nahi</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Thread level pe jao:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>top -H -p 12345                          <span class="t-cm"># kaunsi thread</span>
+py-spy dump --pid 12345                  <span class="t-cm"># Python: kya chal raha hai abhi</span>
+jstack 12345 | head -60                  <span class="t-cm"># Java</span>
+strace -p 12345 -c -f                    <span class="t-cm"># syscall summary (overhead hai, dhyan se)</span>
+perf top -p 12345                        <span class="t-cm"># kaunsa function</span>
+</code></pre></div>
+<blockquote>
+<p><strong>Bolo:</strong> "<code>top -H</code> se thread milti hai, par thread id se kuch pata nahi
+chalta. Python me <code>py-spy dump</code> se actual stack dikh jaata hai bina process
+restart kiye — production me ye bahut useful hai. <code>strace</code> last resort hai
+kyunki wo process ko slow kar deta hai."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="3-memory-full-hai-process-mar-gaya"><div class="shead"><span class="idx">3</span><h2>&quot;Memory full hai / process mar gaya&quot;</h2><label class="mark"><input type="checkbox" id="done-3-memory-full-hai-process-mar-gaya"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>free -h                                      <span class="t-cm"># available dekho, free nahi</span>
+ps aux --sort=-%mem | head -10               <span class="t-cm"># top memory consumers</span>
+dmesg -T | grep -iE <span class="t-st">&quot;oom|killed process&quot;</span>     <span class="t-cm"># OOM kill confirm</span>
+journalctl -k --since <span class="t-st">&quot;1 hour ago&quot;</span> | grep -i oom
+cat /proc/meminfo | grep -iE <span class="t-st">&quot;memavail|swap|dirty&quot;</span>
+vmstat 1 5                                   <span class="t-cm"># si/so = swap in/out</span>
+smem -rs rss -c <span class="t-st">&quot;pid name rss pss&quot;</span>           <span class="t-cm"># PSS = shared memory ka honest hisaab</span>
+</code></pre></div>
+<p><strong><code>free -h</code> kaise padhte hain:</strong></p>
+<div class="cb"><pre><code>              total   used   free   shared  buff/cache   available
+Mem:           7.7G   2.1G   180M     120M        5.4G        5.2G
+                                ^^^^                          ^^^^
+                           ye IGNORE karo              ye DEKHO
+</code></pre></div>
+<blockquote>
+<p><strong>Sabse common galti:</strong> <code>free</code> column dekh ke panic karna. Linux spare RAM
+ko page cache banata hai — <code>free</code> kam hona <strong>healthy</strong> hai. <code>available</code> wo
+hai jo application ko mil sakta hai. Interview me ye bolna strong signal hai.</p>
+</blockquote>
+<p><strong>OOM kill confirm:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm"># host pe</span>
+dmesg -T | grep -i <span class="t-st">&quot;killed process&quot;</span>
+<span class="t-cm"># container me</span>
+docker inspect &lt;c&gt; --format <span class="t-st">&#x27;{{.State.OOMKilled}} exit={{.State.ExitCode}}&#x27;</span>
+<span class="t-cm"># exit code 137 = 128 + 9 (SIGKILL) = usually OOM</span>
+</code></pre></div>
+<p><strong>Leak hai ya normal usage?</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm"># RSS baar-baar dekho - steady upward slope jo kabhi na gire = leak</span>
+watch -n 30 <span class="t-st">&#x27;ps -o pid,rss,etime,cmd -p &lt;pid&gt;&#x27;</span>
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RSS</strong></td>
+<td>Actual physical RAM — yahi matter karta hai</td>
+</tr>
+<tr>
+<td><strong>VSZ</strong></td>
+<td>Virtual address space — bada hona normal hai, ignore karo</td>
+</tr>
+<tr>
+<td><strong>PSS</strong></td>
+<td>Shared pages ka fair share — multi-process app me sahi number</td>
+</tr>
+<tr>
+<td><strong>Swap si/so</strong></td>
+<td><code>vmstat</code> me continuously non-zero = active swapping = performance tabah</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="4-disk-full-hai-aur-wo-classic-trap"><div class="shead"><span class="idx">4</span><h2>&quot;Disk full hai&quot; — aur wo classic trap</h2><label class="mark"><input type="checkbox" id="done-4-disk-full-hai-aur-wo-classic-trap"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>df -h                                        <span class="t-cm"># kaunsa filesystem</span>
+df -i                                        <span class="t-cm"># INODES - ye bhi full ho sakte hain</span>
+du -sh /* 2&gt;/dev/null | sort -h              <span class="t-cm"># top-down drill, root se</span>
+du -sh /var/* 2&gt;/dev/null | sort -h          <span class="t-cm"># phir andar jao</span>
+du -ah /var/log | sort -h | tail -20         <span class="t-cm"># sabse badi files</span>
+find / -xdev -type f -size +500M 2&gt;/dev/null -exec ls -lh {} \;
+lsof +L1                                     <span class="t-cm"># DELETED files jo khuli hain</span>
+</code></pre></div>
+<p><strong>Teen alag problems, teen alag fix:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>df -h</code> 100%, <code>du</code> bhi bada dikha raha hai</td>
+<td>Normal disk full</td>
+<td>Files delete/rotate karo</td>
+</tr>
+<tr>
+<td><code>df -h</code> 100%, par <code>du</code> kuch nahi dikha raha</td>
+<td><strong>File delete ho gayi, process ne handle khula rakha hai</strong></td>
+<td><code>lsof +L1</code> se dhoondho, process restart karo</td>
+</tr>
+<tr>
+<td><code>df -h</code> me space hai, par "No space left on device"</td>
+<td><strong>Inodes full</strong> — <code>df -i</code> 100%</td>
+<td>Lakhon chhoti files delete karo (session/cache files)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Ye sabse zyada poocha jaane wala Linux trap hai.</strong> Jawab: "<code>df</code> filesystem
+se poochta hai, <code>du</code> directory tree walk karta hai. Agar kisi process ne file
+ka handle khula rakha hai aur file delete ho gayi, to kernel space release
+nahi karta jab tak handle band na ho. <code>du</code> ko wo file dikhti nahi kyunki
+directory me entry nahi hai. <code>lsof +L1</code> wahi files dikhata hai jinka link
+count 0 hai. Fix: us process ko restart karo (ya log rotate me <code>copytruncate</code>
+use karo)."</p>
+</blockquote>
+<p><strong>Log rotation:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>ls -lh /etc/logrotate.d/                     <span class="t-cm"># kaunse configs hain</span>
+logrotate -d /etc/logrotate.d/nginx          <span class="t-cm"># dry run, kuch change nahi karega</span>
+logrotate -f /etc/logrotate.d/nginx          <span class="t-cm"># force rotate abhi</span>
+journalctl --disk-usage                      <span class="t-cm"># systemd journal kitna le raha</span>
+journalctl --vacuum-size=500M                <span class="t-cm"># journal trim karo</span>
+docker system df                             <span class="t-cm"># Docker kahan kha raha hai</span>
+</code></pre></div>
+<hr />
+</div></section>
+<section id="5-load-high-hai-par-cpu-idle-hai-i-o-bottleneck"><div class="shead"><span class="idx">5</span><h2>&quot;Load high hai par CPU idle hai&quot; — I/O bottleneck</h2><label class="mark"><input type="checkbox" id="done-5-load-high-hai-par-cpu-idle-hai-i-o-bottleneck"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>iostat -xz 1 5                 <span class="t-cm"># x = extended, z = idle devices chhodo</span>
+iotop -o                       <span class="t-cm"># o = sirf jo actually I/O kar rahe hain</span>
+pidstat -d 1 5                 <span class="t-cm"># per-process disk I/O</span>
+vmstat 1 5                     <span class="t-cm"># b column = blocked processes</span>
+ps -eo state,pid,cmd | grep <span class="t-st">&quot;^D&quot;</span>   <span class="t-cm"># D state = uninterruptible sleep</span>
+cat /proc/&lt;pid&gt;/stack          <span class="t-cm"># kernel me kahan atka hai</span>
+</code></pre></div>
+<p><strong><code>iostat -xz 1</code> me do columns:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%util</code></td>
+<td>Device kitna busy hai. SSD pe 100% bhi theek ho sakta hai (parallel queues)</td>
+</tr>
+<tr>
+<td><code>await</code></td>
+<td><strong>Average wait in ms — yahi asli signal hai.</strong> NVMe pe 1-2ms normal, 50ms+ problem</td>
+</tr>
+<tr>
+<td><code>aqu-sz</code></td>
+<td>Average queue depth. Bada = requests line me khade hain</td>
+</tr>
+<tr>
+<td><code>r/s</code>, <code>w/s</code></td>
+<td>Read/write operations per second</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Interview line:</strong> "<code>%util</code> 100% dekh ke panic nahi karte. Modern SSD
+parallel requests handle karta hai, to 100% busy matlab saturated nahi hota.
+Asli signal <code>await</code> hai — agar wo normal hai to device theek hai, bas kaam
+zyada hai. <code>await</code> high = device genuinely slow ya overloaded."</p>
+</blockquote>
+<p><strong><code>D</code> state kya hai:</strong> uninterruptible sleep — process kernel me I/O ka
+intezaar kar raha hai aur usko signal bhi nahi bheja ja sakta. <code>kill -9</code> bhi
+kaam nahi karega. Yahi load average me count hota hai aur "load high, CPU
+idle" banata hai. NFS hang pe ye bahut dikhta hai.</p>
+<hr />
+</div></section>
+<section id="6-service-down-hai-start-nahi-ho-rahi"><div class="shead"><span class="idx">6</span><h2>&quot;Service down hai / start nahi ho rahi&quot;</h2><label class="mark"><input type="checkbox" id="done-6-service-down-hai-start-nahi-ho-rahi"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>systemctl status myapp                        <span class="t-cm"># state, pid, last 10 log lines</span>
+systemctl is-active myapp; systemctl is-enabled myapp
+journalctl -u myapp -n 100 --no-pager         <span class="t-cm"># recent logs</span>
+journalctl -u myapp --since <span class="t-st">&quot;10 min ago&quot;</span> -p err
+journalctl -xeu myapp                         <span class="t-cm"># x = extra explanation</span>
+systemctl cat myapp                           <span class="t-cm"># effective unit file + drop-ins</span>
+systemd-analyze verify myapp.service          <span class="t-cm"># unit file me syntax error?</span>
+</code></pre></div>
+<p><strong><code>systemctl status</code> me kya dekho:</strong></p>
+<div class="cb"><pre><code>● myapp.service - My App
+     Loaded: loaded (/etc/systemd/system/myapp.service; enabled)
+     Active: failed (Result: exit-code) since Sun 2026-11-30 10:14:02 IST
+    Process: 2841 ExecStart=/usr/bin/python3 /opt/myapp/run.py (code=exited, status=1/FAILURE)
+                                                                           ^^^^^^^^^^
+                                                              yahi asli clue hai
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dikha</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status=1/FAILURE</code></td>
+<td>App ne khud error pe exit kiya — logs me actual error hoga</td>
+</tr>
+<tr>
+<td><code>status=203/EXEC</code></td>
+<td><strong>Binary/script nahi mila ya executable nahi hai</strong> — path galat ya <code>chmod +x</code> nahi</td>
+</tr>
+<tr>
+<td><code>status=217/USER</code></td>
+<td>Unit me jo <code>User=</code> likha hai wo exist nahi karta</td>
+</tr>
+<tr>
+<td><code>status=127</code></td>
+<td>Command not found (shell ke andar se)</td>
+</tr>
+<tr>
+<td><code>signal=SIGKILL</code> / <code>status=137</code></td>
+<td>OOM kill ya <code>kill -9</code></td>
+</tr>
+<tr>
+<td><code>Result: timeout</code></td>
+<td><code>TimeoutStartSec</code> cross ho gaya — app ready hone me der lagi</td>
+</tr>
+<tr>
+<td>"start request repeated too quickly"</td>
+<td><strong>Restart loop</strong> — <code>StartLimitBurst</code> hit ho gaya</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Restart loop toda kaise:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>systemctl reset-failed myapp     <span class="t-cm"># counter reset, phir start karne do</span>
+<span class="t-cm"># aur unit me:</span>
+<span class="t-cm">#   Restart=on-failure</span>
+<span class="t-cm">#   RestartSec=5</span>
+<span class="t-cm">#   StartLimitIntervalSec=300</span>
+<span class="t-cm">#   StartLimitBurst=5</span>
+</code></pre></div>
+<p><strong>Unit file edit karna (overwrite ke bina):</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>systemctl edit myapp             <span class="t-cm"># drop-in banata hai, original chhodta hai</span>
+systemctl daemon-reload          <span class="t-cm"># unit file badalne ke BAAD ye zaroori hai</span>
+systemctl restart myapp
+</code></pre></div>
+<blockquote>
+<p><strong><code>daemon-reload</code> bhoolna</strong> sabse common galti hai. Unit file edit kiya aur
+restart kiya par purani config chal rahi hai — kyunki systemd ne naya file
+padha hi nahi.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="7-connect-nahi-ho-raha-port-aur-network"><div class="shead"><span class="idx">7</span><h2>&quot;Connect nahi ho raha&quot; — port aur network</h2><label class="mark"><input type="checkbox" id="done-7-connect-nahi-ho-raha-port-aur-network"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>ss -tlnp                              <span class="t-cm"># kaun sun raha hai (t=tcp l=listen n=numeric p=process)</span>
+ss -tnp state established | head      <span class="t-cm"># active connections</span>
+curl -sv -m 5 http://host:8000/health <span class="t-cm"># -v se poora handshake dikhta hai</span>
+nc -zv host 8000                      <span class="t-cm"># sirf TCP connect test</span>
+timeout 3 bash -c <span class="t-st">&quot;&lt;/dev/tcp/host/8000&quot;</span> &amp;&amp; echo open || echo closed
+ip a; ip r                            <span class="t-cm"># IP aur routing</span>
+sudo iptables -L -n -v | head -30     <span class="t-cm"># firewall rules</span>
+getenforce                            <span class="t-cm"># SELinux enforcing hai? (RHEL)</span>
+</code></pre></div>
+<p><strong>Do error, do bilkul alag cause — ye zaroor poocha jaata hai:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Matlab</th>
+<th>Kahan dekho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Connection refused</strong></td>
+<td>Packet pahuncha, par kuch sun nahi raha (RST wapas aaya)</td>
+<td>Process down hai, ya galat port, ya galat <strong>bind address</strong></td>
+</tr>
+<tr>
+<td><strong>Connection timed out</strong></td>
+<td>Packet gaya hi nahi / jawab nahi aaya</td>
+<td>Firewall DROP, security group, galat route, ya host hi down</td>
+</tr>
+<tr>
+<td><strong>No route to host</strong></td>
+<td>Routing table me raasta nahi</td>
+<td><code>ip r</code>, gateway</td>
+</tr>
+<tr>
+<td><strong>Name or service not known</strong></td>
+<td>DNS fail</td>
+<td>Scenario 8</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bind address ka trap:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>ss -tlnp | grep 8000
+<span class="t-cm"># LISTEN 0 128 127.0.0.1:8000   &lt;- SIRF localhost se reachable</span>
+<span class="t-cm"># LISTEN 0 128       0.0.0.0:8000   &lt;- sab se reachable</span>
+<span class="t-cm"># LISTEN 0 128          [::]:8000   &lt;- IPv6 (aur dual-stack usually)</span>
+</code></pre></div>
+<blockquote>
+<p><strong>Classic case:</strong> service chal rahi hai, <code>curl localhost:8000</code> host pe kaam
+karta hai, par doosre machine se nahi. Cause: app <code>127.0.0.1</code> pe bind hai.
+Fix app config me hai, firewall me nahi.</p>
+</blockquote>
+<p><strong>IPv4/IPv6 ka trap:</strong> <code>localhost</code> pehle <code>::1</code> (IPv6) try karta hai. Agar app
+sirf IPv4 pe sun raha hai to "connection refused" aayega — ek healthy server
+se. Isliye healthcheck me <code>127.0.0.1</code> likho, <code>localhost</code> nahi.</p>
+<p><strong>Socket exhaustion:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>ss -s                                     <span class="t-cm"># summary: total, TCP states ka count</span>
+ss -tan state time-wait | wc -l           <span class="t-cm"># TIME_WAIT kitne</span>
+cat /proc/sys/net/ipv4/ip_local_port_range
+ulimit -n                                 <span class="t-cm"># open files limit (sockets bhi files hain)</span>
+cat /proc/&lt;pid&gt;/limits | grep -i <span class="t-st">&quot;open files&quot;</span>
+ls /proc/&lt;pid&gt;/fd | wc -l                 <span class="t-cm"># is process ne kitne khole hain</span>
+</code></pre></div>
+<blockquote>
+<p>"Too many open files" ka matlab file nahi, usually <strong>socket</strong> hai. App
+connections band nahi kar raha (connection pool missing), ya <code>ulimit -n</code>
+default 1024 pe hai. systemd me <code>LimitNOFILE=65535</code> set karte hain — aur
+dhyan rakho ki shell ka <code>ulimit</code> systemd service pe apply nahi hota.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="8-dns-ka-issue-lag-raha-hai"><div class="shead"><span class="idx">8</span><h2>&quot;DNS ka issue lag raha hai&quot;</h2><label class="mark"><input type="checkbox" id="done-8-dns-ka-issue-lag-raha-hai"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>getent hosts api.example.com      <span class="t-cm"># ye /etc/nsswitch.conf follow karta hai - app jaisa</span>
+dig +short api.example.com        <span class="t-cm"># ye SEEDHA DNS se poochta hai</span>
+dig api.example.com +trace        <span class="t-cm"># poori resolution chain</span>
+cat /etc/resolv.conf              <span class="t-cm"># kaunsa resolver</span>
+cat /etc/hosts                    <span class="t-cm"># koi local override?</span>
+systemd-resolve --status          <span class="t-cm"># systemd-resolved wale systems pe</span>
+resolvectl query api.example.com
+</code></pre></div>
+<blockquote>
+<p><strong><code>getent</code> vs <code>dig</code> — ye farak bolna chahiye:</strong> <code>dig</code> seedha DNS server se
+baat karta hai. <code>getent hosts</code> glibc ka resolver use karta hai, jo
+<code>/etc/nsswitch.conf</code> follow karta hai — matlab <code>/etc/hosts</code>, mDNS, LDAP sab.
+<strong>Application <code>getent</code> ki tarah resolve karta hai, <code>dig</code> ki tarah nahi.</strong>
+Isliye "<code>dig</code> kaam kar raha hai par app ko host nahi mil raha" ka answer
+usually <code>/etc/hosts</code> me stale entry ya <code>nsswitch</code> ka order hai.</p>
+</blockquote>
+<p><strong>Latency aur packet loss:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>ping -c 20 host                   <span class="t-cm"># loss % aur rtt min/avg/max</span>
+mtr -r -c 20 host                 <span class="t-cm"># hop-by-hop, kahan loss ho raha hai</span>
+traceroute -T -p 443 host         <span class="t-cm"># TCP traceroute (ICMP block ho to)</span>
+curl -w <span class="t-st">&quot;dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\n&quot;</span> -o /dev/null -s https://host/
+</code></pre></div>
+<blockquote>
+<p>Wo <code>curl -w</code> wala command yaad rakho — ek line me batata hai ki time <strong>kahan</strong>
+gaya: DNS me, TCP connect me, TLS handshake me, ya server ke sochne me
+(<code>ttfb</code>). "API slow hai" ko iss ek command se chaar possible causes me baant
+sakte ho.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="9-logs-me-error-dhoondho"><div class="shead"><span class="idx">9</span><h2>&quot;Logs me error dhoondho&quot;</h2><label class="mark"><input type="checkbox" id="done-9-logs-me-error-dhoondho"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>journalctl -u myapp -f                             <span class="t-cm"># follow</span>
+journalctl -u myapp --since <span class="t-st">&quot;10 min ago&quot;</span> -p err    <span class="t-cm"># priority: err aur upar</span>
+journalctl -u myapp --since <span class="t-st">&quot;2026-11-30 10:00&quot;</span> --until <span class="t-st">&quot;10:30&quot;</span>
+journalctl -k --since today | grep -i -E <span class="t-st">&quot;oom|error|fail&quot;</span>
+journalctl -u myapp -o cat | tail -50              <span class="t-cm"># bina metadata, raw lines</span>
+
+<span class="t-cm"># plain files</span>
+tail -f /var/log/nginx/error.log
+grep -c <span class="t-st">&quot;500&quot;</span> /var/log/nginx/access.log            <span class="t-cm"># kitne 500 aaye</span>
+grep -iE <span class="t-st">&quot;timeout|refused|deadlock&quot;</span> app.log | tail -20
+</code></pre></div>
+<p><strong>Pattern nikalna — raw grep se zyada useful:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm"># top error messages, grouped</span>
+grep -oiE <span class="t-st">&quot;(timeout|connection refused|deadlock|oom|500|502)&quot;</span> app.log \
+  | sort | uniq -c | sort -rn
+
+<span class="t-cm"># JSON logs - jq se field-wise</span>
+tail -2000 app.log | jq -r <span class="t-st">&#x27;select(.level==&quot;ERROR&quot;) | &quot;\(.service) \(.error_type)&quot;&#x27;</span> \
+  | sort | uniq -c | sort -rn
+
+<span class="t-cm"># nginx: slow requests (last field = request_time)</span>
+awk <span class="t-st">&#x27;$NF &gt; 1.0 {print $NF, $7}&#x27;</span> /var/log/nginx/access.log | sort -rn | head -20
+
+<span class="t-cm"># nginx: status code distribution</span>
+awk <span class="t-st">&#x27;{print $9}&#x27;</span> /var/log/nginx/access.log | sort | uniq -c | sort -rn
+
+<span class="t-cm"># ek request id se poori chain (multi-service)</span>
+grep <span class="t-st">&quot;req-abc123&quot;</span> /var/log/*/app.log
+</code></pre></div>
+<blockquote>
+<p><strong>Bolo:</strong> "Main raw lines padhne ki jagah pattern banata hoon — <code>sort | uniq
+-c | sort -rn</code> se pata chalta hai ki 10,000 lines me actually 3 hi distinct
+problems hain. Aur structured JSON logs isliye likhta hoon ki <code>jq</code> se
+field-wise filter kar sakun, regex se nahi."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="10-process-hang-ho-gaya-hai"><div class="shead"><span class="idx">10</span><h2>&quot;Process hang ho gaya hai&quot;</h2><label class="mark"><input type="checkbox" id="done-10-process-hang-ho-gaya-hai"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>ps -eo state,pid,ppid,etime,wchan:25,cmd | grep -v <span class="t-st">&quot;^S&quot;</span>
+cat /proc/&lt;pid&gt;/status | grep -iE <span class="t-st">&quot;state|threads&quot;</span>
+cat /proc/&lt;pid&gt;/wchan; echo        <span class="t-cm"># kernel function jisme atka hai</span>
+cat /proc/&lt;pid&gt;/stack              <span class="t-cm"># kernel stack (root chahiye)</span>
+ls -l /proc/&lt;pid&gt;/fd | tail -20    <span class="t-cm"># kaunsi file/socket khuli hai</span>
+strace -p &lt;pid&gt; -f -tt             <span class="t-cm"># live syscalls - kya try kar raha hai</span>
+lsof -p &lt;pid&gt; | grep -i tcp        <span class="t-cm"># kis connection pe baitha hai</span>
+</code></pre></div>
+<p><strong>Process states:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Matlab</th>
+<th>Kya karna</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>Running/runnable</td>
+<td>Normal busy</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Interruptible sleep</td>
+<td>Normal — kaam ka intezaar</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td><strong>Uninterruptible sleep</strong></td>
+<td>I/O pe atka. <code>kill -9</code> bhi nahi chalega. Storage/NFS dekho</td>
+</tr>
+<tr>
+<td><code>Z</code></td>
+<td>Zombie</td>
+<td>Mar gaya par parent ne reap nahi kiya. <strong>Parent ka bug hai</strong></td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>Stopped</td>
+<td><code>SIGSTOP</code> mila (ya debugger attached)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Zombie ka sahi jawab:</strong> "Zombie ko kill nahi kar sakte, wo already mara
+hua hai — bas process table me entry hai kyunki parent ne <code>wait()</code> nahi
+kiya. Fix parent process me hai. Thode zombies harmless hain; hazaaron
+matlab parent me reaping ka bug hai, aur PID exhaustion ka risk hai.
+Immediate workaround: parent restart karo, phir unko init reap kar lega."</p>
+</blockquote>
+<p><strong>Graceful vs forceful:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>kill &lt;pid&gt;          <span class="t-cm"># SIGTERM (15) - app cleanup kar sakta hai. PEHLE ye</span>
+kill -9 &lt;pid&gt;       <span class="t-cm"># SIGKILL - kernel maar deta hai, koi cleanup nahi</span>
+kill -HUP &lt;pid&gt;     <span class="t-cm"># bahut apps isse config reload karte hain (nginx!)</span>
+kill -QUIT &lt;pid&gt;    <span class="t-cm"># nginx: graceful shutdown (requests poori karke)</span>
+</code></pre></div>
+<hr />
+</div></section>
+<section id="11-nginx-ka-issue-hai"><div class="shead"><span class="idx">11</span><h2>&quot;Nginx ka issue hai&quot;</h2><label class="mark"><input type="checkbox" id="done-11-nginx-ka-issue-hai"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>nginx -t                                  <span class="t-cm"># config syntax test - restart se PEHLE</span>
+nginx -T                                  <span class="t-cm"># poori effective config dump karo</span>
+systemctl reload nginx                    <span class="t-cm"># graceful: workers naye config pe</span>
+tail -f /var/log/nginx/error.log
+ss -tlnp | grep nginx
+nginx -V 2&gt;&amp;1 | tr <span class="t-st">&#x27; &#x27;</span> <span class="t-st">&#x27;\n&#x27;</span> | grep module <span class="t-cm"># kaunse modules compiled hain</span>
+</code></pre></div>
+<p><strong><code>error.log</code> me common lines aur matlab:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>connect() failed (111: Connection refused) while connecting to upstream</code></td>
+<td>Backend down hai</td>
+</tr>
+<tr>
+<td><code>upstream timed out (110: Connection timed out)</code></td>
+<td>Backend slow — <code>proxy_read_timeout</code> badhao <strong>ya backend fix karo</strong></td>
+</tr>
+<tr>
+<td><code>no live upstreams while connecting to upstream</code></td>
+<td>Saare backends <code>max_fails</code> ke baad marked down</td>
+</tr>
+<tr>
+<td><code>could not build server_names_hash</code></td>
+<td><code>server_names_hash_bucket_size</code> badhao</td>
+</tr>
+<tr>
+<td><code>too many open files</code></td>
+<td><code>worker_rlimit_nofile</code> kam hai</td>
+</tr>
+<tr>
+<td><code>upstream sent too big header</code></td>
+<td><code>proxy_buffer_size</code> badhao</td>
+</tr>
+<tr>
+<td><code>using uninitialized "x" variable</code></td>
+<td><code>proxy_pass</code> me variable hai par <code>set</code> nahi chala (rewrite phase ka order)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Latency kahan ja rahi hai — ye log format zaroor rakho:</strong></p>
+<div class="cb"><pre><code>request_time=$request_time upstream_time=$upstream_response_time
+</code></pre></div>
+<blockquote>
+<p><code>request_time</code> poora request hai (client ke bytes bhejne/lene sameth).
+<code>upstream_response_time</code> sirf backend hai. <strong>Dono ka farak</strong> queueing ya slow
+client batata hai. Agar <code>upstream_time</code> 0.02 hai aur <code>request_time</code> 3.0, to
+backend theek hai — problem network, client, ya response size hai.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="12-container-ka-issue-hai"><div class="shead"><span class="idx">12</span><h2>&quot;Container ka issue hai&quot;</h2><label class="mark"><input type="checkbox" id="done-12-container-ka-issue-hai"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>docker ps -a                                      <span class="t-cm"># exited bhi dikhao</span>
+docker logs --tail 200 -f &lt;c&gt;
+docker logs &lt;c&gt; --since 10m
+docker inspect &lt;c&gt; --format <span class="t-st">&#x27;{{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}&#x27;</span>
+docker stats --no-stream                          <span class="t-cm"># live CPU/mem</span>
+docker top &lt;c&gt;                                    <span class="t-cm"># andar ke processes, bina exec</span>
+docker exec -it &lt;c&gt; sh                            <span class="t-cm"># andar jao</span>
+docker events --since 30m                         <span class="t-cm"># kya kya hua</span>
+docker system df                                  <span class="t-cm"># disk kahan ja raha hai</span>
+</code></pre></div>
+<p><strong>Exit codes:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Normally exit hua (shell script khatam ho gaya — CMD galat hai)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Application error</td>
+</tr>
+<tr>
+<td><code>125</code></td>
+<td>Docker daemon ka error (galat flag)</td>
+</tr>
+<tr>
+<td><code>126</code></td>
+<td>Command executable nahi hai</td>
+</tr>
+<tr>
+<td><code>127</code></td>
+<td>Command not found</td>
+</tr>
+<tr>
+<td><code>137</code></td>
+<td>128+9 = SIGKILL — <strong>usually OOM kill</strong></td>
+</tr>
+<tr>
+<td><code>139</code></td>
+<td>128+11 = segfault</td>
+</tr>
+<tr>
+<td><code>143</code></td>
+<td>128+15 = SIGTERM — graceful stop</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Container ke andar ye tools chahiye honge</strong> (mere lab ke image me ye install
+kiye hue hain, isliye <code>docker exec</code> ke baad asli troubleshooting ho sakti hai):</p>
+<div class="cb"><span class="lang">shell</span><pre><code>docker exec -it &lt;c&gt; sh -c <span class="t-st">&#x27;top -b -n1 | head -15&#x27;</span>
+docker exec -it &lt;c&gt; sh -c <span class="t-st">&#x27;ps aux&#x27;</span>
+docker exec -it &lt;c&gt; sh -c <span class="t-st">&#x27;ss -tlnp&#x27;</span>
+docker exec -it &lt;c&gt; sh -c <span class="t-st">&#x27;df -h; free -m&#x27;</span>
+docker exec -it &lt;c&gt; curl -s -o /dev/null -w <span class="t-st">&#x27;%{http_code} %{time_total}s\n&#x27;</span> localhost:8000/health
+</code></pre></div>
+<blockquote>
+<p><strong>Debugging tip jo bolna chahiye:</strong> "Slim images me <code>ps</code>, <code>ss</code>, <code>curl</code> kuch
+nahi hota, to <code>exec</code> karke bhi kuch nahi kar sakte. Do options: image me
+troubleshooting tools daalo (mere lab me <code>procps</code>, <code>iproute2</code>, <code>curl</code>,
+<code>sysstat</code> install hain), ya <code>docker run --rm -it --network
+container:&lt;target&gt; nicolaka/netshoot</code> se ek sidecar laao jisme sab tools
+hain. Production me netshoot behtar hai — app image chhoti rehti hai."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="13-script-manually-chalti-hai-cron-me-nahi"><div class="shead"><span class="idx">13</span><h2>&quot;Script manually chalti hai, cron me nahi&quot;</h2><label class="mark"><input type="checkbox" id="done-13-script-manually-chalti-hai-cron-me-nahi"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">shell</span><pre><code>crontab -l                        <span class="t-cm"># current user ka</span>
+sudo crontab -l -u appuser        <span class="t-cm"># doosre user ka</span>
+cat /etc/crontab; ls /etc/cron.d/
+grep -i cron /var/log/syslog | tail -20      <span class="t-cm"># Debian/Ubuntu</span>
+journalctl -u cron --since today             <span class="t-cm"># systemd wale</span>
+systemctl list-timers --all                  <span class="t-cm"># systemd timers (cron ka modern version)</span>
+</code></pre></div>
+<p><strong>Char causes, order me:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PATH minimal hai</strong> cron me (<code>/usr/bin:/bin</code> bas)</td>
+<td>Script me absolute paths use karo, ya cron me <code>PATH=</code> set karo</td>
+</tr>
+<tr>
+<td><strong>Environment variables nahi hain</strong> — koi <code>.bashrc</code> load nahi hota</td>
+<td>Script me explicitly source karo ya <code>EnvironmentFile</code> use karo</td>
+</tr>
+<tr>
+<td><strong><code>%</code> escape nahi kiya</strong> — crontab me <code>%</code> special hai</td>
+<td><code>\%</code> likho (<code>date +\%Y-\%m-\%d</code>)</td>
+</tr>
+<tr>
+<td><strong>Output gaya nahi kahin</strong> — error dikha hi nahi</td>
+<td><code>&gt;&gt; /var/log/myjob.log 2&gt;&amp;1</code> lagao</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm"># cron ke environment me script chalake test karo</span>
+env -i /bin/sh -c <span class="t-st">&#x27;/opt/scripts/myjob.sh&#x27;</span>     <span class="t-cm"># env -i = khaali environment</span>
+
+<span class="t-cm"># do instance ek saath na chale</span>
+flock -n /var/lock/myjob.lock /opt/scripts/myjob.sh
+</code></pre></div>
+<p><strong>Permission denied:</strong></p>
+<div class="cb"><span class="lang">shell</span><pre><code>ls -l /opt/scripts/myjob.sh         <span class="t-cm"># executable bit hai? (x)</span>
+namei -l /opt/scripts/myjob.sh      <span class="t-cm"># POORE path ke permissions ek saath</span>
+id appuser; groups appuser          <span class="t-cm"># kis group me hai</span>
+sudo -u appuser -- /opt/scripts/myjob.sh    <span class="t-cm"># us user ban ke test karo</span>
+getfacl /opt/scripts                <span class="t-cm"># ACL lagi hui hai?</span>
+getenforce; ausearch -m avc -ts recent      <span class="t-cm"># SELinux block kar raha hai? (RHEL)</span>
+</code></pre></div>
+<blockquote>
+<p><strong><code>namei -l</code> yaad rakho.</strong> File pe permission sahi ho par parent directory pe
+execute (<code>x</code>) bit na ho to access fail hoga — aur <code>ls -l</code> us file pe dekh ke
+kuch samajh nahi aayega. <code>namei -l</code> poore path ki har directory ka permission
+ek saath dikhata hai. Isse 2 minute me pata chal jaata hai.</p>
+<p><strong>SELinux:</strong> "Permission sab sahi hai par phir bhi denied" pe RHEL/CentOS me
+SELinux dekho. <code>getenforce</code> me <code>Enforcing</code> hai to <code>ausearch -m avc -ts
+recent</code> me exact denial dikhega. Isko <code>setenforce 0</code> se band karna galat
+jawab hai — sahi jawab hai correct context lagana (<code>restorecon</code>, ya
+<code>semanage fcontext</code>).</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="14-symptom-se-command-ek-page-ka-summary"><div class="shead"><span class="idx">14</span><h2>Symptom se command — ek page ka summary</h2><label class="mark"><input type="checkbox" id="done-14-symptom-se-command-ek-page-ka-summary"><span>done</span></label></div><div class="sbody">
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Pehla command</th>
+<th>Phir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server slow</td>
+<td><code>uptime; nproc</code></td>
+<td>load vs cores compare karo</td>
+</tr>
+<tr>
+<td>CPU 100%</td>
+<td><code>top -c</code></td>
+<td><code>top -H -p &lt;pid&gt;</code>, phir <code>py-spy</code>/<code>jstack</code></td>
+</tr>
+<tr>
+<td>Load high, CPU idle</td>
+<td><code>iostat -xz 1</code></td>
+<td><code>await</code> dekho, phir <code>iotop -o</code></td>
+</tr>
+<tr>
+<td>Memory full</td>
+<td><code>free -h</code> (available!)</td>
+<td><code>ps aux --sort=-%mem</code>, <code>dmesg | grep -i oom</code></td>
+</tr>
+<tr>
+<td>Process mysteriously mara</td>
+<td><code>dmesg -T | grep -i "killed process"</code></td>
+<td>exit code 137 = OOM</td>
+</tr>
+<tr>
+<td>Disk full</td>
+<td><code>df -h</code>, <code>df -i</code></td>
+<td><code>du -sh /* | sort -h</code>, phir <code>lsof +L1</code></td>
+</tr>
+<tr>
+<td>Service down</td>
+<td><code>systemctl status</code></td>
+<td><code>journalctl -xeu &lt;svc&gt;</code></td>
+</tr>
+<tr>
+<td>Service restart loop</td>
+<td><code>systemctl status</code> ("repeated too quickly")</td>
+<td><code>systemctl reset-failed</code>, logs</td>
+</tr>
+<tr>
+<td>Connect nahi ho raha</td>
+<td><code>ss -tlnp</code></td>
+<td>refused vs timeout me farak karo</td>
+</tr>
+<tr>
+<td>Bind address shak</td>
+<td><code>ss -tlnp \| grep &lt;port&gt;</code></td>
+<td><code>127.0.0.1</code> vs <code>0.0.0.0</code></td>
+</tr>
+<tr>
+<td>Too many open files</td>
+<td><code>ulimit -n</code>, <code>ls /proc/&lt;pid&gt;/fd \| wc -l</code></td>
+<td><code>LimitNOFILE</code> in unit</td>
+</tr>
+<tr>
+<td>DNS issue</td>
+<td><code>getent hosts &lt;h&gt;</code> phir <code>dig +short &lt;h&gt;</code></td>
+<td>dono ka farak = <code>/etc/hosts</code> ya nsswitch</td>
+</tr>
+<tr>
+<td>API slow, kahan?</td>
+<td><code>curl -w "dns=... connect=... ttfb=..."</code></td>
+<td>time kis phase me gaya</td>
+</tr>
+<tr>
+<td>Error dhoondhna</td>
+<td><code>journalctl -u &lt;svc&gt; -p err --since "10 min ago"</code></td>
+<td><code>sort \| uniq -c \| sort -rn</code></td>
+</tr>
+<tr>
+<td>Process hang</td>
+<td><code>ps -eo state,pid,wchan:25,cmd</code></td>
+<td><code>D</code> state = I/O, <code>Z</code> = parent bug</td>
+</tr>
+<tr>
+<td>Nginx 502</td>
+<td><code>tail -f /var/log/nginx/error.log</code></td>
+<td>upstream refused vs timeout</td>
+</tr>
+<tr>
+<td>Container mara</td>
+<td><code>docker inspect &lt;c&gt; --format '{{.State.ExitCode}}'</code></td>
+<td>137 = OOM</td>
+</tr>
+<tr>
+<td>Cron nahi chala</td>
+<td><code>grep -i cron /var/log/syslog</code></td>
+<td>PATH, <code>%</code> escape, output redirect</td>
+</tr>
+<tr>
+<td>Permission denied</td>
+<td><code>namei -l &lt;path&gt;</code></td>
+<td>poore path ke permissions</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="15-interview-se-pehle-sirf-ye-10"><div class="shead"><span class="idx">15</span><h2>Interview se pehle — sirf ye 10</h2><label class="mark"><input type="checkbox" id="done-15-interview-se-pehle-sirf-ye-10"><span>done</span></label></div><div class="sbody">
+<ol>
+<li><strong>Load average</strong> me I/O wait bhi count hota hai. Load high + CPU idle = disk/network pe block. Load ko <strong><code>nproc</code></strong> se compare karo.</li>
+<li><strong><code>free -h</code> me <code>available</code> dekho, <code>free</code> nahi.</strong> Linux spare RAM ko page cache banata hai.</li>
+<li><strong><code>df</code> full par <code>du</code> khaali</strong> = deleted file ka open handle. <code>lsof +L1</code>.</li>
+<li><strong><code>df -i</code></strong> — inodes bhi full ho sakte hain.</li>
+<li><strong><code>iostat -xz 1</code> me <code>await</code></strong>, <code>%util</code> nahi. SSD pe 100% util normal hai.</li>
+<li><strong>Connection refused</strong> = kuch sun nahi raha. <strong>Timeout</strong> = packet pahuncha hi nahi (firewall).</li>
+<li><strong><code>127.0.0.1</code> vs <code>0.0.0.0</code> bind</strong> — aur healthcheck me <code>localhost</code> nahi, <code>127.0.0.1</code> (IPv6 ka trap).</li>
+<li><strong><code>getent hosts</code></strong> app jaisa resolve karta hai, <code>dig</code> nahi. Dono ka farak = <code>/etc/hosts</code>.</li>
+<li><strong>Exit code 137 = OOM.</strong> 143 = graceful SIGTERM.</li>
+<li><strong>Unit file badla to <code>systemctl daemon-reload</code></strong> — bina iske purani config chalti rahegi.</li>
+</ol>
+<p><strong>Aur <code>D</code> state wali line yaad rakho:</strong> "<code>D</code> state me process ko <code>kill -9</code> bhi
+nahi maar sakta, kyunki wo kernel me I/O ka intezaar kar raha hai aur signal
+deliver nahi ho sakta. Ye load average me count hota hai, aur NFS ya dying
+disk pe bahut dikhta hai."</p></div></section>
+    <p class="empty" id="nohits" hidden>No section matches that. Try a metric name, a function, or a
+       word like <code>lock</code>, <code>cardinality</code> or <code>absence</code>.</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var sections = [].slice.call(document.querySelectorAll("section[id]"));
+  var links = [].slice.call(document.querySelectorAll("#toc a"));
+  var q = document.getElementById("q");
+  var hits = document.getElementById("hits");
+  var nohits = document.getElementById("nohits");
+  var KEY = "promql-prep-done-v1";
+
+  function readDone() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function writeDone(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private window */ }
+  }
+  function paintProgress() {
+    var d = readDone();
+    links.forEach(function (a) {
+      a.classList.toggle("done", d.indexOf(a.getAttribute("href").slice(1)) > -1);
+    });
+    document.getElementById("prog").textContent =
+      d.length + " of " + sections.length + " sections marked";
+    document.getElementById("barfill").style.width =
+      (sections.length ? Math.round((d.length / sections.length) * 100) : 0) + "%";
+  }
+  var initial = readDone();
+  sections.forEach(function (s) {
+    var cb = s.querySelector(".mark input");
+    if (!cb) return;
+    cb.checked = initial.indexOf(s.id) > -1;
+    cb.addEventListener("change", function () {
+      var list = readDone(), i = list.indexOf(s.id);
+      if (cb.checked && i < 0) list.push(s.id);
+      if (!cb.checked && i > -1) list.splice(i, 1);
+      writeDone(list);
+      paintProgress();
+    });
+  });
+  document.getElementById("clearDone").addEventListener("click", function () {
+    writeDone([]);
+    sections.forEach(function (s) {
+      var cb = s.querySelector(".mark input");
+      if (cb) cb.checked = false;
+    });
+    paintProgress();
+  });
+  paintProgress();
+
+  var hay = sections.map(function (s) {
+    return { el: s, text: (s.textContent || "").toLowerCase() };
+  });
+  /* Plain substring matching, no regex. Search terms are whatever the user
+     types -- "5..", "$labels", "rate(" -- and every one of those is regex
+     punctuation. Escaping it correctly is a bug waiting to happen; indexOf
+     cannot be confused by it. */
+  function unhighlight(el) {
+    [].slice.call(el.querySelectorAll("mark")).forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    el.normalize();
+  }
+  function highlight(el, term) {
+    var len = term.length;
+    if (!len) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.toLowerCase().indexOf(term) > -1) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var value = node.nodeValue;
+      var lower = value.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var last = 0, at;
+      while ((at = lower.indexOf(term, last)) > -1) {
+        if (at > last) frag.appendChild(document.createTextNode(value.slice(last, at)));
+        var mk = document.createElement("mark");
+        mk.textContent = value.slice(at, at + len);
+        frag.appendChild(mk);
+        last = at + len;
+      }
+      frag.appendChild(document.createTextNode(value.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function runSearch() {
+    var term = q.value.trim().toLowerCase();
+    hay.forEach(function (h) { unhighlight(h.el); });
+    if (!term) {
+      hay.forEach(function (h) { h.el.classList.remove("hide"); });
+      links.forEach(function (a) { a.parentNode.hidden = false; });
+      hits.textContent = "";
+      nohits.hidden = true;
+      return;
+    }
+    var shown = 0;
+    hay.forEach(function (h) {
+      var match = h.text.indexOf(term) > -1;
+      h.el.classList.toggle("hide", !match);
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === h.el.id) a.parentNode.hidden = !match;
+      });
+      if (match) { shown++; highlight(h.el, term); }
+    });
+    hits.textContent = shown + (shown === 1 ? " section" : " sections");
+    nohits.hidden = shown !== 0;
+  }
+  var timer;
+  q.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 110);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== q) {
+      e.preventDefault(); q.focus(); q.select();
+    } else if (e.key === "Escape" && document.activeElement === q) {
+      q.value = ""; runSearch(); q.blur();
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle("on", a.getAttribute("href").slice(1) === en.target.id);
+        });
+      });
+    }, { rootMargin: "-8% 0px -82% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  [].slice.call(document.querySelectorAll(".cb")).forEach(function (box) {
+    var pre = box.querySelector("pre");
+    if (!pre) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var reset = function () {
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.innerText).then(function () {
+          btn.textContent = "Copied"; btn.classList.add("ok"); reset();
+        }, function () {
+          btn.textContent = "Select and copy"; reset();
+        });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = "Press Ctrl+C"; reset();
+      }
+    });
+    box.appendChild(btn);
+  });
+
+  var tocBtn = document.getElementById("toggleToc");
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    tocBtn.hidden = false;
+    tocBtn.addEventListener("click", function () {
+      document.getElementById("toc").classList.toggle("open");
+    });
+  }
+})();
+</script>
+<style>
+/* -------------------------------------------------------------- printing
+   The page is a tool on screen and a handout on paper, and they want
+   different things. On paper there is no search, no scroll-spy and no
+   progress to tick, so all of that goes. The dark code blocks go too:
+   they are right on a screen and wrong on paper, where they cost a lot of
+   ink and lose contrast. Tokens are redefined to the light palette so the
+   PDF never depends on the viewer's theme. */
+@media print {
+  @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+
+  :root, :root[data-theme="dark"] {
+    --ground:#FFFFFF; --surface:#FFFFFF; --surface-2:#EEF2F3;
+    --ink:#101819; --ink-2:#36474D; --ink-3:#5E7076;
+    --rule:#C3CED1; --rule-soft:#DCE3E5;
+    --accent:#0A4F5E; --accent-2:#0A4F5E; --accent-soft:#EAF3F5;
+    --good:#0C5B3E; --bad:#8E2525; --warn:#7A4F08;
+    --code-bg:#F5F8F8; --code-ink:#121B1D; --code-dim:#5A6B70; --code-rule:#CBD6D9;
+    --shadow:none;
+  }
+  html, body { background:#fff; }
+  body { font-size:9.5pt; line-height:1.46; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  .rail, .mark, .cb .cp, .cb .lang, #nohits, .lede .meta { display:none !important; }
+  .wrap { display:block; max-width:none; margin:0; }
+  .main { padding:0; }
+
+  .lede { padding-bottom:8pt; margin-bottom:0; border-bottom:1pt solid var(--rule); }
+  .lede h1 { font-size:20pt; }
+  .lede p { font-size:9.5pt; margin-top:6pt; max-width:none; }
+
+  section { border-bottom:0; padding:12pt 0 0; }
+  .shead { gap:7pt; }
+  .shead .idx { font-size:9pt; padding-top:3pt; min-width:16pt; }
+  h2 { font-size:13.5pt; break-after:avoid; page-break-after:avoid; }
+  h3 { font-size:10.5pt; margin:11pt 0 3pt; break-after:avoid; page-break-after:avoid; }
+  .sbody { padding-left:0; }
+  p, ul, ol { max-width:none; margin-bottom:6pt; }
+  li { margin-bottom:2pt; }
+
+  /* nothing splits across a page if it can be helped */
+  .cb, .tw, blockquote, tr { break-inside:avoid; page-break-inside:avoid; }
+  .cb { margin-bottom:8pt; }
+  .cb pre { font-size:8.3pt; line-height:1.44; padding:7pt 9pt; border:0.6pt solid var(--code-rule); border-radius:3pt; }
+
+  /* token colours restepped for contrast on white */
+  .t-cm { color:#5A6B70; }
+  .t-cm.bad { color:#8E2525; }
+  .t-cm.good { color:#0C5B3E; }
+  .t-st { color:#0C5B3E; }
+  .t-du { color:#7A4F08; }
+  .t-fn { color:#0A4F5E; }
+  .t-nu { color:#8A3660; }
+  .t-kw { color:#55357F; }
+
+  .tw { border:0.6pt solid var(--rule); border-radius:3pt; margin-bottom:8pt; overflow:visible; }
+  table { font-size:8.6pt; }
+  th { font-size:7.6pt; padding:5pt 7pt; }
+  td { padding:5pt 7pt; }
+  td code, th code { font-size:8pt; }
+
+  blockquote { margin:8pt 0 9pt; padding:7pt 9pt; border-left:2pt solid var(--accent); border-radius:0; background:var(--accent-soft); }
+  blockquote p { font-size:9.2pt; }
+
+  code { background:var(--surface-2); font-size:8.6pt; padding:0.5pt 2.5pt; }
+  a { color:var(--accent); text-decoration:none; }
+  mark { background:none; color:inherit; }
+}
+</style>

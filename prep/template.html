@@ -1,0 +1,428 @@
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground:#F2F5F6; --surface:#FFFFFF; --surface-2:#E8EEEF; --raise:#FBFCFC;
+  --ink:#0E171B; --ink-2:#42545C; --ink-3:#72868E;
+  --rule:#D2DBDE; --rule-soft:#E3EAEC;
+  --accent:#0C5768; --accent-2:#0C5768; --accent-soft:#D6E8EC;
+  --good:#0D6846; --good-soft:#D8ECE3;
+  --bad:#982828; --bad-soft:#F5E0E0;
+  --warn:#835609; --warn-soft:#F5E9CF;
+  --code-bg:#0B1518; --code-ink:#D3E3E7; --code-dim:#6E8A92; --code-rule:#1E2E33;
+  --mark:#FDE68A; --mark-ink:#422006;
+  --shadow:0 1px 2px rgba(14,23,27,.05), 0 10px 26px -14px rgba(14,23,27,.2);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.66;margin:0;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ---------------------------------------------------------------- shell */
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto;align-items:start}
+.rail{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:26px 20px 40px 20px;border-right:1px solid var(--rule)}
+.main{padding:26px 28px 96px 36px;min-width:0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule);padding:16px 16px 18px}
+  .main{padding:20px 16px 72px}
+  #toc{display:none}
+  #toc.open{display:block}
+}
+
+/* ------------------------------------------------------------- the rail */
+.brand{font-family:var(--sans);font-weight:700;font-size:16px;letter-spacing:-.1px;line-height:1.25;margin:0}
+.brand span{display:block;font-weight:500;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
+.searchbox{position:relative;margin:16px 0 10px}
+#q{width:100%;font-family:var(--mono);font-size:12.5px;padding:9px 11px 9px 30px;border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
+#q::placeholder{color:var(--ink-3)}
+.searchbox::before{content:"/";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.hits{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-height:16px;margin:0 0 10px}
+.railbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.railbtns button{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.railbtns button:hover{border-color:var(--accent);color:var(--accent)}
+.progress{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin:0 0 6px}
+.bar{height:3px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#toc{list-style:none;margin:0;padding:0;font-family:var(--sans)}
+#toc li{margin:0}
+#toc a{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 7px;border-radius:6px;font-size:13.2px;line-height:1.35;color:var(--ink-2);text-decoration:none}
+#toc a:hover{background:var(--surface-2);color:var(--ink)}
+#toc a.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600}
+#toc a.done{color:var(--ink-3)}
+#toc a.done .n::after{content:" \2713";color:var(--good)}
+#toc .n{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:2px;text-align:right}
+#toc a.on .n{color:var(--accent-2)}
+</style>
+<style>
+/* ----------------------------------------------------------- the content */
+.lede{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:4px}
+.lede h1{font-family:var(--sans);font-size:clamp(26px,4.2vw,38px);font-weight:700;letter-spacing:-.5px;line-height:1.1;margin:0;text-wrap:balance}
+.lede p{color:var(--ink-2);max-width:62ch;margin:10px 0 0}
+.lede .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+section{border-bottom:1px solid var(--rule-soft);padding:26px 0 8px;scroll-margin-top:16px}
+section.hide{display:none}
+.shead{display:flex;align-items:flex-start;gap:12px}
+.shead .idx{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);padding-top:9px;min-width:22px}
+h2{font-family:var(--sans);font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.25px;line-height:1.22;margin:0;flex:1;text-wrap:balance}
+.mark{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:11.5px;color:var(--ink-3);cursor:pointer;user-select:none;white-space:nowrap;padding-top:4px}
+.mark input{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+.sbody{padding-left:34px}
+@media (max-width:620px){.sbody{padding-left:0}.shead .idx{display:none}}
+
+h3{font-family:var(--sans);font-size:16.5px;font-weight:600;letter-spacing:-.1px;margin:22px 0 6px;color:var(--ink)}
+p{margin:0 0 11px;max-width:66ch}
+strong{font-weight:600}
+em{font-style:italic;color:var(--ink-2)}
+a{color:var(--accent-2);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+hr{display:none}
+
+/* inline code */
+code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);color:var(--ink);padding:1.5px 5px;border-radius:4px;white-space:nowrap}
+
+/* blockquote = "interview me bolo" */
+blockquote{margin:14px 0 16px;padding:13px 16px 13px 15px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;max-width:66ch}
+blockquote p{margin:0 0 7px;color:var(--ink)}
+blockquote p:last-child{margin-bottom:0}
+blockquote code{background:rgba(0,0,0,.08)}
+:root[data-theme="dark"] blockquote code{background:rgba(255,255,255,.08)}
+
+/* code blocks */
+.cb{position:relative;margin:0 0 14px}
+.cb pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:12.9px;line-height:1.62;padding:13px 15px;border-radius:8px;overflow-x:auto;border:1px solid var(--code-rule)}
+.cb pre code{background:none;padding:0;color:inherit;white-space:pre;font-size:inherit}
+.cb .lang{position:absolute;top:0;right:60px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);padding:5px 7px;pointer-events:none}
+.cb .cp{position:absolute;top:6px;right:7px;font-family:var(--sans);font-size:10.5px;font-weight:500;padding:3px 8px;border:1px solid var(--code-rule);border-radius:5px;background:var(--code-bg);color:var(--code-dim);cursor:pointer;opacity:0;transition:opacity .15s}
+.cb:hover .cp,.cb .cp:focus-visible{opacity:1}
+.cb .cp.ok{color:var(--good);border-color:var(--good)}
+@media (hover:none){.cb .cp{opacity:1}}
+
+/* promql tokens */
+.t-cm{color:var(--code-dim);font-style:italic}
+.t-cm.bad{color:var(--bad);font-style:normal;font-weight:500}
+.t-cm.good{color:var(--good);font-style:normal;font-weight:500}
+.t-st{color:#8FD6A6}
+.t-du{color:#F0C06A}
+.t-fn{color:#7FC8DE;font-weight:500}
+.t-nu{color:#E3A6C8}
+.t-kw{color:#C7A6E8}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 0 15px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.6px}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td code,th code{font-size:12.2px;white-space:normal}
+table{font-variant-numeric:tabular-nums}
+
+mark{background:var(--mark);color:var(--mark-ink);padding:0 2px;border-radius:2px}
+.empty{font-family:var(--sans);color:var(--ink-3);padding:30px 0}
+</style>
+
+<div class="wrap">
+  <aside class="rail">
+    <p class="brand">{{BRAND}}<span>{{SUBTITLE}}</span></p>
+
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="search queries, traps, scenarios" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="hits" id="hits"></p>
+
+    <div class="railbtns">
+      <button id="toggleToc" type="button" hidden>Sections</button>
+      <button id="clearDone" type="button">Reset progress</button>
+    </div>
+
+    <p class="progress" id="prog">0 sections marked</p>
+    <div class="bar"><i id="barfill"></i></div>
+
+    <ul id="toc">{{NAV}}</ul>
+  </aside>
+
+  <main class="main">
+    <div class="lede">
+      <h1>{{H1}}</h1>
+      <p>{{LEDE}}</p>
+      <p class="meta">{{META}}</p>
+    </div>
+    {{CONTENT}}
+    <p class="empty" id="nohits" hidden>No section matches that. Try a metric name, a function, or a
+       word like <code>lock</code>, <code>cardinality</code> or <code>absence</code>.</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var sections = [].slice.call(document.querySelectorAll("section[id]"));
+  var links = [].slice.call(document.querySelectorAll("#toc a"));
+  var q = document.getElementById("q");
+  var hits = document.getElementById("hits");
+  var nohits = document.getElementById("nohits");
+  var KEY = "promql-prep-done-v1";
+
+  function readDone() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function writeDone(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private window */ }
+  }
+  function paintProgress() {
+    var d = readDone();
+    links.forEach(function (a) {
+      a.classList.toggle("done", d.indexOf(a.getAttribute("href").slice(1)) > -1);
+    });
+    document.getElementById("prog").textContent =
+      d.length + " of " + sections.length + " sections marked";
+    document.getElementById("barfill").style.width =
+      (sections.length ? Math.round((d.length / sections.length) * 100) : 0) + "%";
+  }
+  var initial = readDone();
+  sections.forEach(function (s) {
+    var cb = s.querySelector(".mark input");
+    if (!cb) return;
+    cb.checked = initial.indexOf(s.id) > -1;
+    cb.addEventListener("change", function () {
+      var list = readDone(), i = list.indexOf(s.id);
+      if (cb.checked && i < 0) list.push(s.id);
+      if (!cb.checked && i > -1) list.splice(i, 1);
+      writeDone(list);
+      paintProgress();
+    });
+  });
+  document.getElementById("clearDone").addEventListener("click", function () {
+    writeDone([]);
+    sections.forEach(function (s) {
+      var cb = s.querySelector(".mark input");
+      if (cb) cb.checked = false;
+    });
+    paintProgress();
+  });
+  paintProgress();
+
+  var hay = sections.map(function (s) {
+    return { el: s, text: (s.textContent || "").toLowerCase() };
+  });
+  /* Plain substring matching, no regex. Search terms are whatever the user
+     types -- "5..", "$labels", "rate(" -- and every one of those is regex
+     punctuation. Escaping it correctly is a bug waiting to happen; indexOf
+     cannot be confused by it. */
+  function unhighlight(el) {
+    [].slice.call(el.querySelectorAll("mark")).forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    el.normalize();
+  }
+  function highlight(el, term) {
+    var len = term.length;
+    if (!len) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.toLowerCase().indexOf(term) > -1) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var value = node.nodeValue;
+      var lower = value.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var last = 0, at;
+      while ((at = lower.indexOf(term, last)) > -1) {
+        if (at > last) frag.appendChild(document.createTextNode(value.slice(last, at)));
+        var mk = document.createElement("mark");
+        mk.textContent = value.slice(at, at + len);
+        frag.appendChild(mk);
+        last = at + len;
+      }
+      frag.appendChild(document.createTextNode(value.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function runSearch() {
+    var term = q.value.trim().toLowerCase();
+    hay.forEach(function (h) { unhighlight(h.el); });
+    if (!term) {
+      hay.forEach(function (h) { h.el.classList.remove("hide"); });
+      links.forEach(function (a) { a.parentNode.hidden = false; });
+      hits.textContent = "";
+      nohits.hidden = true;
+      return;
+    }
+    var shown = 0;
+    hay.forEach(function (h) {
+      var match = h.text.indexOf(term) > -1;
+      h.el.classList.toggle("hide", !match);
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === h.el.id) a.parentNode.hidden = !match;
+      });
+      if (match) { shown++; highlight(h.el, term); }
+    });
+    hits.textContent = shown + (shown === 1 ? " section" : " sections");
+    nohits.hidden = shown !== 0;
+  }
+  var timer;
+  q.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 110);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== q) {
+      e.preventDefault(); q.focus(); q.select();
+    } else if (e.key === "Escape" && document.activeElement === q) {
+      q.value = ""; runSearch(); q.blur();
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle("on", a.getAttribute("href").slice(1) === en.target.id);
+        });
+      });
+    }, { rootMargin: "-8% 0px -82% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  [].slice.call(document.querySelectorAll(".cb")).forEach(function (box) {
+    var pre = box.querySelector("pre");
+    if (!pre) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var reset = function () {
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.innerText).then(function () {
+          btn.textContent = "Copied"; btn.classList.add("ok"); reset();
+        }, function () {
+          btn.textContent = "Select and copy"; reset();
+        });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = "Press Ctrl+C"; reset();
+      }
+    });
+    box.appendChild(btn);
+  });
+
+  var tocBtn = document.getElementById("toggleToc");
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    tocBtn.hidden = false;
+    tocBtn.addEventListener("click", function () {
+      document.getElementById("toc").classList.toggle("open");
+    });
+  }
+})();
+</script>
+<style>
+/* -------------------------------------------------------------- printing
+   The page is a tool on screen and a handout on paper, and they want
+   different things. On paper there is no search, no scroll-spy and no
+   progress to tick, so all of that goes. The dark code blocks go too:
+   they are right on a screen and wrong on paper, where they cost a lot of
+   ink and lose contrast. Tokens are redefined to the light palette so the
+   PDF never depends on the viewer's theme. */
+@media print {
+  @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+
+  :root, :root[data-theme="dark"] {
+    --ground:#FFFFFF; --surface:#FFFFFF; --surface-2:#EEF2F3;
+    --ink:#101819; --ink-2:#36474D; --ink-3:#5E7076;
+    --rule:#C3CED1; --rule-soft:#DCE3E5;
+    --accent:#0A4F5E; --accent-2:#0A4F5E; --accent-soft:#EAF3F5;
+    --good:#0C5B3E; --bad:#8E2525; --warn:#7A4F08;
+    --code-bg:#F5F8F8; --code-ink:#121B1D; --code-dim:#5A6B70; --code-rule:#CBD6D9;
+    --shadow:none;
+  }
+  html, body { background:#fff; }
+  body { font-size:9.5pt; line-height:1.46; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  .rail, .mark, .cb .cp, .cb .lang, #nohits, .lede .meta { display:none !important; }
+  .wrap { display:block; max-width:none; margin:0; }
+  .main { padding:0; }
+
+  .lede { padding-bottom:8pt; margin-bottom:0; border-bottom:1pt solid var(--rule); }
+  .lede h1 { font-size:20pt; }
+  .lede p { font-size:9.5pt; margin-top:6pt; max-width:none; }
+
+  section { border-bottom:0; padding:12pt 0 0; }
+  .shead { gap:7pt; }
+  .shead .idx { font-size:9pt; padding-top:3pt; min-width:16pt; }
+  h2 { font-size:13.5pt; break-after:avoid; page-break-after:avoid; }
+  h3 { font-size:10.5pt; margin:11pt 0 3pt; break-after:avoid; page-break-after:avoid; }
+  .sbody { padding-left:0; }
+  p, ul, ol { max-width:none; margin-bottom:6pt; }
+  li { margin-bottom:2pt; }
+
+  /* nothing splits across a page if it can be helped */
+  .cb, .tw, blockquote, tr { break-inside:avoid; page-break-inside:avoid; }
+  .cb { margin-bottom:8pt; }
+  .cb pre { font-size:8.3pt; line-height:1.44; padding:7pt 9pt; border:0.6pt solid var(--code-rule); border-radius:3pt; }
+
+  /* token colours restepped for contrast on white */
+  .t-cm { color:#5A6B70; }
+  .t-cm.bad { color:#8E2525; }
+  .t-cm.good { color:#0C5B3E; }
+  .t-st { color:#0C5B3E; }
+  .t-du { color:#7A4F08; }
+  .t-fn { color:#0A4F5E; }
+  .t-nu { color:#8A3660; }
+  .t-kw { color:#55357F; }
+
+  .tw { border:0.6pt solid var(--rule); border-radius:3pt; margin-bottom:8pt; overflow:visible; }
+  table { font-size:8.6pt; }
+  th { font-size:7.6pt; padding:5pt 7pt; }
+  td { padding:5pt 7pt; }
+  td code, th code { font-size:8pt; }
+
+  blockquote { margin:8pt 0 9pt; padding:7pt 9pt; border-left:2pt solid var(--accent); border-radius:0; background:var(--accent-soft); }
+  blockquote p { font-size:9.2pt; }
+
+  code { background:var(--surface-2); font-size:8.6pt; padding:0.5pt 2.5pt; }
+  a { color:var(--accent); text-decoration:none; }
+  mark { background:none; color:inherit; }
+}
+</style>

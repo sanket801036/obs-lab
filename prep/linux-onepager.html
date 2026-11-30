@@ -1,0 +1,428 @@
+<title>Linux Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#FFFFFF; --ground:#EDF1F2; --ink:#0D1517; --cmd:#101A1D; --gloss:#4A5C63;
+  --rule:#C9D4D7; --head:#0A4F5E; --headbg:#E7F1F3; --danger:#8E2525; --good:#0C5B3E;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111A1D; --ground:#0A1113; --ink:#E3EDEF; --cmd:#EAF3F5; --gloss:#9AB0B7;
+  --rule:#27373C; --head:#5EC0D3; --headbg:#143037; --danger:#E58A8A; --good:#5CC795;
+}}
+:root[data-theme="dark"]{
+  --paper:#111A1D; --ground:#0A1113; --ink:#E3EDEF; --cmd:#EAF3F5; --gloss:#9AB0B7;
+  --rule:#27373C; --head:#5EC0D3; --headbg:#143037; --danger:#E58A8A; --good:#5CC795;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans)}
+.sheet{background:var(--paper);max-width:1180px;margin:0 auto;padding:18px 20px 22px}
+
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1.5px solid var(--head);padding-bottom:7px;margin-bottom:11px}
+h1{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:0;color:var(--ink)}
+header .sub{font-size:11px;color:var(--gloss);font-weight:500}
+header .hint{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--gloss)}
+
+.cols{column-count:3;column-gap:20px;column-fill:balance}
+@media (max-width:1000px){.cols{column-count:2}}
+@media (max-width:660px){.cols{column-count:1}}
+
+section{break-inside:avoid;page-break-inside:avoid;margin:0 0 9px}
+h2{font-family:var(--sans);font-size:9.3px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;
+   color:var(--head);background:var(--headbg);margin:0 0 3px;padding:2.5px 5px;border-radius:2.5px}
+.e{font-family:var(--mono);font-size:9.1px;line-height:1.42;padding:.5px 0 .5px 7px;text-indent:-7px;color:var(--cmd)}
+.e b{font-weight:500}
+.e i{font-family:var(--sans);font-style:normal;font-size:8.8px;color:var(--gloss)}
+.e i::before{content:"  ";white-space:pre}
+.e.d b{color:var(--danger)}
+.e.t{display:block;font-family:var(--sans);font-size:8.6px;color:var(--gloss);padding-left:0;text-indent:0;
+     border-left:2px solid var(--rule);padding-left:5px;margin:3px 0 2px}
+.e.t b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+
+
+/* scenario: symptom, the commands you run, the sentence you say */
+.sc{margin:0 0 7px;break-inside:avoid;page-break-inside:avoid}
+.sc em{display:block;font-family:var(--sans);font-style:normal;font-size:9px;font-weight:600;
+       color:var(--ink);line-height:1.34;margin-bottom:2px}
+.sc code{display:block;font-family:var(--mono);font-size:8.5px;line-height:1.4;color:var(--cmd);
+         background:var(--headbg);border-left:2px solid var(--head);padding:2px 5px;
+         white-space:pre-wrap;word-break:break-word;margin-bottom:2px}
+.sc span{display:block;font-size:8.5px;color:var(--gloss);line-height:1.4}
+.sc span b{font-family:var(--sans);font-weight:600;color:var(--ink)}
+
+@media print{
+  @page{size:A4 portrait;margin:7mm 6mm}
+  body{background:#fff}
+  .sheet{max-width:none;margin:0;padding:0;background:#fff}
+  :root,:root[data-theme="dark"]{--paper:#fff;--ink:#000;--cmd:#000;--gloss:#3C4A50;
+    --rule:#B9C6CA;--head:#07404D;--headbg:#E9F2F4;--danger:#7E1E1E}
+  header{padding-bottom:3pt;margin-bottom:4pt;border-bottom:1pt solid var(--head)}
+  h1{font-size:13pt} header .sub{font-size:7.8pt} header .hint{font-size:6.6pt}
+  .cols{column-count:3;column-gap:4.5mm}
+  section{margin-bottom:3.6pt}
+  h2{font-size:6.2pt;padding:1.3pt 3pt;margin-bottom:1.3pt}
+  .e{font-size:6.15pt;line-height:1.235;padding:0.1pt 0 0.1pt 4.5pt;text-indent:-4.5pt}
+  .e i{font-size:5.95pt}
+  .sc{margin-bottom:4.4pt}
+  .sc em{font-size:6.3pt;margin-bottom:1pt;line-height:1.28}
+  .sc code{font-size:6.05pt;line-height:1.26;padding:1.3pt 3.5pt;margin-bottom:1pt}
+  .sc span{font-size:6.05pt;line-height:1.32}
+  .e.t{font-size:5.9pt;margin:1.5pt 0 1pt;padding-left:3pt}
+}
+</style>
+
+<div class="sheet">
+<header>
+  <h1>Linux, do page</h1>
+  <span class="sub">Jo 3 saal ke experience pe roz chahiye &mdash; page 2 pe scenarios</span>
+  <span class="hint">A4 &middot; 2 pages &middot; danger in red</span>
+</header>
+<div class="cols">
+<section><h2>Triage &mdash; pehle 60 second</h2>
+<div class="e"><b>uptime</b><i>load 1/5/15 min</i></div>
+<div class="e"><b>nproc</b><i>cores &mdash; load isse compare karo</i></div>
+<div class="e"><b>free -h</b><i>available dekho, free nahi</i></div>
+<div class="e"><b>df -h</b><i>disk full?</i></div>
+<div class="e"><b>top -c</b><i>kaun kha raha hai</i></div>
+<div class="e"><b>dmesg -T | tail -30</b><i>OOM kill, disk error</i></div>
+<div class="e"><b>systemctl --failed</b><i>kya toota hai</i></div>
+<div class="e t"><b>load high + CPU idle</b> = I/O pe block, CPU shortage nahi</div>
+</section>
+
+<section><h2>Files &amp; navigate</h2>
+<div class="e"><b>ls -lhrt</b><i>size human, time se sort</i></div>
+<div class="e"><b>ls -la</b><i>hidden files bhi</i></div>
+<div class="e"><b>cd -</b><i>pichhli directory</i></div>
+<div class="e"><b>pwd -P</b><i>symlink resolve karke</i></div>
+<div class="e"><b>stat file</b><i>size, inode, times, perms</i></div>
+<div class="e"><b>file x</b><i>actual type (extension se nahi)</i></div>
+<div class="e"><b>readlink -f x</b><i>pura absolute path</i></div>
+<div class="e"><b>find . -name "*.log" -mtime -1</b><i>24h me badli</i></div>
+<div class="e"><b>find . -type f -size +100M</b><i>badi files</i></div>
+<div class="e"><b>find . -name "*.tmp" -delete</b><i>match karke delete</i></div>
+<div class="e"><b>find . -type f -exec grep -l x {} +</b><i>+ = batched, faster</i></div>
+<div class="e"><b>ln -s /real /link</b><i>symlink</i></div>
+<div class="e"><b>tree -L 2</b><i>2 level deep</i></div>
+<div class="e d"><b>rm -rf</b><i>path pehle echo karke dekho</i></div>
+</section>
+
+<section><h2>Text, search, JSON</h2>
+<div class="e"><b>grep -rn "x" .</b><i>recursive + line number</i></div>
+<div class="e"><b>grep -i -v -c</b><i>case-insens, invert, count</i></div>
+<div class="e"><b>grep -E "a|b"</b><i>extended regex</i></div>
+<div class="e"><b>grep -o "pat"</b><i>sirf match dikhao</i></div>
+<div class="e"><b>grep -A3 -B3 "x"</b><i>aaspas ki lines</i></div>
+<div class="e"><b>head -50 / tail -50</b><i>shuru / aakhir</i></div>
+<div class="e"><b>tail -f file</b><i>live follow</i></div>
+<div class="e"><b>tail -F file</b><i>rotate hone pe bhi chalta rahe</i></div>
+<div class="e"><b>less +F file</b><i>follow, / se search bhi</i></div>
+<div class="e"><b>wc -l / -c</b><i>lines / bytes</i></div>
+<div class="e"><b>sort -h / -rn / -u</b><i>human, reverse-num, unique</i></div>
+<div class="e"><b>sort | uniq -c | sort -rn</b><i>pattern count &mdash; roz kaam aata</i></div>
+<div class="e"><b>cut -d: -f1,3</b><i>delimiter se column</i></div>
+<div class="e"><b>awk '{print $9}'</b><i>9th column</i></div>
+<div class="e"><b>awk '$NF &gt; 1 {print}'</b><i>last field pe condition</i></div>
+<div class="e"><b>sed -n '10,20p' f</b><i>sirf line 10-20</i></div>
+<div class="e"><b>sed -i.bak 's/a/b/g' f</b><i>in-place + backup</i></div>
+<div class="e"><b>tr -d '\r' &lt; f</b><i>CRLF hatao</i></div>
+<div class="e"><b>jq -r '.items[].name' f</b><i>JSON field</i></div>
+<div class="e"><b>jq 'select(.level=="ERROR")'</b><i>JSON logs filter</i></div>
+<div class="e"><b>diff -u a b</b><i>unified diff</i></div>
+<div class="e"><b>column -t -s,</b><i>CSV ko table banao</i></div>
+</section>
+
+<section><h2>Processes</h2>
+<div class="e"><b>ps aux --sort=-%cpu | head</b><i>top CPU</i></div>
+<div class="e"><b>ps aux --sort=-%mem | head</b><i>top memory</i></div>
+<div class="e"><b>ps -ef | grep -v grep | grep x</b><i>grep khud na dikhe</i></div>
+<div class="e"><b>ps -eo state,pid,etime,cmd</b><i>state + uptime</i></div>
+<div class="e"><b>pgrep -af nginx</b><i>pid + full command</i></div>
+<div class="e"><b>pkill -f "pattern"</b><i>pattern se kill</i></div>
+<div class="e"><b>top -H -p PID</b><i>us process ki threads</i></div>
+<div class="e"><b>kill PID</b><i>SIGTERM &mdash; pehle yahi</i></div>
+<div class="e d"><b>kill -9 PID</b><i>SIGKILL, koi cleanup nahi</i></div>
+<div class="e"><b>kill -HUP PID</b><i>config reload (nginx)</i></div>
+<div class="e"><b>lsof -p PID</b><i>khuli files/sockets</i></div>
+<div class="e"><b>lsof -i :8000</b><i>port kis process ka</i></div>
+<div class="e"><b>ls /proc/PID/fd | wc -l</b><i>kitne fd khule</i></div>
+<div class="e"><b>strace -p PID -c</b><i>syscall summary</i></div>
+<div class="e"><b>py-spy dump --pid PID</b><i>Python stack, live</i></div>
+<div class="e"><b>nohup cmd &amp; disown</b><i>logout ke baad bhi chale</i></div>
+<div class="e t">State: <b>R</b> running &middot; <b>S</b> sleep &middot; <b>D</b> I/O block (kill -9 bhi nahi) &middot; <b>Z</b> zombie (parent ka bug)</div>
+</section>
+<section><h2>CPU, memory, load</h2>
+<div class="e"><b>vmstat 1 5</b><i>r,b,si,so,wa &mdash; ek line me sab</i></div>
+<div class="e"><b>mpstat -P ALL 1</b><i>per-core</i></div>
+<div class="e"><b>pidstat -u 1</b><i>per-process CPU over time</i></div>
+<div class="e"><b>pidstat -r 1</b><i>per-process memory</i></div>
+<div class="e"><b>sar -u 1 5</b><i>historical bhi (sysstat)</i></div>
+<div class="e"><b>cat /proc/meminfo</b><i>MemAvailable, Dirty</i></div>
+<div class="e"><b>cat /proc/loadavg</b><i>load, running/total procs</i></div>
+<div class="e"><b>dmesg -T | grep -i "killed process"</b><i>OOM confirm</i></div>
+<div class="e t">CPU modes: <b>us</b> app &middot; <b>sy</b> kernel &middot; <b>wa</b> disk wait &middot; <b>st</b> steal (noisy neighbour)</div>
+<div class="e t">Memory: <b>RSS</b> actual RAM &middot; <b>VSZ</b> virtual (ignore) &middot; swap <b>si/so</b> non-zero = bad</div>
+</section>
+
+<section><h2>Disk &amp; I/O</h2>
+<div class="e"><b>df -h</b><i>space</i></div>
+<div class="e"><b>df -i</b><i>inodes &mdash; ye bhi full hote hain</i></div>
+<div class="e"><b>du -sh /* | sort -h</b><i>top-down drill</i></div>
+<div class="e"><b>du -ah /var/log | sort -h | tail</b><i>badi files</i></div>
+<div class="e"><b>ncdu /var</b><i>interactive du</i></div>
+<div class="e"><b>lsof +L1</b><i>deleted par khuli files</i></div>
+<div class="e"><b>iostat -xz 1</b><i>await aur %util</i></div>
+<div class="e"><b>iotop -o</b><i>kaun I/O kar raha hai</i></div>
+<div class="e"><b>lsblk -f</b><i>disks, fs type, mount</i></div>
+<div class="e"><b>mount | column -t</b><i>kya mounted hai</i></div>
+<div class="e"><b>logrotate -d /etc/logrotate.d/x</b><i>dry run</i></div>
+<div class="e"><b>journalctl --vacuum-size=500M</b><i>journal trim</i></div>
+<div class="e t"><b>df full par du khaali</b> = deleted file ka open handle -&gt; lsof +L1, process restart</div>
+<div class="e t"><b>await</b> dekho, <b>%util</b> nahi &mdash; SSD pe 100% util normal hai</div>
+</section>
+
+<section><h2>Users &amp; permissions</h2>
+<div class="e"><b>id / groups user</b><i>uid, gid, groups</i></div>
+<div class="e"><b>chmod 644 / 755</b><i>file / executable-dir</i></div>
+<div class="e"><b>chmod +x script.sh</b><i>chalane layak banao</i></div>
+<div class="e"><b>chown user:group f</b><i>owner badlo</i></div>
+<div class="e"><b>chmod -R g+w dir</b><i>recursive</i></div>
+<div class="e"><b>namei -l /full/path</b><i>poore path ke perms</i></div>
+<div class="e"><b>getfacl f</b><i>ACL lagi hai?</i></div>
+<div class="e"><b>sudo -u appuser -- cmd</b><i>us user ban ke test</i></div>
+<div class="e"><b>sudo -l</b><i>mujhe kya allowed hai</i></div>
+<div class="e"><b>umask</b><i>default perms mask</i></div>
+<div class="e"><b>getenforce</b><i>SELinux on? (RHEL)</i></div>
+<div class="e"><b>ulimit -n / -a</b><i>open files limit</i></div>
+<div class="e t">Permission denied par perms sahi = parent dir pe <b>x</b> nahi, ya SELinux. <b>namei -l</b> chalao</div>
+</section>
+
+<section><h2>systemd</h2>
+<div class="e"><b>systemctl status x</b><i>state + last logs</i></div>
+<div class="e"><b>systemctl start|stop|restart x</b></div>
+<div class="e"><b>systemctl reload x</b><i>graceful, config reload</i></div>
+<div class="e"><b>systemctl enable --now x</b><i>boot pe + abhi</i></div>
+<div class="e"><b>systemctl daemon-reload</b><i>unit badalne ke BAAD zaroori</i></div>
+<div class="e"><b>systemctl --failed</b><i>kya toota hai</i></div>
+<div class="e"><b>systemctl reset-failed x</b><i>restart loop ka counter reset</i></div>
+<div class="e"><b>systemctl cat x</b><i>effective unit + drop-ins</i></div>
+<div class="e"><b>systemctl edit x</b><i>override banao, original safe</i></div>
+<div class="e"><b>systemctl list-timers --all</b><i>cron ka modern version</i></div>
+<div class="e"><b>journalctl -u x -n 100</b><i>last 100 lines</i></div>
+<div class="e"><b>journalctl -u x -f</b><i>follow</i></div>
+<div class="e"><b>journalctl -xeu x</b><i>error + explanation</i></div>
+<div class="e"><b>journalctl -u x -p err --since "10 min ago"</b></div>
+<div class="e"><b>journalctl -k --since today</b><i>kernel logs</i></div>
+<div class="e"><b>journalctl --disk-usage</b><i>kitni jagah</i></div>
+<div class="e t">Exit: <b>203</b> binary nahi mila &middot; <b>217</b> user nahi &middot; <b>137</b> OOM &middot; <b>143</b> SIGTERM</div>
+</section>
+<section><h2>Network</h2>
+<div class="e"><b>ss -tlnp</b><i>kaun sun raha hai</i></div>
+<div class="e"><b>ss -tnp state established</b><i>active connections</i></div>
+<div class="e"><b>ss -s</b><i>socket summary by state</i></div>
+<div class="e"><b>ss -tan state time-wait | wc -l</b><i>TIME_WAIT count</i></div>
+<div class="e"><b>ip a / ip r</b><i>IP / routing</i></div>
+<div class="e"><b>ping -c 20 host</b><i>loss % aur rtt</i></div>
+<div class="e"><b>mtr -r -c 20 host</b><i>hop-by-hop loss</i></div>
+<div class="e"><b>nc -zv host 8000</b><i>sirf TCP connect test</i></div>
+<div class="e"><b>dig +short host</b><i>seedha DNS se</i></div>
+<div class="e"><b>getent hosts host</b><i>app jaisa resolve (nsswitch)</i></div>
+<div class="e"><b>cat /etc/resolv.conf</b><i>kaunsa resolver</i></div>
+<div class="e"><b>curl -sv -m 5 url</b><i>poora handshake dikhao</i></div>
+<div class="e"><b>curl -o /dev/null -s -w "%{http_code} %{time_total}\n" url</b><i>status + time</i></div>
+<div class="e"><b>tcpdump -i any -nn port 8000 -c 50</b><i>packets dekho</i></div>
+<div class="e"><b>iptables -L -n -v</b><i>firewall rules + counters</i></div>
+<div class="e t"><b>refused</b> = kuch sun nahi raha &middot; <b>timeout</b> = packet pahuncha hi nahi (firewall)</div>
+<div class="e t"><b>127.0.0.1:8000</b> sirf local &middot; <b>0.0.0.0:8000</b> sab se. Healthcheck me localhost nahi, 127.0.0.1</div>
+</section>
+
+<section><h2>Archive &amp; transfer</h2>
+<div class="e"><b>tar -czf a.tgz dir/</b><i>create gzip</i></div>
+<div class="e"><b>tar -xzf a.tgz -C /dest</b><i>extract to</i></div>
+<div class="e"><b>tar -tzf a.tgz | head</b><i>list, extract bina</i></div>
+<div class="e"><b>gzip -k f / gunzip f.gz</b><i>-k = original rakho</i></div>
+<div class="e"><b>zcat f.gz | grep x</b><i>bina extract search</i></div>
+<div class="e"><b>scp f user@host:/path</b><i>copy over ssh</i></div>
+<div class="e"><b>rsync -avz --progress src/ dst/</b><i>sirf farak bhejo</i></div>
+<div class="e"><b>rsync -avzn src/ dst/</b><i>-n = dry run, pehle ye</i></div>
+<div class="e"><b>rsync --delete</b><i>dst se extra hatao &mdash; dhyan se</i></div>
+</section>
+
+<section><h2>SSH</h2>
+<div class="e"><b>ssh -i key.pem user@host</b></div>
+<div class="e"><b>ssh-keygen -t ed25519 -C "me"</b><i>naya key pair</i></div>
+<div class="e"><b>ssh-copy-id user@host</b><i>key bhejo</i></div>
+<div class="e"><b>ssh -L 9090:localhost:9090 host</b><i>local port forward</i></div>
+<div class="e"><b>ssh -J jump host</b><i>bastion ke through</i></div>
+<div class="e"><b>ssh -o StrictHostKeyChecking=no</b><i>scripts me</i></div>
+<div class="e"><b>~/.ssh/config</b><i>Host alias, User, Port, IdentityFile</i></div>
+<div class="e"><b>chmod 600 ~/.ssh/id_ed25519</b><i>warna ssh refuse karega</i></div>
+</section>
+
+<section><h2>Packages</h2>
+<div class="e"><b>apt update &amp;&amp; apt install x</b><i>Debian/Ubuntu</i></div>
+<div class="e"><b>apt list --installed | grep x</b></div>
+<div class="e"><b>dpkg -l / dpkg -S /path</b><i>kis package ki file</i></div>
+<div class="e"><b>dnf install x / yum install x</b><i>RHEL</i></div>
+<div class="e"><b>rpm -qa | grep x</b><i>installed</i></div>
+<div class="e"><b>rpm -qf /path</b><i>kis package ki file</i></div>
+<div class="e"><b>which x / type x / command -v x</b><i>kahan se chal raha</i></div>
+</section>
+
+<section><h2>Shell productivity</h2>
+<div class="e"><b>!!</b><i>pichhla command (sudo !!)</i></div>
+<div class="e"><b>!$</b><i>pichhle command ka last arg</i></div>
+<div class="e"><b>Ctrl-R</b><i>history search</i></div>
+<div class="e"><b>Ctrl-A / Ctrl-E</b><i>line start / end</i></div>
+<div class="e"><b>Ctrl-W / Ctrl-U</b><i>word / line delete</i></div>
+<div class="e"><b>Ctrl-L</b><i>clear screen</i></div>
+<div class="e"><b>Ctrl-Z then bg / fg</b><i>background / foreground</i></div>
+<div class="e"><b>watch -n 5 'cmd'</b><i>har 5s repeat</i></div>
+<div class="e"><b>timeout 10 cmd</b><i>10s me maar do</i></div>
+<div class="e"><b>cmd | tee file</b><i>screen + file dono</i></div>
+<div class="e"><b>cmd &gt;&gt; log 2&gt;&amp;1</b><i>stdout+stderr append</i></div>
+<div class="e"><b>cmd 2&gt;/dev/null</b><i>errors chhupao</i></div>
+<div class="e"><b>xargs -n1 / -P4</b><i>ek-ek / 4 parallel</i></div>
+<div class="e"><b>find . -print0 | xargs -0 rm</b><i>space wale naam safe</i></div>
+<div class="e"><b>&amp;&amp; / ||</b><i>success pe / fail pe</i></div>
+<div class="e"><b>env / export X=1</b><i>environment</i></div>
+<div class="e"><b>history | grep x</b></div>
+<div class="e"><b>df -h | awk 'NR&gt;1{print $5,$6}'</b><i>header skip</i></div>
+</section>
+
+<section><h2>Cron &amp; scheduling</h2>
+<div class="e"><b>crontab -e / -l</b><i>edit / list</i></div>
+<div class="e"><b>crontab -l -u appuser</b><i>doosre user ka</i></div>
+<div class="e"><b>*/5 * * * * cmd</b><i>har 5 minute</i></div>
+<div class="e"><b>0 2 * * * cmd</b><i>roz raat 2 baje</i></div>
+<div class="e"><b>flock -n /var/lock/j.lock cmd</b><i>overlap rokna</i></div>
+<div class="e"><b>env -i /bin/sh -c 'script'</b><i>cron ka env simulate</i></div>
+<div class="e"><b>grep -i cron /var/log/syslog</b><i>chala ya nahi</i></div>
+<div class="e t">Cron me fail hone ke 4 reasons: <b>PATH</b> minimal &middot; env vars nahi &middot; <b>%</b> escape nahi &middot; output redirect nahi</div>
+</section>
+
+<section><h2>Nginx</h2>
+<div class="e"><b>nginx -t</b><i>config test &mdash; reload se PEHLE</i></div>
+<div class="e"><b>nginx -T</b><i>poori effective config</i></div>
+<div class="e"><b>systemctl reload nginx</b><i>graceful</i></div>
+<div class="e"><b>tail -f /var/log/nginx/error.log</b></div>
+<div class="e"><b>awk '{print $9}' access.log | sort | uniq -c | sort -rn</b><i>status codes</i></div>
+<div class="e"><b>awk '$NF&gt;1 {print $NF,$7}' access.log | sort -rn | head</b><i>slow requests</i></div>
+<div class="e t"><b>connection refused</b> upstream = backend down &middot; <b>upstream timed out</b> = backend slow</div>
+<div class="e t"><b>request_time</b> vs <b>upstream_response_time</b> ka farak = queueing ya slow client</div>
+</section>
+
+<section><h2>Vim survival</h2>
+<div class="e"><b>i / Esc</b><i>insert / normal mode</i></div>
+<div class="e"><b>:wq / :q!</b><i>save-quit / quit without save</i></div>
+<div class="e"><b>/text then n</b><i>search, next</i></div>
+<div class="e"><b>dd / yy / p</b><i>cut / copy / paste line</i></div>
+<div class="e"><b>u / Ctrl-R</b><i>undo / redo</i></div>
+<div class="e"><b>gg / G / :42</b><i>top / bottom / line 42</i></div>
+</section>
+
+<section><h2>Scenario &mdash; "Server slow hai"</h2>
+<div class="sc"><em>Kahan se shuru karoge</em>
+<code>uptime; nproc          # load ko core count se compare karo
+free -h                # available column
+df -h                  # disk full?
+top -c                 # kaun kha raha hai
+dmesg -T | tail -30    # OOM kill ya disk error</code>
+<span><b>Bolo:</b> Main pehle ye paanch dekhta hoon, kyunki inse <b>direction</b> mil jaati hai. Load cores se zyada aur CPU bhi high = genuinely CPU-bound. Load zyada par <b>CPU idle</b> = I/O pe block. <b>dmesg</b> isliye ki OOM kill aur disk error sirf wahan dikhte hain, application logs me nahi.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Load high, CPU idle"</h2>
+<div class="sc"><em>Kuch busy nahi hai, phir load kyun</em>
+<code>iostat -xz 1 5                      # await aur %util
+iotop -o                            # kaun I/O kar raha hai
+ps -eo state,pid,cmd | grep "^D"    # D state wale
+vmstat 1 5                          # b column = blocked</code>
+<span><b>Bolo:</b> Linux ke load average me <b>I/O wait bhi count</b> hota hai, sirf CPU nahi. To load 20 aur CPU idle ka matlab hai processes <b>disk ya network ka intezaar</b> kar rahe hain. <b>iostat</b> me main <b>await</b> dekhta hoon, <b>%util</b> nahi &mdash; SSD pe 100% util normal hai kyunki wo parallel requests handle karta hai; <b>await</b> high hona asli problem hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Disk full hai"</h2>
+<div class="sc"><em>Teen alag problems, teen alag fix</em>
+<code>df -h                              # kaunsa filesystem
+df -i                              # inodes bhi full ho sakte hain
+du -sh /* 2>/dev/null | sort -h    # top-down drill
+lsof +L1                           # deleted par khuli files</code>
+<span><b>Bolo:</b> Agar <b>df</b> 100% hai par <b>du</b> kuch nahi dikha raha, to kisi process ne file ka handle khula rakha hai aur file delete ho gayi &mdash; kernel space release nahi karta jab tak handle band na ho, aur <b>du</b> ko wo file dikhti nahi kyunki directory me entry nahi hai. <b>lsof +L1</b> wahi files dikhata hai. Fix: us process ko restart karo. Teesra case: <b>df -i</b> full &mdash; space hai par inodes khatam, lakhon chhoti files se hota hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Service start nahi ho rahi"</h2>
+<div class="sc"><em>status ka exit code hi asli clue hai</em>
+<code>systemctl status myapp
+journalctl -xeu myapp
+systemctl cat myapp           # effective unit + drop-ins
+systemctl reset-failed myapp  # restart loop ka counter</code>
+<span><b>Bolo:</b> <b>status</b> me jo exit code hai wahi batata hai. <b>203/EXEC</b> = binary nahi mila ya executable nahi hai. <b>217/USER</b> = unit me jo user likha hai wo exist nahi karta. <b>1/FAILURE</b> = app ne khud error pe exit kiya, to logs me actual error milega. "start request repeated too quickly" = restart loop, counter <b>reset-failed</b> se clear hota hai. Aur unit file badalne ke baad <b>daemon-reload</b> zaroori hai, warna systemd purana file hi use karta rahega.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Connect nahi ho raha"</h2>
+<div class="sc"><em>Error ka naam hi cause bata deta hai</em>
+<code>ss -tlnp | grep 8000      # kaun sun raha hai, kis address pe
+curl -sv -m 5 http://host:8000/health
+nc -zv host 8000
+iptables -L -n -v</code>
+<span><b>Bolo:</b> <b>Connection refused</b> ka matlab packet pahuncha par kuch sun nahi raha &mdash; process down, galat port, ya galat <b>bind address</b>. <b>Connection timed out</b> ka matlab packet gaya hi nahi &mdash; firewall ne drop kiya ya route galat hai. Do bilkul alag causes. Aur <b>ss -tlnp</b> me bind address dekhna zaroori hai: <b>127.0.0.1:8000</b> sirf us machine se reachable hai, <b>0.0.0.0:8000</b> sab se.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Memory full / process mar gaya"</h2>
+<div class="sc"><em>OOM confirm karo, phir leak ya load</em>
+<code>free -h                                    # available, free nahi
+ps aux --sort=-%mem | head
+dmesg -T | grep -i "killed process"
+watch -n 30 'ps -o pid,rss,etime -p PID'   # RSS badh raha hai?</code>
+<span><b>Bolo:</b> <b>free</b> column dekh ke panic nahi karte &mdash; Linux spare RAM ko page cache banata hai, to free kam hona healthy hai; <b>available</b> wo hai jo app ko mil sakta hai. OOM kill <b>dmesg</b> me "Killed process" se confirm hota hai, aur container me exit code <b>137</b> (128+9 = SIGKILL) se. Leak hai ya normal load, ye <b>RSS</b> ka slope batata hai &mdash; steady upar jaata rahe aur kabhi na gire to leak hai. <b>VSZ</b> ignore karo, wo virtual hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Script cron me nahi chal rahi"</h2>
+<div class="sc"><em>Manually chalti hai, cron me nahi</em>
+<code>grep -i cron /var/log/syslog | tail -20
+env -i /bin/sh -c '/opt/scripts/myjob.sh'   # cron ka env simulate
+flock -n /var/lock/j.lock /opt/scripts/myjob.sh</code>
+<span><b>Bolo:</b> Char cause hote hain. (1) <b>PATH</b> cron me minimal hota hai &mdash; absolute paths use karo. (2) <b>Environment variables</b> nahi hote, kyunki koi .bashrc load nahi hoti. (3) crontab me <b>%</b> special hai, escape karna padta hai. (4) Output kahin jaata nahi, to error dikhta hi nahi &mdash; <b>&gt;&gt; log 2&gt;&amp;1</b> lagao. Test karne ka tareeka: <b>env -i</b> se khaali environment me chalao, wahi cron jaisa hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Permission denied par perms sahi"</h2>
+<div class="sc"><em>File pe sab theek dikh raha hai</em>
+<code>namei -l /opt/scripts/myjob.sh    # POORE path ke permissions
+sudo -u appuser -- /opt/scripts/myjob.sh
+getenforce; ausearch -m avc -ts recent</code>
+<span><b>Bolo:</b> <b>namei -l</b> sabse pehle &mdash; wo poore path ki har directory ka permission ek saath dikhata hai. File pe permission sahi ho par kisi <b>parent directory</b> pe execute (x) bit na ho to access fail hoga, aur <b>ls -l</b> us file pe dekh ke kuch samajh nahi aayega. Sab perms theek aur phir bhi denied = RHEL pe <b>SELinux</b>; <b>ausearch</b> me exact denial milta hai. Usko setenforce 0 se band karna galat jawab hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Process hang, kill -9 bhi nahi"</h2>
+<div class="sc"><em>State dekho, wahi jawab hai</em>
+<code>ps -eo state,pid,wchan:25,cmd | grep -v "^S"
+cat /proc/PID/stack
+lsof -p PID | grep -i tcp
+strace -p PID -f -tt</code>
+<span><b>Bolo:</b> Agar state <b>D</b> hai to process kernel me I/O ka intezaar kar raha hai aur usko signal <b>deliver hi nahi</b> ho sakta &mdash; isliye kill -9 bhi nahi chalta. NFS hang ya dying disk pe ye bahut dikhta hai, aur yahi load average me count hota hai. <b>Z</b> (zombie) alag cheez hai: process already mar gaya, bas parent ne <b>wait()</b> nahi kiya &mdash; usko kill nahi kar sakte, fix <b>parent</b> me hai.</span></div>
+</section>
+
+<section><h2>Scenario &mdash; "Nginx 502 de raha hai"</h2>
+<div class="sc"><em>Edge ya backend &mdash; error log bata deta hai</em>
+<code>nginx -t                                   # reload se PEHLE
+tail -f /var/log/nginx/error.log
+awk '{print $9}' access.log | sort | uniq -c | sort -rn
+awk '$NF>1 {print $NF,$7}' access.log | sort -rn | head</code>
+<span><b>Bolo:</b> error log me <b>"connect() failed (111: Connection refused) to upstream"</b> = backend down. <b>"upstream timed out"</b> = backend slow, aur yahan timeout badhana symptom chhupana hai, fix backend me hai. <b>"no live upstreams"</b> = saare backends max_fails ke baad down mark ho gaye. Latency kahan gayi ye <b>request_time</b> aur <b>upstream_response_time</b> ka farak batata hai &mdash; upstream 0.02 aur request 3.0 ho to backend theek hai, problem network, client ya response size hai.</span></div>
+</section>
+
+<section><h2>Jo ek line yaad rakhni hai</h2>
+<div class="e t"><b>available</b> dekho, free nahi &mdash; Linux spare RAM ko page cache banata hai</div>
+<div class="e t"><b>df full + du khaali</b> = deleted file ka open handle</div>
+<div class="e t"><b>df -i</b> &mdash; inodes bhi full hote hain, space hone par bhi</div>
+<div class="e t"><b>await</b> matter karta hai, %util nahi</div>
+<div class="e t"><b>refused</b> vs <b>timeout</b> &mdash; do bilkul alag causes</div>
+<div class="e t"><b>getent hosts</b> app jaisa resolve karta hai, dig nahi</div>
+<div class="e t"><b>D state</b> me kill -9 bhi nahi chalta</div>
+<div class="e t"><b>daemon-reload</b> bhoole to purani config chalti rahegi</div>
+<div class="e t"><b>137</b> = OOM kill, hamesha</div>
+<div class="e t"><b>namei -l</b> &mdash; permission issue 2 minute me milta hai</div>
+</section>
+
+</div>
+</div>

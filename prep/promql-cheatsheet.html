@@ -1,0 +1,969 @@
+<title>PromQL Revision</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground:#F2F5F6; --surface:#FFFFFF; --surface-2:#E8EEEF; --raise:#FBFCFC;
+  --ink:#0E171B; --ink-2:#42545C; --ink-3:#72868E;
+  --rule:#D2DBDE; --rule-soft:#E3EAEC;
+  --accent:#0C5768; --accent-2:#0C5768; --accent-soft:#D6E8EC;
+  --good:#0D6846; --good-soft:#D8ECE3;
+  --bad:#982828; --bad-soft:#F5E0E0;
+  --warn:#835609; --warn-soft:#F5E9CF;
+  --code-bg:#0B1518; --code-ink:#D3E3E7; --code-dim:#6E8A92; --code-rule:#1E2E33;
+  --mark:#FDE68A; --mark-ink:#422006;
+  --shadow:0 1px 2px rgba(14,23,27,.05), 0 10px 26px -14px rgba(14,23,27,.2);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.66;margin:0;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ---------------------------------------------------------------- shell */
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto;align-items:start}
+.rail{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:26px 20px 40px 20px;border-right:1px solid var(--rule)}
+.main{padding:26px 28px 96px 36px;min-width:0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule);padding:16px 16px 18px}
+  .main{padding:20px 16px 72px}
+  #toc{display:none}
+  #toc.open{display:block}
+}
+
+/* ------------------------------------------------------------- the rail */
+.brand{font-family:var(--sans);font-weight:700;font-size:16px;letter-spacing:-.1px;line-height:1.25;margin:0}
+.brand span{display:block;font-weight:500;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
+.searchbox{position:relative;margin:16px 0 10px}
+#q{width:100%;font-family:var(--mono);font-size:12.5px;padding:9px 11px 9px 30px;border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
+#q::placeholder{color:var(--ink-3)}
+.searchbox::before{content:"/";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.hits{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-height:16px;margin:0 0 10px}
+.railbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.railbtns button{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.railbtns button:hover{border-color:var(--accent);color:var(--accent)}
+.progress{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin:0 0 6px}
+.bar{height:3px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#toc{list-style:none;margin:0;padding:0;font-family:var(--sans)}
+#toc li{margin:0}
+#toc a{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 7px;border-radius:6px;font-size:13.2px;line-height:1.35;color:var(--ink-2);text-decoration:none}
+#toc a:hover{background:var(--surface-2);color:var(--ink)}
+#toc a.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600}
+#toc a.done{color:var(--ink-3)}
+#toc a.done .n::after{content:" \2713";color:var(--good)}
+#toc .n{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:2px;text-align:right}
+#toc a.on .n{color:var(--accent-2)}
+</style>
+<style>
+/* ----------------------------------------------------------- the content */
+.lede{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:4px}
+.lede h1{font-family:var(--sans);font-size:clamp(26px,4.2vw,38px);font-weight:700;letter-spacing:-.5px;line-height:1.1;margin:0;text-wrap:balance}
+.lede p{color:var(--ink-2);max-width:62ch;margin:10px 0 0}
+.lede .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+section{border-bottom:1px solid var(--rule-soft);padding:26px 0 8px;scroll-margin-top:16px}
+section.hide{display:none}
+.shead{display:flex;align-items:flex-start;gap:12px}
+.shead .idx{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);padding-top:9px;min-width:22px}
+h2{font-family:var(--sans);font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.25px;line-height:1.22;margin:0;flex:1;text-wrap:balance}
+.mark{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:11.5px;color:var(--ink-3);cursor:pointer;user-select:none;white-space:nowrap;padding-top:4px}
+.mark input{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+.sbody{padding-left:34px}
+@media (max-width:620px){.sbody{padding-left:0}.shead .idx{display:none}}
+
+h3{font-family:var(--sans);font-size:16.5px;font-weight:600;letter-spacing:-.1px;margin:22px 0 6px;color:var(--ink)}
+p{margin:0 0 11px;max-width:66ch}
+strong{font-weight:600}
+em{font-style:italic;color:var(--ink-2)}
+a{color:var(--accent-2);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+hr{display:none}
+
+/* inline code */
+code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);color:var(--ink);padding:1.5px 5px;border-radius:4px;white-space:nowrap}
+
+/* blockquote = "interview me bolo" */
+blockquote{margin:14px 0 16px;padding:13px 16px 13px 15px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;max-width:66ch}
+blockquote p{margin:0 0 7px;color:var(--ink)}
+blockquote p:last-child{margin-bottom:0}
+blockquote code{background:rgba(0,0,0,.08)}
+:root[data-theme="dark"] blockquote code{background:rgba(255,255,255,.08)}
+
+/* code blocks */
+.cb{position:relative;margin:0 0 14px}
+.cb pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:12.9px;line-height:1.62;padding:13px 15px;border-radius:8px;overflow-x:auto;border:1px solid var(--code-rule)}
+.cb pre code{background:none;padding:0;color:inherit;white-space:pre;font-size:inherit}
+.cb .lang{position:absolute;top:0;right:60px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);padding:5px 7px;pointer-events:none}
+.cb .cp{position:absolute;top:6px;right:7px;font-family:var(--sans);font-size:10.5px;font-weight:500;padding:3px 8px;border:1px solid var(--code-rule);border-radius:5px;background:var(--code-bg);color:var(--code-dim);cursor:pointer;opacity:0;transition:opacity .15s}
+.cb:hover .cp,.cb .cp:focus-visible{opacity:1}
+.cb .cp.ok{color:var(--good);border-color:var(--good)}
+@media (hover:none){.cb .cp{opacity:1}}
+
+/* promql tokens */
+.t-cm{color:var(--code-dim);font-style:italic}
+.t-cm.bad{color:var(--bad);font-style:normal;font-weight:500}
+.t-cm.good{color:var(--good);font-style:normal;font-weight:500}
+.t-st{color:#8FD6A6}
+.t-du{color:#F0C06A}
+.t-fn{color:#7FC8DE;font-weight:500}
+.t-nu{color:#E3A6C8}
+.t-kw{color:#C7A6E8}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 0 15px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.6px}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td code,th code{font-size:12.2px;white-space:normal}
+table{font-variant-numeric:tabular-nums}
+
+mark{background:var(--mark);color:var(--mark-ink);padding:0 2px;border-radius:2px}
+.empty{font-family:var(--sans);color:var(--ink-3);padding:30px 0}
+</style>
+
+<div class="wrap">
+  <aside class="rail">
+    <p class="brand">PromQL Revision<span>Prometheus query language</span></p>
+
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="search queries, traps, scenarios" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="hits" id="hits"></p>
+
+    <div class="railbtns">
+      <button id="toggleToc" type="button" hidden>Sections</button>
+      <button id="clearDone" type="button">Reset progress</button>
+    </div>
+
+    <p class="progress" id="prog">0 sections marked</p>
+    <div class="bar"><i id="barfill"></i></div>
+
+    <ul id="toc"><li><a href="#1-data-model"><span class="n">1</span><span>Data model</span></a></li>
+<li><a href="#2-selectors"><span class="n">2</span><span>Selectors</span></a></li>
+<li><a href="#3-rate-irate-increase"><span class="n">3</span><span>rate / irate / increase</span></a></li>
+<li><a href="#4-aggregation"><span class="n">4</span><span>Aggregation</span></a></li>
+<li><a href="#5-histograms"><span class="n">5</span><span>Histograms</span></a></li>
+<li><a href="#6-golden-signals-ready-queries"><span class="n">6</span><span>Golden signals — ready queries</span></a></li>
+<li><a href="#7-vector-matching"><span class="n">7</span><span>Vector matching</span></a></li>
+<li><a href="#8-absence-pe-alert"><span class="n">8</span><span>Absence pe alert</span></a></li>
+<li><a href="#9-prediction-aur-trend"><span class="n">9</span><span>Prediction aur trend</span></a></li>
+<li><a href="#10-subqueries"><span class="n">10</span><span>Subqueries</span></a></li>
+<li><a href="#11-recording-aur-alert-rules"><span class="n">11</span><span>Recording aur Alert rules</span></a></li>
+<li><a href="#12-functions-quick-reference"><span class="n">12</span><span>Functions quick reference</span></a></li>
+<li><a href="#13-top-12-traps"><span class="n">13</span><span>Top 12 traps</span></a></li>
+<li><a href="#14-blank-panel-debug-order-me-bolo"><span class="n">14</span><span>Blank panel debug — order me bolo</span></a></li>
+<li><a href="#15-interview-se-10-minute-pehle-sirf-ye"><span class="n">15</span><span>Interview se 10 minute pehle — sirf ye</span></a></li></ul>
+  </aside>
+
+  <main class="main">
+    <div class="lede">
+      <h1>PromQL, for the room</h1>
+      <p>A revision sheet, not a textbook. Every query here has been run against a live 12-service stack, so each one is something you can claim, open and explain.</p>
+      <p class="meta"><span>15 sections</span><span>12 traps</span><span>Press / to search</span></p>
+    </div>
+    <p>Sirf PromQL. Baaki rounds ke liye <a href="interview-questions.md">interview-questions.md</a>.</p>
+<hr />
+<section id="1-data-model"><div class="shead"><span class="idx">1</span><h2>Data model</h2><label class="mark"><input type="checkbox" id="done-1-data-model"><span>done</span></label></div><div class="sbody">
+<div class="cb"><pre><code>http_requests_total{service=<span class="t-st">&quot;orders&quot;</span>, method=<span class="t-st">&quot;GET&quot;</span>, status=<span class="t-st">&quot;200&quot;</span>}  →  1472
+└─────── metric name ──────┘└──────────── labels ────────────────┘    value
+</code></pre></div>
+<ul>
+<li><strong>Sample</strong> = (timestamp, float64). String value nahi hoti.</li>
+<li><strong>Series</strong> = metric name + labels ka unique combination. Ek label value badli → <strong>nayi series</strong>.</li>
+<li><strong>Cardinality</strong> = kitni series. <code>user_id</code> ya raw URL label banaya → lakhon series → Prometheus OOM.</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Kya hai</th>
+<th>Query kaise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Counter</strong></td>
+<td>Sirf badhta hai, restart pe 0</td>
+<td><code>rate()</code>, <code>increase()</code> — <strong>seedha kabhi nahi</strong></td>
+</tr>
+<tr>
+<td><strong>Gauge</strong></td>
+<td>Upar-neeche (memory, queue depth)</td>
+<td>Seedha padho, <code>avg_over_time()</code></td>
+</tr>
+<tr>
+<td><strong>Histogram</strong></td>
+<td>Buckets me counts (latency, size)</td>
+<td><code>histogram_quantile()</code></td>
+</tr>
+<tr>
+<td><strong>Summary</strong></td>
+<td>App khud quantile deta hai</td>
+<td>Seedha padho, <strong>aggregate nahi ho sakta</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Histogram vs Summary: Histogram ke buckets server-side aggregate ho sakte hain, Summary ke quantiles nahi — isliye multi-instance me Histogram.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="2-selectors"><div class="shead"><span class="idx">2</span><h2>Selectors</h2><label class="mark"><input type="checkbox" id="done-2-selectors"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code>http_requests_total                     <span class="t-cm"># instant vector</span>
+http_requests_total{service=<span class="t-st">&quot;orders&quot;</span>}   <span class="t-cm"># label filter</span>
+http_requests_total<span class="t-du">[5m]</span>                 <span class="t-cm"># range vector</span>
+http_requests_total <span class="t-kw">offset</span> <span class="t-du">1h</span>           <span class="t-cm"># 1 ghanta pehle</span>
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Matcher</th>
+<th>Matlab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code></td>
+<td>equal</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td>not equal</td>
+</tr>
+<tr>
+<td><code>=~</code></td>
+<td>regex (<strong>fully anchored</strong>)</td>
+</tr>
+<tr>
+<td><code>!~</code></td>
+<td>regex not</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cb"><span class="lang">promql</span><pre><code>status=~<span class="t-st">&quot;5..&quot;</span>      <span class="t-cm good"># SAHI</span>
+status=~<span class="t-st">&quot;5&quot;</span>        <span class="t-cm bad"># GALAT - anchored hai, ^5$ match karega, 500 nahi</span>
+</code></pre></div>
+<ul>
+<li><code>__name__</code> bhi ek label hai: <code>{__name__="up"}</code> = <code>up</code>. Slow hai, bacho.</li>
+<li><code>{job=""}</code> = "ye label hai hi nahi".</li>
+</ul>
+<hr />
+</div></section>
+<section id="3-rate-irate-increase"><div class="shead"><span class="idx">3</span><h2>rate / irate / increase</h2><label class="mark"><input type="checkbox" id="done-3-rate-irate-increase"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">rate</span>(http_requests_total<span class="t-du">[5m]</span>)        <span class="t-cm"># per-second average</span>
+<span class="t-fn">increase</span>(http_requests_total<span class="t-du">[5m]</span>)    <span class="t-cm"># total increase = rate * 300</span>
+<span class="t-fn">irate</span>(http_requests_total<span class="t-du">[5m]</span>)       <span class="t-cm"># last 2 samples - spiky</span>
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Kab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rate()</code></td>
+<td><strong>99% cases</strong> — dashboards, alerts</td>
+</tr>
+<tr>
+<td><code>increase()</code></td>
+<td>"last 1 hour me kitne errors?"</td>
+</tr>
+<tr>
+<td><code>irate()</code></td>
+<td>Sirf fast spike dekhna ho</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Teen rules:</strong></p>
+<ol>
+<li><strong>Counter reset</strong> <code>rate()</code> khud handle karta hai — drop ko reset maan leta hai, negative nahi deta.</li>
+<li><strong>Window &gt;= 4 x scrape_interval.</strong> 15s scrape → <code>[5m]</code> default rakho. Chhota window = khaali graph.</li>
+<li><strong>Extrapolation</strong> hoti hai window ke edges pe — <code>increase()</code> 2.0001 de sakta hai jab actual 2 tha. Design hai, bug nahi.</li>
+</ol>
+<p><strong>Golden rule:</strong></p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">sum</span>(<span class="t-fn">rate</span>(http_requests_total<span class="t-du">[5m]</span>)) <span class="t-kw">by</span> (service)    <span class="t-cm good"># SAHI</span>
+<span class="t-fn">rate</span>(<span class="t-fn">sum</span>(http_requests_total)[<span class="t-du">5m</span>:])                <span class="t-cm bad"># GALAT</span>
+</code></pre></div>
+<blockquote>
+<p><code>sum()</code> ke baad series identity khatam, to <code>rate()</code> ko counter reset ka pata nahi chalta. Ek restart poora graph galat kar dega. <strong>rate() andar, sum() bahar.</strong></p>
+</blockquote>
+<hr />
+</div></section>
+<section id="4-aggregation"><div class="shead"><span class="idx">4</span><h2>Aggregation</h2><label class="mark"><input type="checkbox" id="done-4-aggregation"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">sum</span>(<span class="t-fn">rate</span>(x<span class="t-du">[5m]</span>))                       <span class="t-cm"># sab milake</span>
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(x<span class="t-du">[5m]</span>))         <span class="t-cm"># per service</span>
+sum <span class="t-kw">without</span> (instance) (<span class="t-fn">rate</span>(x<span class="t-du">[5m]</span>))   <span class="t-cm"># instance hatao</span>
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Kaam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sum</code></td>
+<td>rates, counts</td>
+</tr>
+<tr>
+<td><code>avg</code></td>
+<td>ratios, percentages</td>
+</tr>
+<tr>
+<td><code>min</code> / <code>max</code></td>
+<td>kam / zyada</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>kitni <strong>series</strong> (values ka sum nahi)</td>
+</tr>
+<tr>
+<td><code>topk(5,…)</code> / <code>bottomk(5,…)</code></td>
+<td>top / bottom 5</td>
+</tr>
+<tr>
+<td><code>quantile(0.95,…)</code></td>
+<td>series ke <strong>across</strong> (histogram p95 nahi)</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>sirf labels chahiye</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>without</code> zyada safe hai: naya label (<code>region</code>) aaya to <code>by</code> wali query use ignore kar degi, <code>without</code> wali include kar legi.</li>
+</ul>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">count</span>(up)                      <span class="t-cm"># kitne targets</span>
+<span class="t-fn">sum</span>(up)                        <span class="t-cm"># kitne UP</span>
+<span class="t-fn">count</span>(up == <span class="t-nu">0</span>) <span class="t-kw">or</span> <span class="t-fn">vector</span>(<span class="t-nu">0</span>)    <span class="t-cm"># kitne DOWN - &quot;or vector(0)&quot; zaroori</span>
+</code></pre></div>
+<blockquote>
+<p><code>count(up == 0)</code> jab koi down nahi hota to <strong>empty</strong> deta hai, <code>0</code> nahi — Grafana "No data" dikhayega.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="5-histograms"><div class="shead"><span class="idx">5</span><h2>Histograms</h2><label class="mark"><input type="checkbox" id="done-5-histograms"><span>done</span></label></div><div class="sbody">
+<div class="cb"><pre><code>..._bucket{le=<span class="t-st">&quot;0.1&quot;</span>}   <span class="t-cm"># CUMULATIVE count &lt;= 0.1s</span>
+..._sum                <span class="t-cm"># total seconds</span>
+..._count              <span class="t-cm"># total requests    (= le=&quot;+Inf&quot;)</span>
+</code></pre></div>
+<p><strong>Ye query yaad karo:</strong></p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>,
+  sum <span class="t-kw">by</span> (le) (<span class="t-fn">rate</span>(http_request_duration_seconds_bucket<span class="t-du">[5m]</span>))
+)
+</code></pre></div>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm bad"># GALAT - le label aggregate me nahi, NaN milega</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, <span class="t-fn">sum</span>(<span class="t-fn">rate</span>(..._bucket<span class="t-du">[5m]</span>)))
+
+<span class="t-cm bad"># GALAT - rate ke bina, process start se ka lifetime p95</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, ..._bucket)
+
+<span class="t-cm good"># SAHI - per service</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le, service) (<span class="t-fn">rate</span>(..._bucket<span class="t-du">[5m]</span>)))
+</code></pre></div>
+<p><strong>Average latency:</strong></p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">rate</span>(..._sum<span class="t-du">[5m]</span>) / <span class="t-fn">rate</span>(..._count<span class="t-du">[5m]</span>)
+</code></pre></div>
+<blockquote>
+<p>Average dashboard pe nahi rakhte: 1000 requests 10ms + 10 requests 10s = average 110ms, lagega sab theek hai, par 10 users ke liye site tooti hai. Tail matter karta hai.</p>
+</blockquote>
+<p><strong>Do caveats:</strong></p>
+<ul>
+<li><code>histogram_quantile()</code> <strong>interpolation</strong> hai. Jis bucket me quantile girta hai usme linear interpolate karta hai — 52 MB response pe p95 ne 97 MB dikhaya, kyunki top bucket <code>1e8</code> thi. Buckets wahan dense rakho jahan threshold hai.</li>
+<li><strong>Window query ke meaning ka hissa hai.</strong> <code>[5m]</code> pe p95 96 KB dikha jab 52 MB responses the, kyunki healthy traffic majority tha. Incident ke time chhota window, trend ke liye bada.</li>
+</ul>
+<hr />
+</div></section>
+<section id="6-golden-signals-ready-queries"><div class="shead"><span class="idx">6</span><h2>Golden signals — ready queries</h2><label class="mark"><input type="checkbox" id="done-6-golden-signals-ready-queries"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># 1. TRAFFIC</span>
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(http_requests_total{route!~<span class="t-st">&quot;/health|/ready|/metrics&quot;</span>}<span class="t-du">[5m]</span>))
+
+<span class="t-cm"># 2. ERRORS - ratio, count nahi</span>
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(http_requests_total{status=~<span class="t-st">&quot;5..&quot;</span>,route!~<span class="t-st">&quot;/health&quot;</span>}<span class="t-du">[5m]</span>))
+  / sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(http_requests_total{route!~<span class="t-st">&quot;/health&quot;</span>}<span class="t-du">[5m]</span>))
+
+<span class="t-cm"># 3. LATENCY</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le, service) (<span class="t-fn">rate</span>(http_request_duration_seconds_bucket<span class="t-du">[5m]</span>)))
+
+<span class="t-cm"># 4. SATURATION</span>
+db_pool_connections_in_use / db_pool_connections_max
+http_requests_inflight
+<span class="t-nu">1</span> - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
+</code></pre></div>
+<p><strong>Do baatein jo interviewer notice karega:</strong></p>
+<ol>
+<li><strong>Health/metrics routes exclude</strong> — probe har 15s chalta hai, include kiya to wo hi zyadatar traffic ban jaata hai.</li>
+<li><strong>Errors ratio me</strong> — "50 errors" ka matlab nahi; 100 me se the ya 100,000 me se?</li>
+</ol>
+<p><strong>Paanchva signal jo log nahi dekhte:</strong></p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le, service, route) (<span class="t-fn">rate</span>(http_response_size_bytes_bucket<span class="t-du">[5m]</span>)))
+</code></pre></div>
+<blockquote>
+<p>Screen slow, CPU idle, DB idle, errors zero. API poora order history ek 40-50 MB JSON me bhej rahi thi. Latency aur error rate dono normal — <strong>sirf response size ne pakda.</strong></p>
+</blockquote>
+<hr />
+</div></section>
+<section id="7-vector-matching"><div class="shead"><span class="idx">7</span><h2>Vector matching</h2><label class="mark"><input type="checkbox" id="done-7-vector-matching"><span>done</span></label></div><div class="sbody">
+<p>Default <strong>one-to-one</strong>: dono side ke labels exactly match hone chahiye.</p>
+<div class="cb"><span class="lang">promql</span><pre><code>db_pool_connections_in_use / db_pool_connections_max      <span class="t-cm"># labels same</span>
+
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(errors_total<span class="t-du">[5m]</span>))
+  / <span class="t-kw">on</span> (service)
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(requests_total<span class="t-du">[5m]</span>))               <span class="t-cm"># sirf service pe match</span>
+
+metric_a / <span class="t-kw">ignoring</span> (instance) metric_b                   <span class="t-cm"># instance ignore</span>
+</code></pre></div>
+<p><strong><code>group_left</code> — many-to-one.</strong> Jab ek side pe zyada series hain:</p>
+<div class="cb"><span class="lang">promql</span><pre><code>sum <span class="t-kw">by</span> (service) (docker_container_memory_bytes)
+  / <span class="t-kw">on</span> (service) <span class="t-kw">group_left</span>
+sum <span class="t-kw">by</span> (service) (docker_container_memory_limit_bytes)
+
+<span class="t-cm"># info metric se label uthana - classic use case</span>
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(http_requests_total<span class="t-du">[5m]</span>))
+  * <span class="t-kw">on</span> (service) <span class="t-kw">group_left</span> (version)
+app_build_info
+</code></pre></div>
+<blockquote>
+<p><code>group_left</code> = left side pe many, right pe one. Jo extra labels chahiye wo brackets me: <code>group_left(version)</code>. Mainly <code>kube_pod_labels</code> / <code>app_build_info</code> jaise metadata metrics se join karne ke liye.</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code>up == <span class="t-nu">0</span> <span class="t-kw">or</span> <span class="t-fn">vector</span>(<span class="t-nu">0</span>)      <span class="t-cm"># fallback</span>
+metric_a <span class="t-kw">and</span> metric_b     <span class="t-cm"># a ki values jahan b exist karta hai</span>
+metric_a <span class="t-kw">unless</span> metric_b  <span class="t-cm"># a ki values jahan b exist NAHI karta</span>
+</code></pre></div>
+<hr />
+</div></section>
+<section id="8-absence-pe-alert"><div class="shead"><span class="idx">8</span><h2>Absence pe alert</h2><label class="mark"><input type="checkbox" id="done-8-absence-pe-alert"><span>done</span></label></div><div class="sbody">
+<p>Sabse khatarnak outage wo hai jisme <strong>kuch nahi hota</strong> — scheduler band, koi error nahi, koi traffic nahi, koi log nahi.</p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">absent</span>(up{job=<span class="t-st">&quot;orders&quot;</span>})                         <span class="t-cm"># series hi nahi hai</span>
+<span class="t-fn">absent_over_time</span>(up{job=<span class="t-st">&quot;orders&quot;</span>}<span class="t-du">[10m]</span>)          <span class="t-cm"># 10 min se nahi dikha</span>
+up{job=<span class="t-st">&quot;orders&quot;</span>} == <span class="t-nu">0</span>                            <span class="t-cm"># target down</span>
+
+<span class="t-cm"># SABSE USEFUL</span>
+<span class="t-fn">time</span>() - job_last_success_timestamp_seconds{job=<span class="t-st">&quot;sla_scan&quot;</span>} &gt; <span class="t-nu">300</span>
+
+<span class="t-fn">rate</span>(job_runs_total{job=<span class="t-st">&quot;sla_scan&quot;</span>}<span class="t-du">[30m]</span>) == <span class="t-nu">0</span>   <span class="t-cm"># counter aage nahi badh raha</span>
+<span class="t-fn">changes</span>(process_start_time_seconds<span class="t-du">[1h]</span>) &gt; <span class="t-nu">2</span>      <span class="t-cm"># restart loop</span>
+<span class="t-fn">resets</span>(http_requests_total<span class="t-du">[1h]</span>) &gt; <span class="t-nu">2</span>
+</code></pre></div>
+<blockquote>
+<p><code>absent()</code> abhi dekhta hai — ek missed scrape pe false positive. <code>absent_over_time([10m])</code> production me use karo.</p>
+<p><strong>Interview answer:</strong> "Main <code>job_last_success_timestamp_seconds</code> export karta hoon aur alert karta hoon <code>time() - last_success &gt; 5 * expected_interval</code>. Error rate pe alert silent scheduler failure kabhi nahi pakdega, kyunki errors hi nahi aate. <strong>Absence pe alert karna padta hai, presence pe nahi.</strong>"</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="9-prediction-aur-trend"><div class="shead"><span class="idx">9</span><h2>Prediction aur trend</h2><label class="mark"><input type="checkbox" id="done-9-prediction-aur-trend"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">predict_linear</span>(node_filesystem_avail_bytes<span class="t-du">[6h]</span>, <span class="t-nu">4</span>*<span class="t-nu">3600</span>) &lt; <span class="t-nu">0</span>   <span class="t-cm"># 4h me full?</span>
+<span class="t-fn">deriv</span>(process_resident_memory_bytes<span class="t-du">[30m]</span>) &gt; <span class="t-nu">0</span>                 <span class="t-cm"># leak</span>
+<span class="t-fn">delta</span>(node_memory_MemAvailable_bytes<span class="t-du">[1h]</span>)                     <span class="t-cm"># window ka farak</span>
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Metric type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>predict_linear(v[d], t)</code></td>
+<td>Gauge — <code>t</code> second aage</td>
+</tr>
+<tr>
+<td><code>deriv(v[d])</code></td>
+<td>Gauge — per-second derivative</td>
+</tr>
+<tr>
+<td><code>delta(v[d])</code></td>
+<td>Gauge — first/last ka farak</td>
+</tr>
+<tr>
+<td><code>increase(v[d])</code></td>
+<td><strong>Counter</strong> — reset handle karta hai</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Disk pe static 85% threshold do tarah se galat: 1 saal se 86% pe khadi disk = noise; 60% pe tezi se girti disk = asli problem par alert nahi. <code>predict_linear</code> rate-of-change dekhta hai.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="10-subqueries"><div class="shead"><span class="idx">10</span><h2>Subqueries</h2><label class="mark"><input type="checkbox" id="done-10-subqueries"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">max_over_time</span>(  <span class="t-fn">rate</span>(http_requests_total<span class="t-du">[5m]</span>)<span class="t-du">[1h:1m]</span>  )
+<span class="t-cm">#               └── inner query ──────────┘ └ range:step ┘</span>
+</code></pre></div>
+<p>Syntax: <code>&lt;instant-query&gt;[&lt;range&gt;:&lt;step&gt;]</code></p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># last 24h me p95 ka peak</span>
+<span class="t-fn">max_over_time</span>(
+  <span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le) (<span class="t-fn">rate</span>(..._bucket<span class="t-du">[5m]</span>)))<span class="t-du">[24h:5m]</span>
+)
+</code></pre></div>
+<blockquote>
+<p>Mehnge hain — inner query har step pe chalti hai. Dashboard pe baar-baar chalne wali subquery ko recording rule bana do.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="11-recording-aur-alert-rules"><div class="shead"><span class="idx">11</span><h2>Recording aur Alert rules</h2><label class="mark"><input type="checkbox" id="done-11-recording-aur-alert-rules"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">yaml</span><pre><code><span class="t-kw">groups</span>:
+  - name: service_slos
+    <span class="t-kw">interval</span>: <span class="t-du">30s</span>
+    rules:
+      - <span class="t-kw">record</span>: service:error_ratio5m
+        <span class="t-kw">expr</span>: |
+          sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(http_requests_total{status=~<span class="t-st">&quot;5..&quot;</span>}<span class="t-du">[5m]</span>))
+            / sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>(http_requests_total<span class="t-du">[5m]</span>))
+
+      - <span class="t-kw">alert</span>: HighErrorRate
+        <span class="t-kw">expr</span>: service:error_ratio5m &gt; <span class="t-nu">0.05</span>
+        <span class="t-kw">for</span>: <span class="t-du">5m</span>
+        <span class="t-kw">labels</span>:
+          severity: critical
+        <span class="t-kw">annotations</span>:
+          summary: <span class="t-st">&quot;{{ $labels.service }} error rate {{ $value | humanizePercentage }}&quot;</span>
+          runbook_url: <span class="t-st">&quot;https://runbooks/high-error-rate&quot;</span>
+</code></pre></div>
+<ul>
+<li><strong>Naming:</strong> <code>level:metric:operation</code> → <code>service:error_ratio5m</code>. Colon sirf recording rules me, raw metrics me kabhi nahi.</li>
+<li><strong><code>for: 5m</code></strong> = condition 5 min continuously sach rahe tab firing. Beech me state <code>pending</code>. Flapping rokta hai.</li>
+<li><code>promtool check rules</code> aur <code>promtool test rules</code> — alert rules ka <strong>unit test</strong>, CI me.</li>
+</ul>
+<p><strong>Multi-window burn rate (senior answer):</strong></p>
+<div class="cb"><span class="lang">promql</span><pre><code>(<span class="t-fn">sum</span>(<span class="t-fn">rate</span>(errors<span class="t-du">[1h]</span>)) / <span class="t-fn">sum</span>(<span class="t-fn">rate</span>(total<span class="t-du">[1h]</span>)) &gt; <span class="t-nu">0.05</span>)
+<span class="t-kw">and</span>
+(<span class="t-fn">sum</span>(<span class="t-fn">rate</span>(errors<span class="t-du">[5m]</span>)) / <span class="t-fn">sum</span>(<span class="t-fn">rate</span>(total<span class="t-du">[5m]</span>)) &gt; <span class="t-nu">0.05</span>)
+</code></pre></div>
+<blockquote>
+<p>Bada window confirm karta hai problem asli thi, chhota window confirm karta hai <strong>abhi bhi</strong> chal raha hai. Isse recovered incident ka alert firing nahi rehta.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="12-functions-quick-reference"><div class="shead"><span class="idx">12</span><h2>Functions quick reference</h2><label class="mark"><input type="checkbox" id="done-12-functions-quick-reference"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">clamp_min</span>(x, <span class="t-nu">0</span>)   <span class="t-fn">clamp_max</span>(x, <span class="t-nu">100</span>)   <span class="t-fn">round</span>(x, <span class="t-nu">0.01</span>)   <span class="t-fn">ceil</span>(x)  <span class="t-fn">floor</span>(x)  <span class="t-fn">abs</span>(x)
+<span class="t-fn">sort</span>(x)           <span class="t-fn">sort_desc</span>(x)
+<span class="t-fn">vector</span>(<span class="t-nu">0</span>)         <span class="t-cm"># scalar -&gt; instant vector (fallback)</span>
+<span class="t-fn">scalar</span>(x)         <span class="t-cm"># single-series vector -&gt; scalar</span>
+<span class="t-fn">time</span>()            <span class="t-cm"># query evaluation ka unix time</span>
+<span class="t-fn">timestamp</span>(x)      <span class="t-cm"># sample ka timestamp</span>
+
+<span class="t-cm"># range vector lete hain</span>
+<span class="t-fn">avg_over_time</span>(x<span class="t-du">[1h]</span>)    <span class="t-fn">max_over_time</span>(x<span class="t-du">[1h]</span>)    <span class="t-fn">min_over_time</span>(x<span class="t-du">[1h]</span>)
+<span class="t-fn">sum_over_time</span>(x<span class="t-du">[1h]</span>)    <span class="t-fn">count_over_time</span>(x<span class="t-du">[1h]</span>)  <span class="t-fn">stddev_over_time</span>(x<span class="t-du">[1h]</span>)
+<span class="t-fn">last_over_time</span>(x<span class="t-du">[1h]</span>)   <span class="t-fn">present_over_time</span>(x<span class="t-du">[1h]</span>)
+<span class="t-fn">quantile_over_time</span>(<span class="t-nu">0.95</span>, x<span class="t-du">[1h]</span>)
+
+<span class="t-fn">label_replace</span>(up, <span class="t-st">&quot;host&quot;</span>, <span class="t-st">&quot;$1&quot;</span>, <span class="t-st">&quot;instance&quot;</span>, <span class="t-st">&quot;([^:]+):.*&quot;</span>)
+<span class="t-fn">label_join</span>(up, <span class="t-st">&quot;target&quot;</span>, <span class="t-st">&quot;/&quot;</span>, <span class="t-st">&quot;job&quot;</span>, <span class="t-st">&quot;instance&quot;</span>)
+</code></pre></div>
+<p><strong><code>clamp_min</code> ka asli use</strong> — zero se divide:</p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">sum</span>(<span class="t-fn">rate</span>(hits<span class="t-du">[5m]</span>)) / <span class="t-fn">clamp_min</span>(<span class="t-fn">sum</span>(<span class="t-fn">rate</span>(hits<span class="t-du">[5m]</span>)) + <span class="t-fn">sum</span>(<span class="t-fn">rate</span>(misses<span class="t-du">[5m]</span>)), <span class="t-nu">0.001</span>)
+</code></pre></div>
+<blockquote>
+<p>Zero se divide pe <code>NaN</code> aata hai, Grafana use drop kar deta hai — panel khaali dikhta hai aur lagta hai monitoring hi nahi hai.</p>
+</blockquote>
+<p><strong>Availability:</strong></p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">avg</span>(<span class="t-fn">avg_over_time</span>(probe_success<span class="t-du">[24h]</span>))
+</code></pre></div>
+<blockquote>
+<p>Uptime number aisa hona chahiye ki <strong>window aur probe define kar sako</strong>. "99.9%" bolne se pehle: kaunsa probe, kis window pe, aur "up" ka definition kya.</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="13-top-12-traps"><div class="shead"><span class="idx">13</span><h2>Top 12 traps</h2><label class="mark"><input type="checkbox" id="done-13-top-12-traps"><span>done</span></label></div><div class="sbody">
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trap</th>
+<th>Sahi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>rate(sum(...))</code></td>
+<td><code>sum(rate(...))</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Counter seedha plot</td>
+<td><code>rate()</code> / <code>increase()</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Gauge pe <code>rate()</code></td>
+<td><code>deriv()</code> / <code>delta()</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>histogram_quantile</code> me <code>le</code> drop</td>
+<td><code>sum by (le, ...)</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>histogram_quantile</code> bina <code>rate()</code></td>
+<td>lifetime p95 milega</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Window &lt; 4x scrape interval</td>
+<td><code>[5m]</code> default</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Error <strong>count</strong> pe alert</td>
+<td>error <strong>ratio</strong> pe</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Health/metrics routes include</td>
+<td><code>route!~"/health\|/ready\|/metrics"</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>count(up == 0)</code> empty deta hai</td>
+<td><code>or vector(0)</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Zero se divide, khaali panel</td>
+<td><code>clamp_min(denom, 0.001)</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>High-cardinality label (user_id, URL)</td>
+<td>route <strong>template</strong>: <code>/orders/{id}</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Scrape config me <code>service</code> label</td>
+<td>Prometheus <code>exported_service</code> kar dega</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Trap 12 detail</strong> — app har metric pe <code>service="orders"</code> bhejta hai. Scrape config me bhi <code>service</code> set kiya to Prometheus target ki value rakhta hai aur app wali ko <strong><code>exported_service</code></strong> rename kar deta hai. Saari queries chup-chap kuch match nahi karti, <strong>koi error nahi</strong>.</p>
+<blockquote>
+<p>Rule: target <code>instance</code> ka owner, application <code>service</code> ka owner. (<code>honor_labels: true</code> behaviour badalta hai — pushgateway/federation me wahi chahiye.)</p>
+</blockquote>
+<p><strong>Trap 11 detail</strong> — cardinality = labels ke unique combinations ka product.
+10 services x 5 methods x 20 routes x 8 statuses = 8,000 series (theek hai).
+Usme <code>user_id</code> (10,000 users) = 80,000,000 series (Prometheus mar gaya).</p>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># cardinality kaun kha raha hai</span>
+prometheus_tsdb_head_series
+<span class="t-fn">topk</span>(<span class="t-nu">10</span>, count <span class="t-kw">by</span> (__name__)({__name__=~<span class="t-st">&quot;.+&quot;</span>}))
+<span class="t-fn">topk</span>(<span class="t-nu">10</span>, count <span class="t-kw">by</span> (job)({__name__=~<span class="t-st">&quot;.+&quot;</span>}))
+</code></pre></div>
+<hr />
+</div></section>
+<section id="14-blank-panel-debug-order-me-bolo"><div class="shead"><span class="idx">14</span><h2>Blank panel debug — order me bolo</h2><label class="mark"><input type="checkbox" id="done-14-blank-panel-debug-order-me-bolo"><span>done</span></label></div><div class="sbody">
+<ol>
+<li><strong>Query sahi hai?</strong> Grafana <strong>Explore</strong> me chalao. Wahan bhi khaali = panel ka issue nahi.</li>
+<li><strong>Metric exist karta hai?</strong> Metric name alone, bina labels. Nahi mila = scrape issue. Mila = <strong>labels galat</strong>.</li>
+<li><strong>Target up hai?</strong> Prometheus → Status → Targets. <code>lastError</code> kya hai?</li>
+<li><strong>Labels match?</strong> <code>{__name__="http_requests_total"}</code> chalao, actual labels dekho. Yahan <code>exported_service</code> pakda jaata hai.</li>
+<li><strong>Time range?</strong> Panel 1h dikha raha hai, data 3h purana.</li>
+<li><strong>Rate window chhota?</strong> <code>[30s]</code> with 15s scrape = 2 samples.</li>
+<li><strong>Division by zero?</strong> <code>NaN</code> Grafana drop karta hai. <code>clamp_min</code>.</li>
+<li><strong>Datasource sahi hai?</strong></li>
+<li><strong>Zero vs empty?</strong> <code>count(x == 0)</code> empty deta hai jab kuch zero nahi.</li>
+<li><strong>Recording rule load hua?</strong> Query <code>service:error_ratio5m</code> use kar rahi hai par rule nahi hai.</li>
+</ol>
+<hr />
+</div></section>
+<section id="15-interview-se-10-minute-pehle-sirf-ye"><div class="shead"><span class="idx">15</span><h2>Interview se 10 minute pehle — sirf ye</h2><label class="mark"><input type="checkbox" id="done-15-interview-se-10-minute-pehle-sirf-ye"><span>done</span></label></div><div class="sbody">
+<ol>
+<li><code>sum(rate(x[5m]))</code> — <strong>rate andar, sum bahar.</strong></li>
+<li><code>histogram_quantile(0.95, sum by (le) (rate(x_bucket[5m])))</code> — <strong><code>le</code> chahiye.</strong></li>
+<li>Errors <strong>ratio</strong> me. Health routes <strong>exclude</strong>.</li>
+<li>Absence pe alert: <code>time() - job_last_success &gt; 5 * interval</code>.</li>
+<li>Disk/memory pe <code>predict_linear</code>, static threshold nahi.</li>
+<li>Cardinality: route template, kabhi <code>user_id</code> nahi.</li>
+<li>Scrape config me <code>service</code> label mat daalo — <code>exported_service</code> ban jayega.</li>
+<li>Khaali panel: Explore → metric name alone → Targets.</li>
+<li><code>window &gt;= 4 x scrape_interval</code>.</li>
+<li><code>count(... == 0)</code> pe <code>or vector(0)</code>.</li>
+</ol>
+<p><strong>Aur mera incident wala jawab:</strong></p>
+<blockquote>
+<p>"Slow screen tha, CPU idle, DB idle, errors zero. Response-size metric ne pakda ki API 40-50 MB ka JSON bhej rahi thi — pagination nahi thi. Fix pagination tha, aur maine response size pe alert add kiya. Doosra incident: orders API burst me lock timeout de rahi thi bina kisi deploy ke — cause ek doosra backend tha jo wahi database share karta tha aur reporting job me row locks hold karta tha. <strong>Sabak: jo service break ho rahi hai aur badli nahi hai, uske datastore pe aur kaun baitha hai ye poochna chahiye.</strong>"</p>
+</blockquote></div></section>
+    <p class="empty" id="nohits" hidden>No section matches that. Try a metric name, a function, or a
+       word like <code>lock</code>, <code>cardinality</code> or <code>absence</code>.</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var sections = [].slice.call(document.querySelectorAll("section[id]"));
+  var links = [].slice.call(document.querySelectorAll("#toc a"));
+  var q = document.getElementById("q");
+  var hits = document.getElementById("hits");
+  var nohits = document.getElementById("nohits");
+  var KEY = "promql-prep-done-v1";
+
+  function readDone() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function writeDone(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private window */ }
+  }
+  function paintProgress() {
+    var d = readDone();
+    links.forEach(function (a) {
+      a.classList.toggle("done", d.indexOf(a.getAttribute("href").slice(1)) > -1);
+    });
+    document.getElementById("prog").textContent =
+      d.length + " of " + sections.length + " sections marked";
+    document.getElementById("barfill").style.width =
+      (sections.length ? Math.round((d.length / sections.length) * 100) : 0) + "%";
+  }
+  var initial = readDone();
+  sections.forEach(function (s) {
+    var cb = s.querySelector(".mark input");
+    if (!cb) return;
+    cb.checked = initial.indexOf(s.id) > -1;
+    cb.addEventListener("change", function () {
+      var list = readDone(), i = list.indexOf(s.id);
+      if (cb.checked && i < 0) list.push(s.id);
+      if (!cb.checked && i > -1) list.splice(i, 1);
+      writeDone(list);
+      paintProgress();
+    });
+  });
+  document.getElementById("clearDone").addEventListener("click", function () {
+    writeDone([]);
+    sections.forEach(function (s) {
+      var cb = s.querySelector(".mark input");
+      if (cb) cb.checked = false;
+    });
+    paintProgress();
+  });
+  paintProgress();
+
+  var hay = sections.map(function (s) {
+    return { el: s, text: (s.textContent || "").toLowerCase() };
+  });
+  /* Plain substring matching, no regex. Search terms are whatever the user
+     types -- "5..", "$labels", "rate(" -- and every one of those is regex
+     punctuation. Escaping it correctly is a bug waiting to happen; indexOf
+     cannot be confused by it. */
+  function unhighlight(el) {
+    [].slice.call(el.querySelectorAll("mark")).forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    el.normalize();
+  }
+  function highlight(el, term) {
+    var len = term.length;
+    if (!len) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.toLowerCase().indexOf(term) > -1) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var value = node.nodeValue;
+      var lower = value.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var last = 0, at;
+      while ((at = lower.indexOf(term, last)) > -1) {
+        if (at > last) frag.appendChild(document.createTextNode(value.slice(last, at)));
+        var mk = document.createElement("mark");
+        mk.textContent = value.slice(at, at + len);
+        frag.appendChild(mk);
+        last = at + len;
+      }
+      frag.appendChild(document.createTextNode(value.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function runSearch() {
+    var term = q.value.trim().toLowerCase();
+    hay.forEach(function (h) { unhighlight(h.el); });
+    if (!term) {
+      hay.forEach(function (h) { h.el.classList.remove("hide"); });
+      links.forEach(function (a) { a.parentNode.hidden = false; });
+      hits.textContent = "";
+      nohits.hidden = true;
+      return;
+    }
+    var shown = 0;
+    hay.forEach(function (h) {
+      var match = h.text.indexOf(term) > -1;
+      h.el.classList.toggle("hide", !match);
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === h.el.id) a.parentNode.hidden = !match;
+      });
+      if (match) { shown++; highlight(h.el, term); }
+    });
+    hits.textContent = shown + (shown === 1 ? " section" : " sections");
+    nohits.hidden = shown !== 0;
+  }
+  var timer;
+  q.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 110);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== q) {
+      e.preventDefault(); q.focus(); q.select();
+    } else if (e.key === "Escape" && document.activeElement === q) {
+      q.value = ""; runSearch(); q.blur();
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle("on", a.getAttribute("href").slice(1) === en.target.id);
+        });
+      });
+    }, { rootMargin: "-8% 0px -82% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  [].slice.call(document.querySelectorAll(".cb")).forEach(function (box) {
+    var pre = box.querySelector("pre");
+    if (!pre) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var reset = function () {
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.innerText).then(function () {
+          btn.textContent = "Copied"; btn.classList.add("ok"); reset();
+        }, function () {
+          btn.textContent = "Select and copy"; reset();
+        });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = "Press Ctrl+C"; reset();
+      }
+    });
+    box.appendChild(btn);
+  });
+
+  var tocBtn = document.getElementById("toggleToc");
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    tocBtn.hidden = false;
+    tocBtn.addEventListener("click", function () {
+      document.getElementById("toc").classList.toggle("open");
+    });
+  }
+})();
+</script>
+<style>
+/* -------------------------------------------------------------- printing
+   The page is a tool on screen and a handout on paper, and they want
+   different things. On paper there is no search, no scroll-spy and no
+   progress to tick, so all of that goes. The dark code blocks go too:
+   they are right on a screen and wrong on paper, where they cost a lot of
+   ink and lose contrast. Tokens are redefined to the light palette so the
+   PDF never depends on the viewer's theme. */
+@media print {
+  @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+
+  :root, :root[data-theme="dark"] {
+    --ground:#FFFFFF; --surface:#FFFFFF; --surface-2:#EEF2F3;
+    --ink:#101819; --ink-2:#36474D; --ink-3:#5E7076;
+    --rule:#C3CED1; --rule-soft:#DCE3E5;
+    --accent:#0A4F5E; --accent-2:#0A4F5E; --accent-soft:#EAF3F5;
+    --good:#0C5B3E; --bad:#8E2525; --warn:#7A4F08;
+    --code-bg:#F5F8F8; --code-ink:#121B1D; --code-dim:#5A6B70; --code-rule:#CBD6D9;
+    --shadow:none;
+  }
+  html, body { background:#fff; }
+  body { font-size:9.5pt; line-height:1.46; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  .rail, .mark, .cb .cp, .cb .lang, #nohits, .lede .meta { display:none !important; }
+  .wrap { display:block; max-width:none; margin:0; }
+  .main { padding:0; }
+
+  .lede { padding-bottom:8pt; margin-bottom:0; border-bottom:1pt solid var(--rule); }
+  .lede h1 { font-size:20pt; }
+  .lede p { font-size:9.5pt; margin-top:6pt; max-width:none; }
+
+  section { border-bottom:0; padding:12pt 0 0; }
+  .shead { gap:7pt; }
+  .shead .idx { font-size:9pt; padding-top:3pt; min-width:16pt; }
+  h2 { font-size:13.5pt; break-after:avoid; page-break-after:avoid; }
+  h3 { font-size:10.5pt; margin:11pt 0 3pt; break-after:avoid; page-break-after:avoid; }
+  .sbody { padding-left:0; }
+  p, ul, ol { max-width:none; margin-bottom:6pt; }
+  li { margin-bottom:2pt; }
+
+  /* nothing splits across a page if it can be helped */
+  .cb, .tw, blockquote, tr { break-inside:avoid; page-break-inside:avoid; }
+  .cb { margin-bottom:8pt; }
+  .cb pre { font-size:8.3pt; line-height:1.44; padding:7pt 9pt; border:0.6pt solid var(--code-rule); border-radius:3pt; }
+
+  /* token colours restepped for contrast on white */
+  .t-cm { color:#5A6B70; }
+  .t-cm.bad { color:#8E2525; }
+  .t-cm.good { color:#0C5B3E; }
+  .t-st { color:#0C5B3E; }
+  .t-du { color:#7A4F08; }
+  .t-fn { color:#0A4F5E; }
+  .t-nu { color:#8A3660; }
+  .t-kw { color:#55357F; }
+
+  .tw { border:0.6pt solid var(--rule); border-radius:3pt; margin-bottom:8pt; overflow:visible; }
+  table { font-size:8.6pt; }
+  th { font-size:7.6pt; padding:5pt 7pt; }
+  td { padding:5pt 7pt; }
+  td code, th code { font-size:8pt; }
+
+  blockquote { margin:8pt 0 9pt; padding:7pt 9pt; border-left:2pt solid var(--accent); border-radius:0; background:var(--accent-soft); }
+  blockquote p { font-size:9.2pt; }
+
+  code { background:var(--surface-2); font-size:8.6pt; padding:0.5pt 2.5pt; }
+  a { color:var(--accent); text-decoration:none; }
+  mark { background:none; color:inherit; }
+}
+</style>

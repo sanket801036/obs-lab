@@ -1,0 +1,2379 @@
+<title>Interview Question Bank</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground:#F2F5F6; --surface:#FFFFFF; --surface-2:#E8EEEF; --raise:#FBFCFC;
+  --ink:#0E171B; --ink-2:#42545C; --ink-3:#72868E;
+  --rule:#D2DBDE; --rule-soft:#E3EAEC;
+  --accent:#0C5768; --accent-2:#0C5768; --accent-soft:#D6E8EC;
+  --good:#0D6846; --good-soft:#D8ECE3;
+  --bad:#982828; --bad-soft:#F5E0E0;
+  --warn:#835609; --warn-soft:#F5E9CF;
+  --code-bg:#0B1518; --code-ink:#D3E3E7; --code-dim:#6E8A92; --code-rule:#1E2E33;
+  --mark:#FDE68A; --mark-ink:#422006;
+  --shadow:0 1px 2px rgba(14,23,27,.05), 0 10px 26px -14px rgba(14,23,27,.2);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}}
+:root[data-theme="dark"]{
+  --ground:#0B1215; --surface:#121C20; --surface-2:#192529; --raise:#162126;
+  --ink:#E2ECEF; --ink-2:#A3B8BF; --ink-3:#738A92;
+  --rule:#243338; --rule-soft:#1B262B;
+  --accent:#4FB7CB; --accent-2:#7CCCDC; --accent-soft:#112E36;
+  --good:#4FBF8C; --good-soft:#102B24;
+  --bad:#E08484; --bad-soft:#311E1E;
+  --warn:#D7A64F; --warn-soft:#2C2415;
+  --code-bg:#070F12; --code-ink:#D3E3E7; --code-dim:#6A848C; --code-rule:#17262B;
+  --mark:#4A3A0B; --mark-ink:#FDE68A;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.66;margin:0;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ---------------------------------------------------------------- shell */
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto;align-items:start}
+.rail{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:26px 20px 40px 20px;border-right:1px solid var(--rule)}
+.main{padding:26px 28px 96px 36px;min-width:0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule);padding:16px 16px 18px}
+  .main{padding:20px 16px 72px}
+  #toc{display:none}
+  #toc.open{display:block}
+}
+
+/* ------------------------------------------------------------- the rail */
+.brand{font-family:var(--sans);font-weight:700;font-size:16px;letter-spacing:-.1px;line-height:1.25;margin:0}
+.brand span{display:block;font-weight:500;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
+.searchbox{position:relative;margin:16px 0 10px}
+#q{width:100%;font-family:var(--mono);font-size:12.5px;padding:9px 11px 9px 30px;border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
+#q::placeholder{color:var(--ink-3)}
+.searchbox::before{content:"/";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.hits{font-family:var(--mono);font-size:11px;color:var(--ink-3);min-height:16px;margin:0 0 10px}
+.railbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.railbtns button{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.railbtns button:hover{border-color:var(--accent);color:var(--accent)}
+.progress{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin:0 0 6px}
+.bar{height:3px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+#toc{list-style:none;margin:0;padding:0;font-family:var(--sans)}
+#toc li{margin:0}
+#toc a{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 7px;border-radius:6px;font-size:13.2px;line-height:1.35;color:var(--ink-2);text-decoration:none}
+#toc a:hover{background:var(--surface-2);color:var(--ink)}
+#toc a.on{background:var(--accent-soft);color:var(--accent-2);font-weight:600}
+#toc a.done{color:var(--ink-3)}
+#toc a.done .n::after{content:" \2713";color:var(--good)}
+#toc .n{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:2px;text-align:right}
+#toc a.on .n{color:var(--accent-2)}
+</style>
+<style>
+/* ----------------------------------------------------------- the content */
+.lede{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:4px}
+.lede h1{font-family:var(--sans);font-size:clamp(26px,4.2vw,38px);font-weight:700;letter-spacing:-.5px;line-height:1.1;margin:0;text-wrap:balance}
+.lede p{color:var(--ink-2);max-width:62ch;margin:10px 0 0}
+.lede .meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+section{border-bottom:1px solid var(--rule-soft);padding:26px 0 8px;scroll-margin-top:16px}
+section.hide{display:none}
+.shead{display:flex;align-items:flex-start;gap:12px}
+.shead .idx{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);padding-top:9px;min-width:22px}
+h2{font-family:var(--sans);font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.25px;line-height:1.22;margin:0;flex:1;text-wrap:balance}
+.mark{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:11.5px;color:var(--ink-3);cursor:pointer;user-select:none;white-space:nowrap;padding-top:4px}
+.mark input{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+.sbody{padding-left:34px}
+@media (max-width:620px){.sbody{padding-left:0}.shead .idx{display:none}}
+
+h3{font-family:var(--sans);font-size:16.5px;font-weight:600;letter-spacing:-.1px;margin:22px 0 6px;color:var(--ink)}
+p{margin:0 0 11px;max-width:66ch}
+strong{font-weight:600}
+em{font-style:italic;color:var(--ink-2)}
+a{color:var(--accent-2);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:5px}
+li::marker{color:var(--ink-3)}
+hr{display:none}
+
+/* inline code */
+code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);color:var(--ink);padding:1.5px 5px;border-radius:4px;white-space:nowrap}
+
+/* blockquote = "interview me bolo" */
+blockquote{margin:14px 0 16px;padding:13px 16px 13px 15px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;max-width:66ch}
+blockquote p{margin:0 0 7px;color:var(--ink)}
+blockquote p:last-child{margin-bottom:0}
+blockquote code{background:rgba(0,0,0,.08)}
+:root[data-theme="dark"] blockquote code{background:rgba(255,255,255,.08)}
+
+/* code blocks */
+.cb{position:relative;margin:0 0 14px}
+.cb pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:12.9px;line-height:1.62;padding:13px 15px;border-radius:8px;overflow-x:auto;border:1px solid var(--code-rule)}
+.cb pre code{background:none;padding:0;color:inherit;white-space:pre;font-size:inherit}
+.cb .lang{position:absolute;top:0;right:60px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);padding:5px 7px;pointer-events:none}
+.cb .cp{position:absolute;top:6px;right:7px;font-family:var(--sans);font-size:10.5px;font-weight:500;padding:3px 8px;border:1px solid var(--code-rule);border-radius:5px;background:var(--code-bg);color:var(--code-dim);cursor:pointer;opacity:0;transition:opacity .15s}
+.cb:hover .cp,.cb .cp:focus-visible{opacity:1}
+.cb .cp.ok{color:var(--good);border-color:var(--good)}
+@media (hover:none){.cb .cp{opacity:1}}
+
+/* promql tokens */
+.t-cm{color:var(--code-dim);font-style:italic}
+.t-cm.bad{color:var(--bad);font-style:normal;font-weight:500}
+.t-cm.good{color:var(--good);font-style:normal;font-weight:500}
+.t-st{color:#8FD6A6}
+.t-du{color:#F0C06A}
+.t-fn{color:#7FC8DE;font-weight:500}
+.t-nu{color:#E3A6C8}
+.t-kw{color:#C7A6E8}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 0 15px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.6px}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td code,th code{font-size:12.2px;white-space:normal}
+table{font-variant-numeric:tabular-nums}
+
+mark{background:var(--mark);color:var(--mark-ink);padding:0 2px;border-radius:2px}
+.empty{font-family:var(--sans);color:var(--ink-3);padding:30px 0}
+</style>
+
+<div class="wrap">
+  <aside class="rail">
+    <p class="brand">Question Bank<span>Grafana, Linux, K8s, RCA</span></p>
+
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="search queries, traps, scenarios" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="hits" id="hits"></p>
+
+    <div class="railbtns">
+      <button id="toggleToc" type="button" hidden>Sections</button>
+      <button id="clearDone" type="button">Reset progress</button>
+    </div>
+
+    <p class="progress" id="prog">0 sections marked</p>
+    <div class="bar"><i id="barfill"></i></div>
+
+    <ul id="toc"><li><a href="#14-logql-loki-5-minute-crash-course"><span class="n">14</span><span>LogQL (Loki) — 5 minute crash course</span></a></li>
+<li><a href="#15-traceql-tempo-basics"><span class="n">15</span><span>TraceQL (Tempo) — basics</span></a></li>
+<li><a href="#16-victoriametrics-metricsql-farak"><span class="n">16</span><span>VictoriaMetrics / MetricsQL — farak</span></a></li>
+<li><a href="#17-scenario-based-sawaal-promql-ke-saath"><span class="n">17</span><span>Scenario-based sawaal — PromQL ke saath</span></a></li>
+<li><a href="#18-tumhare-project-ki-queries-ye-bolna-hai"><span class="n">18</span><span>Tumhare project ki queries — ye bolna hai</span></a></li>
+<li><a href="#19-rapid-fire-ek-line-ke-jawab"><span class="n">19</span><span>Rapid fire — ek line ke jawab</span></a></li>
+<li><a href="#20-interview-se-10-minute-pehle-sirf-ye-padho"><span class="n">20</span><span>Interview se 10 minute pehle — sirf ye padho</span></a></li>
+<li><a href="#21-grafana-jd-ki-1-mandatory-skill"><span class="n">21</span><span>Grafana — JD ki #1 mandatory skill</span></a></li>
+<li><a href="#22-linux-troubleshooting-command-level-round"><span class="n">22</span><span>Linux troubleshooting — command-level round</span></a></li>
+<li><a href="#23-docker-aur-kubernetes"><span class="n">23</span><span>Docker aur Kubernetes</span></a></li>
+<li><a href="#24-python-aur-bash-automation-code-likhne-wale-sawaal"><span class="n">24</span><span>Python aur Bash automation — code likhne wale sawaal</span></a></li>
+<li><a href="#25-postgresql-mysql-monitoring-ke-angle-se"><span class="n">25</span><span>PostgreSQL / MySQL — monitoring ke angle se</span></a></li>
+<li><a href="#26-elk-opensearch-kibana"><span class="n">26</span><span>ELK / OpenSearch / Kibana</span></a></li>
+<li><a href="#27-rest-api-git-aur-ci-cd"><span class="n">27</span><span>REST API, Git aur CI/CD</span></a></li>
+<li><a href="#28-incident-management-aur-rca"><span class="n">28</span><span>Incident management aur RCA</span></a></li>
+<li><a href="#29-ai-driven-observability-aiops-tumhara-differentiator"><span class="n">29</span><span>AI-driven observability / AIOps — tumhara differentiator</span></a></li>
+<li><a href="#30-hr-round-aur-jo-sawaal-tum-poochoge"><span class="n">30</span><span>HR round aur jo sawaal TUM poochoge</span></a></li>
+<li><a href="#31-self-test-72-practice-questions-bina-answers"><span class="n">31</span><span>Self-test — 72 practice questions, bina answers</span></a></li></ul>
+  </aside>
+
+  <main class="main">
+    <div class="lede">
+      <h1>The other rounds</h1>
+      <p>Everything other than PromQL: Grafana administration, Linux, Docker and Kubernetes, automation, databases, logging, CI/CD, incident response, and 72 self-test questions.</p>
+      <p class="meta"><span>17 sections</span><span>72 self-test questions</span><span>Press / to search</span></p>
+    </div>
+    <p>PromQL ke liye <a href="promql-cheatsheet.md">promql-cheatsheet.md</a> dekho. Ye file
+baaki rounds ke liye hai: Grafana admin, Linux, Docker/Kubernetes, Python aur
+Bash automation, databases, ELK, REST/Git/CI-CD, incident management, AIOps,
+HR round, aur 72 self-test questions.</p>
+<hr />
+<section id="14-logql-loki-5-minute-crash-course"><div class="shead"><span class="idx">14</span><h2>LogQL (Loki) — 5 minute crash course</h2><label class="mark"><input type="checkbox" id="done-14-logql-loki-5-minute-crash-course"><span>done</span></label></div><div class="sbody">
+<p>JD me Loki hai, to basics aane chahiye. LogQL = PromQL + log matching.</p>
+<div class="cb"><span class="lang">logql</span><pre><code><span class="t-cm"># 1. Stream select karo (labels se) — ye hamesha zaroori hai</span>
+{service=<span class="t-st">&quot;orders&quot;</span>}
+
+<span class="t-cm"># 2. Line filter</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} |= <span class="t-st">&quot;error&quot;</span>              <span class="t-cm"># contains</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} != <span class="t-st">&quot;health&quot;</span>             <span class="t-cm"># not contains</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} |~ <span class="t-st">&quot;timeout|refused&quot;</span>    <span class="t-cm"># regex match</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} !~ <span class="t-st">&quot;debug&quot;</span>              <span class="t-cm"># regex not match</span>
+
+<span class="t-cm"># 3. Parse — structured logs se fields nikalo</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} | json                           <span class="t-cm"># JSON parse</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} | json | status &gt;= <span class="t-nu">500</span>           <span class="t-cm"># parsed field pe filter</span>
+{service=<span class="t-st">&quot;orders&quot;</span>} | logfmt | duration &gt; <span class="t-du">1s</span>
+
+<span class="t-cm"># 4. Logs se metrics banao — PromQL jaisa</span>
+<span class="t-fn">rate</span>({service=<span class="t-st">&quot;orders&quot;</span>} |= <span class="t-st">&quot;error&quot;</span> <span class="t-du">[5m]</span>)
+sum <span class="t-kw">by</span> (service) (<span class="t-fn">rate</span>({job=<span class="t-st">&quot;apps&quot;</span>} | json | status &gt;= <span class="t-nu">500</span> <span class="t-du">[5m]</span>))
+
+<span class="t-cm"># p95 latency LOGS se, metrics ke bina</span>
+<span class="t-fn">quantile_over_time</span>(<span class="t-nu">0.95</span>,
+  {service=<span class="t-st">&quot;orders&quot;</span>} | json | unwrap duration_ms <span class="t-du">[5m]</span>
+) <span class="t-kw">by</span> (route)
+</code></pre></div>
+<p><strong>Loki ke do aham concepts:</strong></p>
+<ol>
+<li><strong>Labels index hote hain, log line nahi.</strong> Isliye Loki sasta hai. Par iska
+   matlab hai ki label cardinality yahan bhi maarti hai. <code>trace_id</code> ko label
+   banaya to Loki khatam. Usko line me rakho aur <code>| json</code> se filter karo.</li>
+<li><strong>Stream = labels ka unique combination.</strong> PromQL ki series jaisa.</li>
+</ol>
+<blockquote>
+<p><strong>Interview answer:</strong> "Loki aur Elasticsearch me fundamental farak ye hai ki
+Loki log content ko index nahi karta, sirf labels ko. Isse storage aur cost
+bahut kam ho jaata hai, lekin full-text search slow hota hai — query pehle
+label se stream chhota karti hai phir lines scan karti hai. ELK sab index
+karta hai, isliye search fast hai par storage aur cluster cost zyada."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="15-traceql-tempo-basics"><div class="shead"><span class="idx">15</span><h2>TraceQL (Tempo) — basics</h2><label class="mark"><input type="checkbox" id="done-15-traceql-tempo-basics"><span>done</span></label></div><div class="sbody">
+<div class="cb"><span class="lang">traceql</span><pre><code>{ name = <span class="t-st">&quot;GET /orders&quot;</span> }                          <span class="t-cm"># span name se</span>
+{ duration &gt; <span class="t-du">2s</span> }                                 <span class="t-cm"># slow spans</span>
+{ .service.name = <span class="t-st">&quot;orders&quot;</span> &amp;&amp; .http.status_code &gt;= <span class="t-nu">500</span> }
+{ .http.status_code = <span class="t-nu">500</span> } | <span class="t-fn">count</span>() &gt; <span class="t-nu">2</span>         <span class="t-cm"># aggregate</span>
+{ resource.service.name = <span class="t-st">&quot;payments&quot;</span> } &gt;&gt; { .db.system = <span class="t-st">&quot;postgresql&quot;</span> }
+</code></pre></div>
+<p><code>&gt;&gt;</code> descendant operator hai — "payments ke neeche kahin postgres call".</p>
+<p><strong>Teen pillars ka relation — ye bolna chahiye:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Kis sawaal ka jawab</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Metrics</strong></td>
+<td>Kuch galat hai kya? Kitna?</td>
+<td>Prometheus</td>
+</tr>
+<tr>
+<td><strong>Logs</strong></td>
+<td>Exactly kya hua?</td>
+<td>Loki / ELK</td>
+</tr>
+<tr>
+<td><strong>Traces</strong></td>
+<td>Time kahan gaya? Kis service me?</td>
+<td>Tempo</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Interview answer:</strong> "Metrics se pata chalta hai ki p95 badh gaya. Logs se
+pata chalta hai ki kaunsa error aa raha hai. Trace se pata chalta hai ki
+2 second me se 1.8 second kis downstream call me gaye. Teeno ko <code>trace_id</code>
+aur <code>request_id</code> se jodte hain — mere setup me gateway har request pe
+<code>x-request-id</code> banata hai aur downstream bhejta hai, to ek id se poori call
+chain Loki me mil jaati hai."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="16-victoriametrics-metricsql-farak"><div class="shead"><span class="idx">16</span><h2>VictoriaMetrics / MetricsQL — farak</h2><label class="mark"><input type="checkbox" id="done-16-victoriametrics-metricsql-farak"><span>done</span></label></div><div class="sbody">
+<p>JD me VictoriaMetrics hai. Honestly bolo ki hands-on kam hai, par differences
+pata hone chahiye:</p>
+<ul>
+<li><strong>Drop-in replacement</strong> hai Prometheus ka — same PromQL, same remote-write,
+  Grafana me <code>Prometheus</code> datasource type hi use hota hai.</li>
+<li><strong>MetricsQL</strong> PromQL ka superset hai. Extra functions jaise <code>rollup_rate()</code>,
+  <code>share_le_over_time()</code>, <code>median_over_time()</code>.</li>
+<li><strong>Ek practical difference:</strong> MetricsQL me <code>rate()</code> ko range vector dena
+  optional hai — <code>rate(metric)</code> chal jaata hai, wo automatically step use karta
+  hai. PromQL me ye syntax error hai.</li>
+<li><strong>Kyun use karte hain:</strong> kam RAM, better compression, horizontal scaling
+  (vmcluster: vminsert / vmselect / vmstorage), aur <code>vmagent</code> ek lightweight
+  scraper hai jo Prometheus se kam resource leta hai.</li>
+<li><strong>vmalert</strong> alerting rules chalaata hai, Prometheus rule format compatible.</li>
+</ul>
+<blockquote>
+<p><strong>Honest answer:</strong> "VictoriaMetrics pe mera production hands-on nahi hai, par
+architecture samajhta hoon — ye Prometheus-compatible TSDB hai jo long-term
+storage aur scale ke liye use hota hai, aur MetricsQL PromQL ka superset hai,
+to meri existing queries waise hi chalengi. Cluster components ke roles pata
+hain: vminsert, vmselect, vmstorage, vmagent, vmalert."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="17-scenario-based-sawaal-promql-ke-saath"><div class="shead"><span class="idx">17</span><h2>Scenario-based sawaal — PromQL ke saath</h2><label class="mark"><input type="checkbox" id="done-17-scenario-based-sawaal-promql-ke-saath"><span>done</span></label></div><div class="sbody">
+<p>Ye section sabse important hai. Interviewer definition nahi poochega, scenario
+dega. Har jawab ka <strong>structure ek hi rakho</strong>: pehle kya dekhunga, phir kaise
+confirm karunga, phir fix.</p>
+<h3>Q1. "API slow hai, par CPU aur memory normal hain. Kya karoge?"</h3>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># 1. latency confirm karo, aur kahan</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le, service, route) (<span class="t-fn">rate</span>(http_request_duration_seconds_bucket<span class="t-du">[5m]</span>)))
+
+<span class="t-cm"># 2. time kahan ja raha hai — apna code ya downstream?</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le, dependency) (<span class="t-fn">rate</span>(dependency_request_duration_seconds_bucket<span class="t-du">[5m]</span>)))
+
+<span class="t-cm"># 3. saturation — queue kahin hai?</span>
+http_requests_inflight
+db_pool_connections_in_use / db_pool_connections_max
+
+<span class="t-cm"># 4. response size — ye sabse underrated check hai</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.95</span>, sum <span class="t-kw">by</span> (le, route) (<span class="t-fn">rate</span>(http_response_size_bytes_bucket<span class="t-du">[5m]</span>)))
+</code></pre></div>
+<blockquote>
+<p>"CPU normal hai iska matlab service <strong>wait</strong> kar rahi hai, <strong>kaam</strong> nahi kar
+rahi. To main teen cheezein dekhunga: downstream latency, pool saturation,
+aur payload size. Mere actual case me ye payload size tha — API 40–50 MB ka
+response bhej rahi thi, pagination nahi thi. Latency aur error rate dono
+normal dikh rahe the, sirf response-size metric ne pakda. Fix pagination tha,
+aur maine response size pe ek alert bhi add kiya."</p>
+</blockquote>
+<h3>Q2. "Service down hai par koi alert nahi aaya. Kyun?"</h3>
+<p>Teen possibilities, order me bolo:</p>
+<ol>
+<li><strong>Target hi gaayab ho gaya</strong> — alert <code>up == 0</code> pe tha, par series exist hi
+   nahi karti. Fix: <code>absent_over_time(up{job="x"}[10m])</code>.</li>
+<li><strong><code>for</code> duration bahut lamba</strong> — 15 min tha, service 10 min down rahi.</li>
+<li><strong>Alertmanager me inhibit/silence lagi thi</strong>, ya route galat tha.</li>
+</ol>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">absent_over_time</span>(up{job=<span class="t-st">&quot;orders&quot;</span>}<span class="t-du">[10m]</span>)     <span class="t-cm"># target gaayab</span>
+up == <span class="t-nu">0</span>                                      <span class="t-cm"># target down</span>
+<span class="t-fn">changes</span>(process_start_time_seconds<span class="t-du">[1h]</span>) &gt; <span class="t-nu">2</span>  <span class="t-cm"># restart loop</span>
+</code></pre></div>
+<h3>Q3. "Scheduler chal raha hai ya nahi, ye kaise monitor karoge?"</h3>
+<blockquote>
+<p>"Error rate pe alert karne se ye kabhi nahi pakdega, kyunki scheduler band
+hone pe errors hi nahi aate — kuch nahi aata. Main
+<code>job_last_success_timestamp_seconds</code> export karta hoon aur alert karta hoon:"</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">time</span>() - job_last_success_timestamp_seconds{job=<span class="t-st">&quot;sla_scan&quot;</span>} &gt; <span class="t-nu">300</span>
+</code></pre></div>
+<blockquote>
+<p>"Tick 60 second ka hai, to 300 second ka threshold 5 missed runs hai. Ye
+'absence pe alert' pattern hai — presence pe nahi."</p>
+</blockquote>
+<h3>Q4. "Ek service pe 5xx aa rahe hain par usme koi deploy nahi hua. Kya karoge?"</h3>
+<blockquote>
+<p>"Jo service badli nahi, usme problem aane ka matlab hai ki uske <strong>around</strong>
+kuch badla hai. Main poochta hoon: is database pe aur kaun likhta hai?"</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code>pg_blocking_blocked_sessions &gt; <span class="t-nu">0</span>            <span class="t-cm"># koi lock hold kar raha hai</span>
+pg_activity_states_idle_in_transaction &gt; <span class="t-nu">0</span>   <span class="t-cm"># koi transaction kholke baith gaya</span>
+pg_locks_count{mode=<span class="t-st">&quot;ExclusiveLock&quot;</span>}
+</code></pre></div>
+<div class="cb"><span class="lang">sql</span><pre><code>-- aur DB me seedha
+<span class="t-kw">SELECT</span> pid, state, wait_event, pg_blocking_pids(pid), left(query,<span class="t-nu">80</span>),
+       now() - query_start AS running_for
+<span class="t-kw">FROM</span> pg_stat_activity
+<span class="t-kw">WHERE</span> cardinality(pg_blocking_pids(pid)) &gt; <span class="t-nu">0</span>;
+</code></pre></div>
+<blockquote>
+<p>"Mera asli incident exactly ye tha. Orders API burst me lock timeout de rahi
+thi, deploy koi nahi hua tha. Cause ek doosra backend tha jo wahi Postgres
+share karta tha aur reporting job me <code>orders</code> pe row locks hold karke
+aggregate chala raha tha. Do alag codebase, ek database, aur koi shared
+on-call view nahi. Fix: job ko off-peak shift kiya, lock-free aggregate
+(read replica / snapshot) banaya, aur <code>pg_blocking_blocked_sessions</code> pe alert
+lagaya taaki next time 2 second me pata chale."</p>
+</blockquote>
+<h3>Q5. "Memory leak kaise pakdoge, aur kill hone se pehle alert kaise?"</h3>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># growth rate</span>
+<span class="t-fn">deriv</span>(process_resident_memory_bytes<span class="t-du">[30m]</span>) &gt; <span class="t-nu">0</span>
+
+<span class="t-cm"># limit ke kitna kareeb</span>
+docker_container_memory_bytes / docker_container_memory_limit_bytes &gt; <span class="t-nu">0.9</span>
+
+<span class="t-cm"># 4 ghante me limit cross karega?</span>
+<span class="t-fn">predict_linear</span>(process_resident_memory_bytes<span class="t-du">[1h]</span>, <span class="t-nu">4</span>*<span class="t-nu">3600</span>)
+  &gt; <span class="t-kw">on</span>(service) <span class="t-kw">group_left</span> docker_container_memory_limit_bytes
+</code></pre></div>
+<blockquote>
+<p>"Static threshold leak ke liye kaam nahi karta — tumhe pata chalta hai jab
+already 95% pe ho. <code>predict_linear</code> se 4 ghante pehle pata chal jaata hai, aur
+<code>increase(container_restart_count[1h])</code> se confirm hota hai ki OOM kill ho raha
+hai ya nahi."</p>
+</blockquote>
+<h3>Q6. "Disk full hone wali hai. Kis threshold pe alert karoge?"</h3>
+<blockquote>
+<p>"Static percentage pe nahi. 85% pe baitha disk jo 1 saal se wahi hai, wo noise
+hai. 60% pe disk jo tezi se gir rahi hai, wo asli problem hai."</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-fn">predict_linear</span>(node_filesystem_avail_bytes{fstype!~<span class="t-st">&quot;tmpfs|overlay&quot;</span>}<span class="t-du">[6h]</span>, <span class="t-nu">4</span>*<span class="t-nu">3600</span>) &lt; <span class="t-nu">0</span>
+</code></pre></div>
+<blockquote>
+<p>"Aur fir box pe: <code>df -h</code>, <code>du -sh /* | sort -h</code>, aur <code>lsof +L1</code> — kyunki kabhi
+kabhi file delete ho gayi hoti hai par process ne handle khula rakha hai, to
+<code>du</code> kuch nahi dikhata aur <code>df</code> full dikhata hai."</p>
+</blockquote>
+<h3>Q7. "Dashboard sab green hai, par users complain kar rahe hain."</h3>
+<blockquote>
+<p>"Matlab main galat jagah se dekh raha hoon. Sab white-box metrics hain — service
+apne baare me bata rahi hai. Main black-box check karunga:"</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code>probe_success{job=<span class="t-st">&quot;blackbox-http&quot;</span>} == <span class="t-nu">0</span>            <span class="t-cm"># bahar se reachable hai?</span>
+<span class="t-fn">avg</span>(app_ready) vs <span class="t-fn">avg</span>(probe_success)               <span class="t-cm"># dono diverge kar rahe hain?</span>
+<span class="t-fn">rate</span>(nginx_connections_accepted<span class="t-du">[5m]</span>) - <span class="t-fn">rate</span>(nginx_connections_handled<span class="t-du">[5m]</span>)  <span class="t-cm"># nginx drop kar raha hai?</span>
+probe_ssl_earliest_cert_expiry - <span class="t-fn">time</span>()            <span class="t-cm"># cert expire ho gaya?</span>
+</code></pre></div>
+<blockquote>
+<p>"Service perfectly healthy report kar sakti hai jab DNS, nginx ya network use
+unreachable bana de — sirf black-box probe notice karta hai. Aur nginx ka
+<code>accepted - handled</code> wo requests dikhata hai jo application tak <strong>pahunchi hi
+nahi</strong> — wo application metrics me kabhi nahi aayengi."</p>
+</blockquote>
+<h3>Q8. "Alerts bahut aa rahe hain, log ignore karne lage hain. Kya karoge?"</h3>
+<blockquote>
+<p>"Alert fatigue ek real outage se zyada khatarnak hai, kyunki asli alert bhi
+ignore ho jaata hai. Main char cheezein karunga:"</p>
+</blockquote>
+<ol>
+<li><strong>Measure karo pehle</strong> — kaunsa rule noisy hai:
+   <code>promql
+   sort_desc(sum by (alertname) (increase(ALERTS_FOR_STATE[7d])))</code></li>
+<li><strong>Count se ratio pe shift karo</strong> — <code>errors &gt; 10</code> ki jagah <code>error_ratio &gt; 0.05</code>.</li>
+<li><strong><code>for</code> duration badhao</strong> — spike pe page nahi, sustained problem pe page.</li>
+<li><strong>Symptom pe alert karo, cause pe nahi</strong> — "users ko 5xx mil rahe hain" ek
+   alert; "CPU 80%" ek dashboard panel. Har cause ka apna alert banane se 1
+   outage pe 15 pages aate hain.</li>
+</ol>
+<blockquote>
+<p>"Aur rule: jo alert actionable nahi hai, wo alert nahi hai. Agar page aane pe
+koi kuch nahi kar sakta, to use dashboard panel bana do."</p>
+</blockquote>
+<h3>Q9. "Alert fire ho raha hai par problem khatam ho gayi hai."</h3>
+<blockquote>
+<p>"Ye single-window alerting ka classic problem hai. <code>[1h]</code> window pe error
+ratio ab bhi high dikhega kyunki purana data window me hai. Fix hai
+multi-window: bada window confirm karta hai ki problem asli thi, chhota window
+confirm karta hai ki <strong>abhi bhi</strong> chal raha hai."</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code>(<span class="t-fn">sum</span>(<span class="t-fn">rate</span>(errors<span class="t-du">[1h]</span>)) / <span class="t-fn">sum</span>(<span class="t-fn">rate</span>(total<span class="t-du">[1h]</span>)) &gt; <span class="t-nu">0.05</span>)
+<span class="t-kw">and</span>
+(<span class="t-fn">sum</span>(<span class="t-fn">rate</span>(errors<span class="t-du">[5m]</span>)) / <span class="t-fn">sum</span>(<span class="t-fn">rate</span>(total<span class="t-du">[5m]</span>)) &gt; <span class="t-nu">0.05</span>)
+</code></pre></div>
+<h3>Q10. "Prometheus ka memory bahut badh gaya hai. Kya karoge?"</h3>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># kitni series hain</span>
+prometheus_tsdb_head_series
+
+<span class="t-cm"># kaunsa metric sabse zyada series bana raha hai</span>
+<span class="t-fn">topk</span>(<span class="t-nu">10</span>, count <span class="t-kw">by</span> (__name__)({__name__=~<span class="t-st">&quot;.+&quot;</span>}))
+
+<span class="t-cm"># kaunsa job</span>
+<span class="t-fn">topk</span>(<span class="t-nu">10</span>, count <span class="t-kw">by</span> (job)({__name__=~<span class="t-st">&quot;.+&quot;</span>}))
+
+<span class="t-cm"># scrape failures</span>
+up == <span class="t-nu">0</span>
+scrape_samples_scraped &gt; <span class="t-nu">10000</span>
+</code></pre></div>
+<blockquote>
+<p>"99% cases me ye cardinality explosion hota hai — kisi ne high-cardinality
+label add kar diya. <code>topk(10, count by (__name__)(...))</code> se metric mil jaata
+hai. Fix do tarah se: application me label hata do, ya scrape config me
+<code>metric_relabel_configs</code> se drop kar do. Prometheus me ye limits bhi lagti
+hain: <code>sample_limit</code> aur <code>label_limit</code> per scrape config."</p>
+</blockquote>
+<h3>Q11. "Latency ka p50 normal hai par p99 bahut high hai. Kya matlab?"</h3>
+<blockquote>
+<p>"Matlab <strong>subset</strong> of requests slow hai, sab nahi. Possible causes: ek
+particular route, ek particular tenant ka bada dataset, cold cache, GC pause,
+ya connection pool pe queueing. Main breakdown karunga:"</p>
+</blockquote>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># kaunsa route</span>
+<span class="t-fn">histogram_quantile</span>(<span class="t-nu">0.99</span>, sum <span class="t-kw">by</span> (le, route) (<span class="t-fn">rate</span>(http_request_duration_seconds_bucket<span class="t-du">[5m]</span>)))
+<span class="t-cm"># distribution dekho — do bands hain to do populations hain</span>
+sum <span class="t-kw">by</span> (le) (<span class="t-fn">rate</span>(http_request_duration_seconds_bucket<span class="t-du">[5m]</span>))   <span class="t-cm"># heatmap pe</span>
+</code></pre></div>
+<blockquote>
+<p>"Heatmap pe do distinct bands dikhein to do populations hain — usually cache
+hit aur cache miss, ya fast path aur slow path. Agar p50 bhi badh gaya hota to
+problem systemic hoti: resource saturation ya downstream."</p>
+</blockquote>
+<h3>Q12. "Kubernetes pod CrashLoopBackOff me hai. Debug karo."</h3>
+<div class="cb"><span class="lang">shell</span><pre><code>kubectl get pods                                  <span class="t-cm"># restart count aur age</span>
+kubectl describe pod &lt;pod&gt;                        <span class="t-cm"># Events — OOMKilled? probe fail?</span>
+kubectl logs &lt;pod&gt; --previous                     <span class="t-cm"># crash hone wale container ke logs</span>
+kubectl logs &lt;pod&gt; -c &lt;init-container&gt;            <span class="t-cm"># init container fail hua?</span>
+kubectl get events --sort-by=.lastTimestamp
+kubectl top pod                                   <span class="t-cm"># resource usage</span>
+</code></pre></div>
+<div class="cb"><span class="lang">promql</span><pre><code><span class="t-cm"># PromQL side (kube-state-metrics)</span>
+kube_pod_container_status_restarts_total
+sum <span class="t-kw">by</span> (pod) (<span class="t-fn">increase</span>(kube_pod_container_status_restarts_total<span class="t-du">[1h]</span>)) &gt; <span class="t-nu">3</span>
+kube_pod_container_status_last_terminated_reason{reason=<span class="t-st">&quot;OOMKilled&quot;</span>}
+kube_pod_status_phase{phase=<span class="t-st">&quot;Pending&quot;</span>}
+</code></pre></div>
+<blockquote>
+<p>"<code>--previous</code> sabse important flag hai — current container abhi start hua hai,
+jo mara wo previous tha. Aur <code>describe</code> ke Events me OOMKilled, ImagePullBackOff
+aur failed probes teeno dikh jaate hain. Common causes order me: config/secret
+missing, OOM (limit bahut kam), liveness probe ka timeout bahut aggressive,
+aur dependency jo start pe available nahi thi."</p>
+</blockquote>
+<h3>Q13. "Liveness aur readiness probe me farak? Galat use karne se kya hota hai?"</h3>
+<blockquote>
+<p>"<strong>Liveness</strong> ka matlab 'mujhe restart karo'. <strong>Readiness</strong> ka matlab 'mujhe
+traffic na bhejo, par zinda hoon'. Galti ye hoti hai ki liveness probe me
+database check daal dete hain — phir DB 30 second ke liye slow hui to
+Kubernetes <strong>saare</strong> pods restart kar deta, jabki unme kuch galat nahi tha.
+Us restart se DB pe reconnection storm aata hai aur outage lamba ho jaata hai."</p>
+<p>"Mere lab me ye bilkul isi tarah hua — watchdog <code>/health</code> fail hone pe restart
+karta hai aur <code>/ready</code> fail hone pe <strong>nahi</strong>. Ek slow endpoint ne event loop
+block kiya, <code>/health</code> timeout hua, aur watchdog ne healthy service restart kar
+di. Monitoring ne outage badtar kar diya. Isliye liveness cheap aur
+dependency-free honi chahiye, aur dependency checks readiness me jaane
+chahiye."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="18-tumhare-project-ki-queries-ye-bolna-hai"><div class="shead"><span class="idx">18</span><h2>Tumhare project ki queries — ye bolna hai</h2><label class="mark"><input type="checkbox" id="done-18-tumhare-project-ki-queries-ye-bolna-hai"><span>done</span></label></div><div class="sbody">
+<p>Jab poochein "tumne kya monitor kiya", general baat nahi karo. Ye teen metrics
+bolo jo off-the-shelf exporters nahi dete, aur batao <strong>kyun</strong> banaye:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Kyun banaya</th>
+<th>Query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http_response_size_bytes</code></td>
+<td>Slow screen, CPU idle, DB idle, errors zero. Sirf isne pakda.</td>
+<td><code>histogram_quantile(0.95, sum by (le,route) (rate(http_response_size_bytes_bucket[5m])))</code></td>
+</tr>
+<tr>
+<td><code>pg_blocking_blocked_sessions</code></td>
+<td>Doosre backend ka scheduler lock hold kar raha tha. Isse 2 second me diagnosis.</td>
+<td><code>pg_blocking_blocked_sessions &gt; 0</code></td>
+</tr>
+<tr>
+<td><code>job_last_success_timestamp_seconds</code></td>
+<td>Scheduler band hone pe koi error nahi aata. Absence pe alert.</td>
+<td><code>time() - job_last_success_timestamp_seconds &gt; 300</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Aur ye line ready rakho:</p>
+<blockquote>
+<p>"Mere paas 12 Python services ka ek monitoring lab hai jisme Prometheus ke 40
+targets, 6 Grafana dashboards as code, aur 12 breakable scenarios hain. Saare
+dashboards ek Python script se generate hote hain, aur ek <code>promql_check.py</code>
+hai jo assert karta hai ki har panel ki query actually data return kar rahi hai
+— kyunki khaali panel aur shaant system dekhne me ek jaise lagte hain."</p>
+</blockquote>
+<h3>Ek honest, strong line gaps ke liye</h3>
+<blockquote>
+<p>"Grafana, Prometheus, Linux, Docker aur Python automation pe mera hands-on hai.
+Loki aur Tempo pe query language aur architecture samajhta hoon, lab me use
+kiya hai. VictoriaMetrics aur OpenSearch pe production hands-on nahi hai, par
+VictoriaMetrics Prometheus-compatible hai to meri PromQL waise hi chalegi, aur
+OpenSearch Elasticsearch ka fork hai jahan mera ELK ka kaam transfer hota hai."</p>
+</blockquote>
+<p>Gaps chhupane se zyada nuksaan hota hai. Jo aata hai usko depth me bolo, jo nahi
+aata usko seedha bolo aur batao ki transfer kaise hoga.</p>
+<hr />
+</div></section>
+<section id="19-rapid-fire-ek-line-ke-jawab"><div class="shead"><span class="idx">19</span><h2>Rapid fire — ek line ke jawab</h2><label class="mark"><input type="checkbox" id="done-19-rapid-fire-ek-line-ke-jawab"><span>done</span></label></div><div class="sbody">
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prometheus pull ya push?</td>
+<td><strong>Pull.</strong> Push ke liye Pushgateway (sirf batch jobs ke liye)</td>
+</tr>
+<tr>
+<td>Service discovery kaise?</td>
+<td><code>static_configs</code>, <code>file_sd</code>, <code>kubernetes_sd</code>, <code>dns_sd</code>, <code>docker_sd</code></td>
+</tr>
+<tr>
+<td><code>relabel_configs</code> vs <code>metric_relabel_configs</code>?</td>
+<td>Pehla <strong>scrape se pehle</strong> target pe, doosra <strong>scrape ke baad</strong> samples pe</td>
+</tr>
+<tr>
+<td>Default scrape interval?</td>
+<td>1m (production me 15s–30s rakhte hain)</td>
+</tr>
+<tr>
+<td>Data kahan store hota hai?</td>
+<td>Local TSDB, 2-hour blocks, WAL ke saath. Default retention 15d</td>
+</tr>
+<tr>
+<td>HA kaise?</td>
+<td>Do identical Prometheus, Alertmanager cluster dedupe karta hai. Long-term ke liye Thanos / Mimir / VictoriaMetrics</td>
+</tr>
+<tr>
+<td>Alertmanager kya karta hai?</td>
+<td>Grouping, inhibition, silencing, routing, dedupe</td>
+</tr>
+<tr>
+<td><code>inhibit_rules</code>?</td>
+<td>Bade alert ke firing hone pe chhote alerts suppress — node down hai to uske saare service alerts dabao</td>
+</tr>
+<tr>
+<td>Exporter kya hai?</td>
+<td>Jo system Prometheus format nahi bolta, uska translator</td>
+</tr>
+<tr>
+<td><code>up</code> metric kahan se aata hai?</td>
+<td>Prometheus khud generate karta hai, har scrape pe 1/0</td>
+</tr>
+<tr>
+<td>Grafana variable kaise?</td>
+<td><code>label_values(metric, label)</code> ya <code>query_result(...)</code></td>
+</tr>
+<tr>
+<td>Dashboard version control?</td>
+<td>JSON provisioning, <code>/etc/grafana/provisioning/dashboards</code></td>
+</tr>
+<tr>
+<td>Grafana datasource as code?</td>
+<td><code>provisioning/datasources/*.yml</code> — aur <code>uid</code> fix rakho, warna dashboards toot jaate hain</td>
+</tr>
+<tr>
+<td>Grafana alerting vs Prometheus alerting?</td>
+<td>Grafana unified alerting multi-datasource hai; Prometheus rules PromQL-native aur Alertmanager ke saath — infra ke liye Prometheus side better</td>
+</tr>
+<tr>
+<td>Histogram vs Summary?</td>
+<td>Histogram ke buckets aggregate ho sakte hain, Summary ke quantiles nahi. Multi-instance me Histogram</td>
+</tr>
+<tr>
+<td>Blackbox exporter kyun?</td>
+<td>White-box service ki self-report hai, black-box bahar se reachability — dono chahiye</td>
+</tr>
+<tr>
+<td>Staleness?</td>
+<td>Target gaayab hone pe Prometheus 5 min baad series ko stale mark karta hai</td>
+</tr>
+<tr>
+<td>Remote write kyun?</td>
+<td>Long-term storage aur central aggregation (Thanos, Mimir, VictoriaMetrics, Grafana Cloud)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="20-interview-se-10-minute-pehle-sirf-ye-padho"><div class="shead"><span class="idx">20</span><h2>Interview se 10 minute pehle — sirf ye padho</h2><label class="mark"><input type="checkbox" id="done-20-interview-se-10-minute-pehle-sirf-ye-padho"><span>done</span></label></div><div class="sbody">
+<ol>
+<li><code>sum(rate(x[5m]))</code> — <strong>rate andar, sum bahar.</strong> Kabhi ulta nahi.</li>
+<li><code>histogram_quantile(0.95, sum by (le) (rate(x_bucket[5m])))</code> — <strong><code>le</code> chahiye.</strong></li>
+<li>Errors <strong>ratio</strong> me, count me nahi. Health routes <strong>exclude</strong> karo.</li>
+<li>Absence pe alert: <code>time() - job_last_success &gt; 5 * interval</code>.</li>
+<li>Disk/memory pe <code>predict_linear</code>, static threshold nahi.</li>
+<li>Liveness = "restart me", readiness = "traffic na bhejo". DB check readiness me.</li>
+<li>Cardinality: route template, kabhi user_id ya raw URL label nahi.</li>
+<li>Scrape config me <code>service</code> label mat daalo — app already bhejta hai.</li>
+<li>Khaali panel = Explore me query chalao, phir metric name alone, phir targets.</li>
+<li><code>window &gt;= 4 x scrape_interval</code>.</li>
+</ol>
+<p><strong>Aur mera incident wala jawab (ye ratt lo):</strong></p>
+<blockquote>
+<p>"Slow screen tha, CPU idle, DB idle, errors zero. Response-size metric ne pakda
+ki API 40–50 MB ka JSON bhej rahi thi — pagination nahi thi. Fix pagination
+tha, aur maine response size pe alert add kiya. Doosra incident: orders API
+burst me lock timeout de rahi thi bina kisi deploy ke — cause ek doosra backend
+tha jo wahi database share karta tha aur reporting job me row locks hold karta
+tha. Sabak: jo service break ho rahi hai aur badli nahi hai, uske datastore pe
+aur kaun baitha hai ye poochna chahiye."</p>
+</blockquote>
+<hr />
+</div></section>
+<section id="21-grafana-jd-ki-1-mandatory-skill"><div class="shead"><span class="idx">21</span><h2>Grafana — JD ki #1 mandatory skill</h2><label class="mark"><input type="checkbox" id="done-21-grafana-jd-ki-1-mandatory-skill"><span>done</span></label></div><div class="sbody">
+<p>Ye section sabse zyada poocha jayega. "Strong hands-on Grafana administration,
+dashboard development, alerting, and troubleshooting" — JD me literally likha hai.</p>
+<h3>Architecture aur setup</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana data store kahan karta hai?</td>
+<td>Grafana <strong>koi metrics store nahi karta</strong>. Wo query karta hai datasource se (Prometheus, Loki, Elasticsearch). Apni config — dashboards, users, alerts — SQLite me (default) ya MySQL/Postgres me rakhta hai</td>
+</tr>
+<tr>
+<td>Production me SQLite kyun nahi?</td>
+<td>HA nahi kar sakte — do Grafana instances ek SQLite file share nahi kar sakte. Postgres/MySQL backend use karte hain</td>
+</tr>
+<tr>
+<td>Datasource as code kaise?</td>
+<td><code>/etc/grafana/provisioning/datasources/*.yml</code>. <strong><code>uid</code> fix rakho</strong> — auto-generated uid pe dashboards container rebuild hone pe toot jaate hain</td>
+</tr>
+<tr>
+<td>Dashboard as code kaise?</td>
+<td><code>provisioning/dashboards/*.yml</code> me ek provider jo ek folder path pe point karta hai; JSON files wahan rakho. <code>allowUiUpdates: true</code> se browser me edit kar sakte ho, par disk source of truth rehti hai</td>
+</tr>
+<tr>
+<td>Dashboard ko UI me edit kiya, restart pe gayab — kyun?</td>
+<td>File-provisioned dashboard hai. Disk wali file hi authority hai. JSON update karo ya UI se export karke commit karo</td>
+</tr>
+<tr>
+<td>Grafana ko sub-path pe kaise chalate hain?</td>
+<td><code>GF_SERVER_ROOT_URL</code> aur <code>GF_SERVER_SERVE_FROM_SUB_PATH=true</code>, aur reverse proxy prefix forward kare</td>
+</tr>
+<tr>
+<td>Users / permissions?</td>
+<td>Org -&gt; Teams -&gt; Folders. Permission folder level pe deta hai, dashboard level pe nahi, warna manage karna mushkil ho jaata hai</td>
+</tr>
+<tr>
+<td>Auth options?</td>
+<td>Basic, LDAP/AD, OAuth (Google, GitHub, Azure AD), SAML (Enterprise), auth proxy, anonymous viewer</td>
+</tr>
+<tr>
+<td>API key vs Service account?</td>
+<td>API key deprecated hai. Ab <strong>service account + token</strong> use karte hain — role assign kar sakte ho aur rotate kar sakte ho</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Dashboard development</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Template variable kya hai?</td>
+<td>Dropdown jo query me inject hoti hai. <code>label_values(up, job)</code> ya <code>query_result(...)</code>. Ek dashboard sab services ke liye kaam karta hai</td>
+</tr>
+<tr>
+<td>Multi-value variable query me kaise?</td>
+<td><code>service=~"$service"</code> — regex matcher use karo, <code>=</code> nahi. Grafana multi-value ko <code>a|b|c</code> me expand karta hai</td>
+</tr>
+<tr>
+<td>Repeat panel/row?</td>
+<td>Panel ya row ko ek variable pe repeat kar sakte ho — har service ka apna panel auto-generate</td>
+</tr>
+<tr>
+<td>Panel link / drilldown?</td>
+<td>Panel ke Links me dashboard link, variables pass kar sakte ho — overview se drilldown pe le jaane ke liye</td>
+</tr>
+<tr>
+<td>Transformations kab?</td>
+<td>Jab query se data aa gaya par shape galat hai — join, organize (column rename/hide), group by, filter by value. Query ke baad, visualization se pehle</td>
+</tr>
+<tr>
+<td>Annotation?</td>
+<td>Timeline pe vertical marker — deployment, incident. Prometheus query se ya API se. Deploy marker lagane pe "ye deploy ke baad hua" turant dikh jaata hai</td>
+</tr>
+<tr>
+<td>Legend me mean/max kaise?</td>
+<td>Legend mode <code>table</code> + calcs <code>["mean","max"]</code></td>
+</tr>
+<tr>
+<td><code>$__rate_interval</code> kya hai?</td>
+<td>Grafana ka macro jo scrape interval aur panel width dono dekh ke safe rate window chunta hai. Hardcoded <code>[5m]</code> se behtar jab zoom karte ho</td>
+</tr>
+<tr>
+<td>Grafana ke do macro jo pata hone chahiye</td>
+<td><code>$__interval</code> (panel resolution), <code>$__range</code> (visible time range), <code>$__rate_interval</code> (rate-safe window)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Alerting</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grafana alerting vs Prometheus alerting?</td>
+<td>Grafana unified alerting <strong>multi-datasource</strong> hai (Loki, SQL, Elasticsearch pe bhi alert) aur UI me manage hota hai. Prometheus rules PromQL-native hain, Alertmanager ke saath — infra alerting ke liye wo better, kyunki rules Git me rehti hain aur Prometheus ke saath deploy hoti hain</td>
+</tr>
+<tr>
+<td>Grafana alert rule ke parts?</td>
+<td>Query -&gt; Reduce (series ko ek value) -&gt; Threshold -&gt; Evaluate every X for Y -&gt; Labels -&gt; Notification policy</td>
+</tr>
+<tr>
+<td>"Pending" state kya?</td>
+<td>Condition sach ho gayi par <code>for</code> duration poori nahi hui. Flapping rokta hai</td>
+</tr>
+<tr>
+<td>Contact point?</td>
+<td>Email, Slack, PagerDuty, webhook, Teams. Notification policy label match karke route karti hai</td>
+</tr>
+<tr>
+<td>Alert ka message me value kaise?</td>
+<td><code>{{ $value }}</code>, labels <code>{{ $labels.service }}</code>, aur <code>{{ $value | humanizePercentage }}</code> jaisi functions</td>
+</tr>
+<tr>
+<td>No Data / Error ko kaise handle?</td>
+<td>Rule me alag se set karte ho: No Data -&gt; Alerting / NoData / OK. Scheduler-down type cases me No Data ko Alerting karna chahiye</td>
+</tr>
+<tr>
+<td>Silence vs Mute timing?</td>
+<td>Silence temporary hai (maintenance ke liye, manual). Mute timing recurring schedule hai (har raat 2-4 baje)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Troubleshooting</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Pehla check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Panel "No data"</td>
+<td>Explore me query chalao; phir metric name alone; phir Prometheus Targets</td>
+</tr>
+<tr>
+<td>Panel "N/A" ya khaali stat</td>
+<td>Reduce option <code>lastNotNull</code> hai ya nahi; aur <code>count(x==0)</code> jaisi query empty de rahi hai — <code>or vector(0)</code> lagao</td>
+</tr>
+<tr>
+<td>Dashboard bahut slow</td>
+<td>Panel count, time range, aur query cost. Fix: recording rules, <code>$__rate_interval</code>, <code>max_data_points</code> kam, aur high-cardinality <code>by</code> clause hatao</td>
+</tr>
+<tr>
+<td>Alert fire nahi hua</td>
+<td>Rule state dekho (Normal/Pending/Alerting), <code>for</code> duration, evaluation interval, aur notification policy ka label match</td>
+</tr>
+<tr>
+<td>Alert fire hua par email nahi aaya</td>
+<td>Contact point test karo, Alertmanager/Grafana logs, SMTP config, aur silence check karo</td>
+</tr>
+<tr>
+<td>"Datasource not found" dashboard import pe</td>
+<td>Dashboard JSON me datasource <code>uid</code> hardcoded hai jo is instance pe exist nahi karta — provisioned uid fix rakho</td>
+</tr>
+<tr>
+<td>Grafana khud down</td>
+<td><code>journalctl -u grafana-server -n 100</code>, <code>/var/log/grafana/grafana.log</code>, port 3000 pe <code>ss -tlnp</code>, aur config DB reachable hai kya</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="22-linux-troubleshooting-command-level-round"><div class="shead"><span class="idx">22</span><h2>Linux troubleshooting — command-level round</h2><label class="mark"><input type="checkbox" id="done-22-linux-troubleshooting-command-level-round"><span>done</span></label></div><div class="sbody">
+<p>JD: "Good knowledge of Linux system administration and performance
+troubleshooting." Ye round command-level hota hai. Har answer me <strong>command
+bolo, aur phir usme kya dekhoge wo bolo</strong> — sirf command naam bolna kaafi nahi.</p>
+<h3>Pehle 60 second ka triage — ye sequence ratt lo</h3>
+<div class="cb"><span class="lang">shell</span><pre><code>uptime              <span class="t-cm"># load average, kitne der se</span>
+free -h             <span class="t-cm"># memory, available vs free</span>
+df -h               <span class="t-cm"># disk full?</span>
+top -c              <span class="t-cm"># kaun kha raha hai (-c = full command line)</span>
+dmesg -T | tail -30 <span class="t-cm"># OOM kill? disk error? (-T = human timestamps)</span>
+systemctl --failed  <span class="t-cm"># koi service down?</span>
+</code></pre></div>
+<blockquote>
+<p><strong>Interview me bolo:</strong> "Main pehle ye paanch cheez dekhta hoon — load, memory,
+disk, top processes, aur kernel ring buffer. Isse 80% cases me direction mil
+jaati hai. <code>dmesg</code> important hai kyunki OOM kill aur disk error sirf wahan
+dikhte hain, application logs me nahi."</p>
+</blockquote>
+<h3>CPU</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load average kya hai?</td>
+<td>Runnable + uninterruptible (D state) tasks ka moving average. <strong>Core count se compare karo</strong> — 4 cores pe load 4 = fully busy, 8 = queue</td>
+</tr>
+<tr>
+<td>Load high par CPU idle — kaise?</td>
+<td>Linux pe I/O wait load me count hota hai. Matlab disk ya NFS pe block ho rahe ho. <code>iostat -x 1</code> me <code>%util</code> aur <code>await</code> dekho</td>
+</tr>
+<tr>
+<td><code>top</code> me kaunse columns?</td>
+<td><code>%CPU</code>, <code>%MEM</code>, <code>RES</code> (actual RAM), <code>S</code> (state: R running, D uninterruptible sleep, Z zombie), <code>TIME+</code></td>
+</tr>
+<tr>
+<td>CPU modes ka matlab?</td>
+<td><code>us</code> user code, <code>sy</code> kernel/syscalls, <code>wa</code> I/O wait, <code>si/hi</code> interrupts, <code>st</code> steal (hypervisor ne time liya — noisy neighbour)</td>
+</tr>
+<tr>
+<td>Kaunsi thread CPU kha rahi hai?</td>
+<td><code>top -H -p &lt;pid&gt;</code>, phir <code>py-spy dump --pid &lt;pid&gt;</code> (Python) ya <code>jstack</code> (Java)</td>
+</tr>
+<tr>
+<td>Process kya kar raha hai abhi?</td>
+<td><code>strace -p &lt;pid&gt; -c</code> (syscall summary), <code>cat /proc/&lt;pid&gt;/stack</code>, <code>perf top</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Memory</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>free -h</code> me kya dekhte ho?</td>
+<td><strong><code>available</code></strong>, <code>free</code> nahi. Linux spare RAM ko page cache banata hai — <code>free</code> kam dikhega aur ye healthy hai</td>
+</tr>
+<tr>
+<td>OOM kill confirm kaise?</td>
+<td><code>dmesg -T | grep -i -E "oom|killed process"</code>, ya <code>journalctl -k | grep -i oom</code>. Container me <code>docker inspect &lt;c&gt; --format '{{.State.OOMKilled}}'</code></td>
+</tr>
+<tr>
+<td>RSS vs VSZ?</td>
+<td>RSS = actual physical RAM. VSZ = virtual address space (mapped files, reserved) — VSZ bada dikhna normal hai</td>
+</tr>
+<tr>
+<td>Memory leak kaise confirm?</td>
+<td><code>ps -o pid,rss,cmd -p &lt;pid&gt;</code> baar-baar, ya RSS metric graph. Steady upward slope jo GC ke baad bhi na gire</td>
+</tr>
+<tr>
+<td>Swap use ho raha hai, problem?</td>
+<td>Thoda swap normal. <code>vmstat 1</code> me <code>si</code>/<code>so</code> columns continuously non-zero = active swapping = performance tabah</td>
+</tr>
+<tr>
+<td>Cache drop karna chahiye?</td>
+<td>Nahi. <code>echo 3 &gt; /proc/sys/vm/drop_caches</code> ek diagnostic hack hai, fix nahi — kernel khud manage karta hai</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Disk</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disk full, kya karoge?</td>
+<td><code>df -h</code> se filesystem, phir <code>du -sh /* 2&gt;/dev/null | sort -h</code> se top-down drill</td>
+</tr>
+<tr>
+<td><code>df</code> full dikha raha hai par <code>du</code> kuch nahi — kyun?</td>
+<td>File delete ho gayi par koi process handle khula rakha hai. <code>lsof +L1</code> se dhoondho, process restart karo. <strong>Ye classic interview question hai</strong></td>
+</tr>
+<tr>
+<td>Inode full?</td>
+<td><code>df -i</code>. Lakhon chhoti files (session files, cache) — space khaali hai par file ban nahi sakti</td>
+</tr>
+<tr>
+<td>Disk slow hai kya?</td>
+<td><code>iostat -x 1</code> — <code>await</code> (avg wait ms) aur <code>%util</code>. <code>%util</code> 100 par <code>await</code> kam = fine; <code>await</code> high = problem</td>
+</tr>
+<tr>
+<td>Kaun I/O kar raha hai?</td>
+<td><code>iotop -o</code>, ya <code>pidstat -d 1</code></td>
+</tr>
+<tr>
+<td>Log rotation?</td>
+<td><code>/etc/logrotate.d/</code>, <code>logrotate -d &lt;config&gt;</code> dry run. Docker me <code>max-size</code>/<code>max-file</code> log options</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Network aur ports</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port pe kaun sun raha hai?</td>
+<td><code>ss -tlnp</code> (t=tcp, l=listening, n=numeric, p=process). <code>netstat</code> purana hai</td>
+</tr>
+<tr>
+<td>"Connection refused" vs "timeout"?</td>
+<td><strong>Refused</strong> = kuch sun nahi raha ya RST bheja (process down, galat port). <strong>Timeout</strong> = packet gaya hi nahi (firewall drop, galat route, security group)</td>
+</tr>
+<tr>
+<td>Service up hai par connect nahi ho raha</td>
+<td><code>ss -tlnp</code> me bind address dekho — <code>127.0.0.1:8000</code> sirf localhost se reachable hai, <code>0.0.0.0:8000</code> sab se</td>
+</tr>
+<tr>
+<td>TIME_WAIT bahut?</td>
+<td><code>ss -tan state time-wait | wc -l</code>. Socket exhaustion — app side pe network error jaisa lagta hai</td>
+</tr>
+<tr>
+<td>DNS issue confirm?</td>
+<td><code>dig +short &lt;host&gt;</code>, <code>getent hosts &lt;host&gt;</code> (ye <code>/etc/nsswitch.conf</code> follow karta hai, <code>dig</code> nahi), <code>/etc/resolv.conf</code></td>
+</tr>
+<tr>
+<td>Connectivity test bina curl?</td>
+<td><code>nc -zv host port</code>, <code>timeout 3 bash -c "&lt;/dev/tcp/host/port"</code></td>
+</tr>
+<tr>
+<td>MTU / packet loss?</td>
+<td><code>ping -c 20</code>, <code>mtr -r -c 20 &lt;host&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>systemd aur logs</h3>
+<div class="cb"><span class="lang">shell</span><pre><code>systemctl status nginx              <span class="t-cm"># state, pid, recent log lines</span>
+systemctl list-units --failed       <span class="t-cm"># kya toota hua hai</span>
+journalctl -u myapp -n 200 --no-pager
+journalctl -u myapp --since <span class="t-st">&quot;10 min ago&quot;</span> -p err
+journalctl -u myapp -f              <span class="t-cm"># follow</span>
+journalctl --disk-usage             <span class="t-cm"># journal kitna le raha hai</span>
+systemctl cat myapp                 <span class="t-cm"># effective unit file + drop-ins</span>
+systemctl show myapp -p Restart -p RestartSec
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service crash pe auto-restart?</td>
+<td>Unit me <code>Restart=on-failure</code>, <code>RestartSec=5</code>, aur <code>StartLimitBurst</code>/<code>StartLimitIntervalSec</code> se restart loop pe rok</td>
+</tr>
+<tr>
+<td>Restart loop ko kaise pakdoge?</td>
+<td><code>systemctl status</code> me "start request repeated too quickly", aur <code>NRestarts</code> property</td>
+</tr>
+<tr>
+<td><code>Type=simple</code> vs <code>notify</code> vs <code>forking</code>?</td>
+<td><code>simple</code> = process start hote hi ready maan liya. <code>notify</code> = app <code>sd_notify</code> se ready bolta hai (accurate). <code>forking</code> = daemonize karne wale purane apps</td>
+</tr>
+<tr>
+<td>Unit edit kaise, overwrite ke bina?</td>
+<td><code>systemctl edit myapp</code> -&gt; drop-in <code>/etc/systemd/system/myapp.service.d/override.conf</code>, phir <code>daemon-reload</code></td>
+</tr>
+<tr>
+<td>Boot pe enable?</td>
+<td><code>systemctl enable --now myapp</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="23-docker-aur-kubernetes"><div class="shead"><span class="idx">23</span><h2>Docker aur Kubernetes</h2><label class="mark"><input type="checkbox" id="done-23-docker-aur-kubernetes"><span>done</span></label></div><div class="sbody">
+<h3>Docker</h3>
+<div class="cb"><span class="lang">shell</span><pre><code>docker ps -a                                   <span class="t-cm"># exited containers bhi</span>
+docker logs --tail 200 -f &lt;c&gt;
+docker logs &lt;c&gt; --since 10m
+docker inspect &lt;c&gt; --format <span class="t-st">&#x27;{{.State.ExitCode}} {{.State.OOMKilled}} {{.RestartCount}}&#x27;</span>
+docker stats --no-stream                       <span class="t-cm"># live CPU/mem per container</span>
+docker exec -it &lt;c&gt; sh                         <span class="t-cm"># andar jao</span>
+docker top &lt;c&gt;                                 <span class="t-cm"># andar ke processes, bina exec</span>
+docker system df                               <span class="t-cm"># disk kahan ja raha hai</span>
+docker compose logs -f --tail 100 &lt;svc&gt;
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Container exit code 137 ka matlab?</td>
+<td>128 + 9 = SIGKILL. Usually <strong>OOM kill</strong>. <code>docker inspect</code> me <code>OOMKilled: true</code> confirm karta hai</td>
+</tr>
+<tr>
+<td>Exit code 143?</td>
+<td>128 + 15 = SIGTERM — graceful stop. Normal shutdown</td>
+</tr>
+<tr>
+<td>Container restart loop debug?</td>
+<td><code>docker logs &lt;c&gt;</code> <strong>purane</strong> container ka log dikhata hai bhi; <code>--since</code> use karo. Phir exit code, phir memory limit, phir healthcheck</td>
+</tr>
+<tr>
+<td>Image vs container?</td>
+<td>Image read-only template (layers). Container = image + ek writable layer + runtime state</td>
+</tr>
+<tr>
+<td><code>CMD</code> vs <code>ENTRYPOINT</code>?</td>
+<td><code>ENTRYPOINT</code> fixed executable, <code>CMD</code> default arguments jo override ho sakte hain. Dono shell form me ho to signals process tak nahi pahunchte</td>
+</tr>
+<tr>
+<td>Exec form kyun zaroori?</td>
+<td><code>CMD ["app"]</code> me PID 1 tumhara app hai aur SIGTERM milta hai. <code>CMD app</code> me shell PID 1 hai aur signal forward nahi karta — container 10s baad SIGKILL hota hai</td>
+</tr>
+<tr>
+<td>Image chhoti kaise?</td>
+<td>Multi-stage build, slim/alpine base, <code>--no-cache-dir</code>, layers combine, <code>.dockerignore</code></td>
+</tr>
+<tr>
+<td>Layer cache ka order?</td>
+<td>Jo kam badalta hai pehle. <code>COPY requirements.txt</code> + install, phir <code>COPY . .</code> — warna har code change pe pip dobara chalta hai</td>
+</tr>
+<tr>
+<td>Volume vs bind mount?</td>
+<td>Volume Docker manage karta hai (portable, backup easy). Bind mount host path (dev me code mount karne ke liye)</td>
+</tr>
+<tr>
+<td>Container ka DNS?</td>
+<td>Compose network pe service naam se resolve hota hai. Embedded DNS <code>127.0.0.11</code> pe</td>
+</tr>
+<tr>
+<td>Healthcheck ka faida?</td>
+<td><code>depends_on: condition: service_healthy</code>, aur orchestrator unhealthy container replace kar sakta hai</td>
+</tr>
+<tr>
+<td><code>docker logs</code> khaali hai par app chal raha hai</td>
+<td>App stdout/stderr pe nahi, file me likh raha hai. Container me logs stdout pe jaane chahiye</td>
+</tr>
+<tr>
+<td>Disk bhar gaya Docker se</td>
+<td><code>docker system df</code>, phir <code>docker system prune -a --volumes</code> (dhyan se — volumes data delete karega)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Kubernetes</h3>
+<div class="cb"><span class="lang">shell</span><pre><code>kubectl get pods -o wide                       <span class="t-cm"># node, IP, restarts</span>
+kubectl describe pod &lt;pod&gt;                     <span class="t-cm"># EVENTS -- sabse important</span>
+kubectl logs &lt;pod&gt; --previous                  <span class="t-cm"># jo container mara, uske logs</span>
+kubectl logs &lt;pod&gt; -c &lt;container&gt; -f
+kubectl get events --sort-by=.lastTimestamp
+kubectl top pod / kubectl top node
+kubectl exec -it &lt;pod&gt; -- sh
+kubectl rollout status deploy/&lt;name&gt;
+kubectl rollout undo deploy/&lt;name&gt;
+kubectl get deploy &lt;name&gt; -o yaml | less
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pod state</th>
+<th>Matlab aur pehla check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CrashLoopBackOff</code></td>
+<td>Container start hoke mar raha hai. <code>logs --previous</code>, phir <code>describe</code> ke Events</td>
+</tr>
+<tr>
+<td><code>ImagePullBackOff</code></td>
+<td>Image naam galat, tag nahi hai, ya registry secret missing. <code>describe</code> me exact error</td>
+</tr>
+<tr>
+<td><code>Pending</code></td>
+<td>Scheduler jagah nahi de paa raha — resource requests bade, node selector/taint, ya PVC bound nahi. <code>describe</code> Events me reason</td>
+</tr>
+<tr>
+<td><code>OOMKilled</code></td>
+<td>Memory limit kam. <code>describe</code> me <code>Last State: Terminated, Reason: OOMKilled</code></td>
+</tr>
+<tr>
+<td><code>CreateContainerConfigError</code></td>
+<td>ConfigMap ya Secret missing jo mount/env me chahiye</td>
+</tr>
+<tr>
+<td><code>Running</code> par ready 0/1</td>
+<td>Readiness probe fail — dependency down ya probe path/port galat</td>
+</tr>
+<tr>
+<td><code>Evicted</code></td>
+<td>Node pe disk/memory pressure</td>
+</tr>
+<tr>
+<td><code>Terminating</code> atka hua</td>
+<td>Finalizer, ya graceful shutdown me hang. <code>--grace-period=0 --force</code> last resort</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Liveness vs readiness vs startup probe?</td>
+<td><strong>Liveness</strong> fail -&gt; restart. <strong>Readiness</strong> fail -&gt; Service endpoints se hata do (restart nahi). <strong>Startup</strong> -&gt; slow-booting apps ke liye, jab tak ye pass na ho liveness paused rehti hai</td>
+</tr>
+<tr>
+<td>Liveness me DB check kyun na daale?</td>
+<td>DB 30s slow hui to <strong>saare</strong> pods restart ho jayenge, jabki unme kuch galat nahi tha — aur reconnection storm se outage lamba ho jayega. DB check readiness me</td>
+</tr>
+<tr>
+<td>Requests vs limits?</td>
+<td><code>requests</code> scheduling aur guarantee ke liye. <code>limits</code> cap — memory limit cross = OOMKill, CPU limit cross = throttle (kill nahi)</td>
+</tr>
+<tr>
+<td>CPU throttling kaise pakdoge?</td>
+<td><code>container_cpu_cfs_throttled_seconds_total</code> ka rate. Latency high par CPU limit ke neeche = throttling</td>
+</tr>
+<tr>
+<td>QoS classes?</td>
+<td><code>Guaranteed</code> (requests==limits), <code>Burstable</code> (requests&lt;limits), <code>BestEffort</code> (kuch nahi set) — eviction isi order me ulta hota hai</td>
+</tr>
+<tr>
+<td>Service se pod tak traffic kaise?</td>
+<td>Service -&gt; Endpoints/EndpointSlice -&gt; pod IPs. Readiness fail hone pe pod endpoint se hat jaata hai</td>
+</tr>
+<tr>
+<td>ConfigMap change pe pod reload?</td>
+<td>Env var se mounted ho to <strong>nahi</strong> — rollout chahiye. Volume se mounted file auto-update hoti hai (kuch delay ke saath)</td>
+</tr>
+<tr>
+<td>kube-state-metrics vs metrics-server?</td>
+<td>kube-state-metrics object <strong>state</strong> deta hai Prometheus ko (replicas, restarts, phase). metrics-server resource <strong>usage</strong> deta hai <code>kubectl top</code> aur HPA ke liye</td>
+</tr>
+<tr>
+<td>Node not ready?</td>
+<td><code>kubectl describe node</code> me conditions — MemoryPressure, DiskPressure, kubelet heartbeat. Phir node pe <code>journalctl -u kubelet</code></td>
+</tr>
+<tr>
+<td>Rolling update safe kaise?</td>
+<td><code>maxUnavailable</code>/<code>maxSurge</code>, readiness probe sahi, <code>minReadySeconds</code>, aur <code>rollout undo</code> ready rakho</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="24-python-aur-bash-automation-code-likhne-wale-sawaal"><div class="shead"><span class="idx">24</span><h2>Python aur Bash automation — code likhne wale sawaal</h2><label class="mark"><input type="checkbox" id="done-24-python-aur-bash-automation-code-likhne-wale-sawaal"><span>done</span></label></div><div class="sbody">
+<p>JD: "Develop automation solutions and operational tools using Python, Shell,
+Bash, and PowerShell." Ye round me tumse <strong>code likhwaya</strong> jaayega. Ye char
+patterns 90% cover karte hain.</p>
+<h3>Q. "Ek health check script likho jo 10 services check kare aur fail pe alert bheje"</h3>
+<div class="cb"><span class="lang">python</span><pre><code><span class="t-cm">#!/usr/bin/env python3</span>
+<span class="t-st">&quot;&quot;</span><span class="t-st">&quot;Health check with retries, a timeout, and one alert per transition.&quot;</span><span class="t-st">&quot;&quot;</span>
+import smtplib
+import sys
+import time
+from email.message import EmailMessage
+
+import requests
+
+SERVICES = {
+    <span class="t-st">&quot;orders&quot;</span>:    <span class="t-st">&quot;http://orders:8000/health&quot;</span>,
+    <span class="t-st">&quot;payments&quot;</span>:  <span class="t-st">&quot;http://payments:8000/health&quot;</span>,
+}
+TIMEOUT = <span class="t-nu">3</span>
+RETRIES = <span class="t-nu">3</span>
+BACKOFF = <span class="t-nu">1.5</span>
+
+
+def check(name: str, url: str) -&gt; tuple[<span class="t-kw">bool</span>, str]:
+    <span class="t-st">&quot;&quot;</span><span class="t-st">&quot;True if healthy. Retries, because one dropped packet is not an outage.&quot;</span><span class="t-st">&quot;&quot;</span>
+    last = <span class="t-st">&quot;&quot;</span>
+    <span class="t-kw">for</span> attempt in range(<span class="t-nu">1</span>, RETRIES + <span class="t-nu">1</span>):
+        try:
+            r = requests.get(url, timeout=TIMEOUT)
+            if r.status_code == <span class="t-nu">200</span>:
+                return True, <span class="t-st">&quot;ok&quot;</span>
+            last = f<span class="t-st">&quot;HTTP {r.status_code}&quot;</span>
+        except requests.Timeout:
+            last = <span class="t-st">&quot;timeout&quot;</span>
+        except requests.ConnectionError as e:
+            last = f<span class="t-st">&quot;connection error: {e.__class__.__name__}&quot;</span>
+        if attempt &lt; RETRIES:
+            time.sleep(BACKOFF ** attempt)   <span class="t-cm"># exponential backoff</span>
+    return False, last
+
+
+def <span class="t-kw">alert</span>(subject: str, body: str) -&gt; None:
+    msg = EmailMessage()
+    msg[<span class="t-st">&quot;From&quot;</span>], msg[<span class="t-st">&quot;To&quot;</span>], msg[<span class="t-st">&quot;Subject&quot;</span>] = <span class="t-st">&quot;ops@example.com&quot;</span>, <span class="t-st">&quot;oncall@example.com&quot;</span>, subject
+    msg.set_content(body)
+    with smtplib.SMTP(<span class="t-st">&quot;localhost&quot;</span>, <span class="t-nu">25</span>, timeout=<span class="t-nu">10</span>) as s:
+        s.send_message(msg)
+
+
+def main() -&gt; int:
+    failed = {}
+    <span class="t-kw">for</span> name, url in SERVICES.items():
+        ok, detail = check(name, url)
+        print(f<span class="t-st">&quot;{name:&lt;12} {&#x27;OK&#x27; if ok else &#x27;FAIL&#x27;:&lt;5} {detail}&quot;</span>)
+        if not ok:
+            failed[name] = detail
+    if failed:
+        <span class="t-kw">alert</span>(
+            f<span class="t-st">&quot;[ALERT] {len(failed)} service(s) unhealthy&quot;</span>,
+            <span class="t-st">&quot;\n&quot;</span>.join(f<span class="t-st">&quot;{n}: {d}&quot;</span> <span class="t-kw">for</span> n, d in failed.items()),
+        )
+    return <span class="t-nu">1</span> if failed else <span class="t-nu">0</span>      <span class="t-cm"># exit code, so cron/CI can act on it</span>
+
+
+if __name__ == <span class="t-st">&quot;__main__&quot;</span>:
+    sys.exit(main())
+</code></pre></div>
+<blockquote>
+<p><strong>Jo char cheezein bolni chahiye:</strong> retries with backoff (ek dropped packet
+outage nahi hai), <strong>timeout</strong> har request pe (bina timeout script hang ho
+jaayegi aur cron instances jam honge), <strong>exit code</strong> (cron/CI usse act karta
+hai), aur alert me <strong>detail</strong> (sirf "down" se koi kuch nahi kar sakta).</p>
+</blockquote>
+<h3>Q. "Bash me disk check karo aur 85% se upar pe alert"</h3>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm">#!/usr/bin/env bash</span>
+set -euo pipefail        <span class="t-cm"># fail fast: error, undefined var, pipe failure</span>
+
+THRESHOLD=${THRESHOLD:-85}
+HOSTNAME_S=$(hostname -s)
+problems=()
+
+<span class="t-cm"># NR&gt;1 skips the header; $5 is Use%, $6 is mount point</span>
+while read -r pct mount; do
+  pct=${pct%\%}                         <span class="t-cm"># trailing % hatao</span>
+  if (( pct &gt;= THRESHOLD )); then
+    problems+=(<span class="t-st">&quot;${mount} at ${pct}%&quot;</span>)
+  fi
+done &lt; &lt;(df -hP --exclude-type=tmpfs --exclude-type=devtmpfs | awk <span class="t-st">&#x27;NR&gt;1 {print $5, $6}&#x27;</span>)
+
+if (( ${<span class="t-cm">#problems[@]} &gt; 0 )); then</span>
+  printf <span class="t-st">&#x27;DISK ALERT on %s\n&#x27;</span> <span class="t-st">&quot;$HOSTNAME_S&quot;</span>
+  printf <span class="t-st">&#x27;  %s\n&#x27;</span> <span class="t-st">&quot;${problems[@]}&quot;</span>
+  printf <span class="t-st">&#x27;%s\n&#x27;</span> <span class="t-st">&quot;${problems[@]}&quot;</span> \
+    | mail -s <span class="t-st">&quot;[DISK] ${HOSTNAME_S}: ${#problems[@]} filesystem(s) above ${THRESHOLD}%&quot;</span> oncall@example.com
+  exit 1
+fi
+
+echo <span class="t-st">&quot;all filesystems below ${THRESHOLD}%&quot;</span>
+</code></pre></div>
+<blockquote>
+<p><strong>Bolne wali baatein:</strong> <code>set -euo pipefail</code> (bina iske ek fail hui command
+ke baad script chalti rehti hai aur galat result deti hai), <code>df -P</code> (POSIX
+output — bina iske lambe device naam line wrap karte hain aur awk toot jaata
+hai), <code>&lt; &lt;(...)</code> process substitution (pipe me <code>while</code> subshell me chalta hai
+aur array bahar nahi dikhta — <strong>ye classic bash bug hai</strong>), aur <code>exit 1</code>.</p>
+</blockquote>
+<h3>Q. "Log me errors dhoondho aur count karo, last 10 minute ka"</h3>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm"># plain text logs</span>
+journalctl -u myapp --since <span class="t-st">&quot;10 min ago&quot;</span> -p err --no-pager | wc -l
+
+<span class="t-cm"># top error messages, grouped</span>
+journalctl -u myapp --since <span class="t-st">&quot;1 hour ago&quot;</span> \
+  | grep -oiE <span class="t-st">&quot;(timeout|connection refused|deadlock|oom|500)&quot;</span> \
+  | sort | uniq -c | sort -rn
+
+<span class="t-cm"># JSON logs -- jq, per-field</span>
+journalctl -u myapp --since <span class="t-st">&quot;10 min ago&quot;</span> -o cat \
+  | jq -r <span class="t-st">&#x27;select(.level==&quot;ERROR&quot;) | &quot;\(.service) \(.error_type) \(.msg)&quot;&#x27;</span> \
+  | sort | uniq -c | sort -rn | head
+
+<span class="t-cm"># nginx: top slow requests</span>
+awk <span class="t-st">&#x27;$NF &gt; 1.0 {print $NF, $7}&#x27;</span> /var/log/nginx/access.log | sort -rn | head -20
+</code></pre></div>
+<h3>Q. "Service down ho to restart karo, par infinite loop na ho"</h3>
+<div class="cb"><span class="lang">shell</span><pre><code><span class="t-cm">#!/usr/bin/env bash</span>
+set -euo pipefail
+
+SERVICE=myapp
+STATE_FILE=/var/run/${SERVICE}-watchdog.count
+COOLDOWN=300           <span class="t-cm"># 5 min</span>
+MAX_RESTARTS=3
+
+if systemctl is-active --quiet <span class="t-st">&quot;$SERVICE&quot;</span>; then
+  rm -f <span class="t-st">&quot;$STATE_FILE&quot;</span>
+  exit 0
+fi
+
+count=$(cat <span class="t-st">&quot;$STATE_FILE&quot;</span> 2&gt;/dev/null || echo 0)
+
+<span class="t-cm"># Restart ek fix nahi hai, time khareedna hai. Teen baar ke baad rukna aur</span>
+<span class="t-cm"># insaan ko bulana zaroori hai -- warna watchdog khud outage ban jaata hai.</span>
+if (( count &gt;= MAX_RESTARTS )); then
+  logger -t watchdog <span class="t-st">&quot;${SERVICE} failed ${count} times, NOT restarting, escalating&quot;</span>
+  echo <span class="t-st">&quot;${SERVICE} will not stay up after ${count} restarts. Needs a human.&quot;</span> \
+    | mail -s <span class="t-st">&quot;[CRITICAL] ${SERVICE} restart limit reached&quot;</span> oncall@example.com
+  exit 2
+fi
+
+logger -t watchdog <span class="t-st">&quot;${SERVICE} down, restart attempt $((count + 1))&quot;</span>
+systemctl restart <span class="t-st">&quot;$SERVICE&quot;</span>
+echo $((count + 1)) &gt; <span class="t-st">&quot;$STATE_FILE&quot;</span>
+sleep <span class="t-st">&quot;$COOLDOWN&quot;</span>
+</code></pre></div>
+<blockquote>
+<p><strong>Interview me:</strong> "Restart circuit breaker ke saath hona chahiye. Mere lab me
+watchdog ka threshold 3 failed probes hai aur per-service cooldown 120 second
+— aur ye readiness failure pe restart <strong>nahi</strong> karta, kyunki not-ready ka
+matlab 'traffic na bhejo' hai, 'maar do' nahi."</p>
+</blockquote>
+<h3>Chhote sawaal</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python me REST API call, retry ke saath?</td>
+<td><code>requests</code> + <code>urllib3.util.retry.Retry</code> ko <code>HTTPAdapter</code> me mount karo, ya <code>tenacity</code></td>
+</tr>
+<tr>
+<td>Timeout kyun zaroori?</td>
+<td>Default me <code>requests</code> <strong>infinite</strong> wait karta hai. Ek hung server tumhara script hamesha ke liye block kar dega</td>
+</tr>
+<tr>
+<td>Bash me variable quote kyun?</td>
+<td><code>$var</code> unquoted word-split aur glob-expand hota hai. Space wale path pe script toot jaata hai. Always <code>"$var"</code></td>
+</tr>
+<tr>
+<td><code>[[ ]]</code> vs <code>[ ]</code>?</td>
+<td><code>[[ ]]</code> bash builtin — regex (<code>=~</code>), no word splitting, safer. <code>[ ]</code> POSIX</td>
+</tr>
+<tr>
+<td>Cron me script chal nahi rahi?</td>
+<td>PATH minimal hota hai cron me — absolute paths use karo; <code>%</code> ko escape karo; stderr capture karo (<code>&gt;&gt; log 2&gt;&amp;1</code>); aur <code>crontab -l</code> user check karo</td>
+</tr>
+<tr>
+<td>Cron overlap rokna?</td>
+<td><code>flock -n /var/lock/myjob.lock -c "script.sh"</code></td>
+</tr>
+<tr>
+<td>PowerShell equivalent?</td>
+<td><code>Invoke-RestMethod</code>, <code>Get-Service</code>/<code>Restart-Service</code>, <code>Get-WinEvent</code>, <code>Send-MailMessage</code>, <code>Get-PSDrive</code>/<code>Get-Volume</code> disk ke liye</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="25-postgresql-mysql-monitoring-ke-angle-se"><div class="shead"><span class="idx">25</span><h2>PostgreSQL / MySQL — monitoring ke angle se</h2><label class="mark"><input type="checkbox" id="done-25-postgresql-mysql-monitoring-ke-angle-se"><span>done</span></label></div><div class="sbody">
+<p>JD: "Working knowledge of MySQL, PostgreSQL, or MongoDB." Tumse DBA banne ko
+nahi bola — <strong>slow query aur lock pakadna</strong> aana chahiye.</p>
+<h3>Teen queries jo ratt lo</h3>
+<div class="cb"><span class="lang">sql</span><pre><code>-- <span class="t-nu">1</span>. Abhi kya chal raha hai, aur kaun block hai
+<span class="t-kw">SELECT</span> pid, usename, state, wait_event_type, wait_event,
+       now() - query_start AS running_for,
+       pg_blocking_pids(pid) AS blocked_by,
+       left(query, <span class="t-nu">100</span>) AS query
+<span class="t-kw">FROM</span> pg_stat_activity
+<span class="t-kw">WHERE</span> datname = current_database() AND pid &lt;&gt; pg_backend_pid()
+<span class="t-kw">ORDER</span> <span class="t-kw">BY</span> running_for DESC NULLS LAST;
+
+-- <span class="t-nu">2</span>. Kaunsi query shape sabse mehngi hai
+<span class="t-kw">SELECT</span> calls, <span class="t-fn">round</span>(total_exec_time) AS total_ms, <span class="t-fn">round</span>(mean_exec_time, <span class="t-nu">1</span>) AS mean_ms,
+       rows, left(query, <span class="t-nu">90</span>) AS query
+<span class="t-kw">FROM</span> pg_stat_statements
+<span class="t-kw">ORDER</span> <span class="t-kw">BY</span> total_exec_time DESC <span class="t-kw">LIMIT</span> <span class="t-nu">10</span>;
+
+-- <span class="t-nu">3</span>. Index use ho raha hai ya seq scan
+<span class="t-kw">EXPLAIN</span> (<span class="t-kw">ANALYZE</span>, BUFFERS) <span class="t-kw">SELECT</span> * <span class="t-kw">FROM</span> orders <span class="t-kw">WHERE</span> status = <span class="t-st">&#x27;pending&#x27;</span>;
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slow query kaise pakdoge?</td>
+<td><code>pg_stat_statements</code> (<code>total_exec_time</code> se sort — ek 50ms query jo 10,000 baar chale us 5s query se bura hai jo din me do baar chale). MySQL me slow query log + <code>pt-query-digest</code></td>
+</tr>
+<tr>
+<td><code>log_min_duration_statement</code></td>
+<td>Postgres config — isse upar ki har query log hoti hai. Mere lab me 1000ms set hai</td>
+</tr>
+<tr>
+<td>Lock contention kaise?</td>
+<td><code>pg_locks</code> + <code>pg_blocking_pids(pid)</code>. Mera asli incident: doosra backend reporting job me <code>SELECT ... FOR UPDATE</code> hold kar raha tha, orders ka write path lock timeout de raha tha</td>
+</tr>
+<tr>
+<td><code>idle in transaction</code> kyun khatarnak?</td>
+<td>Session ne transaction khola aur chala gaya — locks aur snapshot hold karta hai, writers block hote hain aur <strong>vacuum ruk jaata hai</strong>. <code>idle_in_transaction_session_timeout</code> set karo</td>
+</tr>
+<tr>
+<td>Connection exhaustion?</td>
+<td><code>pg_stat_database.numbackends</code> vs <code>max_connections</code>. Har service ka pool chhota rakho, aur PgBouncer use karo — Postgres ka har connection ek process hai</td>
+</tr>
+<tr>
+<td>App slow par DB idle — kya?</td>
+<td>Connection <strong>pool</strong> exhaustion. Requests pool pe queue kar rahi hain, DB tak pahunch hi nahi rahi. <code>db_pool_connections_in_use / max</code> dekho</td>
+</tr>
+<tr>
+<td><code>EXPLAIN</code> me kya dekhte ho?</td>
+<td><code>Seq Scan</code> bade table pe (missing index), <code>rows</code> estimate vs actual ka bada farak (stale stats -&gt; <code>ANALYZE</code>), aur nested loop with high loops count</td>
+</tr>
+<tr>
+<td>Index kab nahi banana?</td>
+<td>Write-heavy table pe — har index insert/update ko slow karta hai. Aur low-cardinality column pe (boolean) index bekaar hai</td>
+</tr>
+<tr>
+<td>Cache hit ratio?</td>
+<td><code>blks_hit / (blks_hit + blks_read)</code>. 0.99 se neeche matlab disk se padh raha hai — index missing ya <code>shared_buffers</code> chhota</td>
+</tr>
+<tr>
+<td>Replication lag?</td>
+<td><code>pg_stat_replication</code> me <code>replay_lag</code>, ya <code>pg_last_xact_replay_timestamp()</code>. MySQL me <code>SHOW SLAVE STATUS</code> ka <code>Seconds_Behind_Master</code></td>
+</tr>
+<tr>
+<td>Deadlock?</td>
+<td>Postgres khud detect karke ek transaction abort karta hai. <code>log_lock_waits=on</code> aur logs me "deadlock detected". Fix: locks consistent order me lo</td>
+</tr>
+<tr>
+<td>MongoDB basics?</td>
+<td>Document store, collection, <code>db.coll.find({}).explain("executionStats")</code>, <code>db.currentOp()</code> running ops ke liye, index <code>db.coll.createIndex()</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="26-elk-opensearch-kibana"><div class="shead"><span class="idx">26</span><h2>ELK / OpenSearch / Kibana</h2><label class="mark"><input type="checkbox" id="done-26-elk-opensearch-kibana"><span>done</span></label></div><div class="sbody">
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ELK ke parts?</td>
+<td><strong>Elasticsearch</strong> store+search, <strong>Logstash</strong> ingest/transform, <strong>Kibana</strong> UI. Beats (Filebeat/Metricbeat) shippers</td>
+</tr>
+<tr>
+<td>Logstash vs Filebeat?</td>
+<td>Filebeat lightweight shipper hai (Go, kam RAM) — edge pe. Logstash heavy transform/enrich ke liye — central. Aaj zyadatar Filebeat -&gt; Elasticsearch ingest pipeline</td>
+</tr>
+<tr>
+<td>Index vs document vs shard?</td>
+<td>Index = table jaisa. Document = ek JSON record. Shard = index ka physical piece (primary + replica), jo scaling deta hai</td>
+</tr>
+<tr>
+<td>Shard count kaise chunte ho?</td>
+<td>Shard ko 10-50 GB ke beech rakho. Zyada shards = overhead; kam = ek node pe load. Time-based indices (<code>logs-2026.11.29</code>) + ILM</td>
+</tr>
+<tr>
+<td>ILM kya hai?</td>
+<td>Index Lifecycle Management — hot -&gt; warm -&gt; cold -&gt; delete. Purane logs sasti storage pe, phir auto-delete. Cost control ka main tool</td>
+</tr>
+<tr>
+<td>Index template?</td>
+<td>Naye index pe mappings/settings auto-apply. Bina iske field type galat infer ho jaata hai (number string ban jaata hai)</td>
+</tr>
+<tr>
+<td>Mapping explosion?</td>
+<td>Dynamic mapping har naye field pe field add karti hai — structured log me random keys daalne se index metadata phat jaata hai. Fix: <code>dynamic: strict</code> ya <code>false</code></td>
+</tr>
+<tr>
+<td>Yellow vs red cluster?</td>
+<td><strong>Yellow</strong> = primary shards ok, replica unassigned (single node pe normal). <strong>Red</strong> = koi primary unassigned, <strong>data unavailable</strong>. <code>GET _cluster/allocation/explain</code> se reason</td>
+</tr>
+<tr>
+<td>Kibana me log search?</td>
+<td>Discover me KQL: <code>service: orders and status &gt;= 500</code>, <code>message: *timeout*</code>. Phir visualization/dashboard</td>
+</tr>
+<tr>
+<td>Elasticsearch vs OpenSearch?</td>
+<td>OpenSearch AWS ka fork hai ES 7.10 se (license change ke baad). API largely compatible; Kibana ka counterpart OpenSearch Dashboards</td>
+</tr>
+<tr>
+<td>ELK vs Loki — kab kya?</td>
+<td>ELK: full-text search, complex aggregation, compliance/audit. Loki: sasta, Prometheus jaisa label model, Grafana me metrics ke saath ek jagah. Loki log content index nahi karta — isliye sasta par full-text slow</td>
+</tr>
+<tr>
+<td>Log volume kam kaise?</td>
+<td>Sampling (debug logs drop), structured logging (kam bytes), ILM retention, aur third-party library log levels (<code>httpx</code> INFO pe 80 lines/min bhejta hai — mere lab me yahi hua)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="27-rest-api-git-aur-ci-cd"><div class="shead"><span class="idx">27</span><h2>REST API, Git aur CI/CD</h2><label class="mark"><input type="checkbox" id="done-27-rest-api-git-aur-ci-cd"><span>done</span></label></div><div class="sbody">
+<h3>REST API integration</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status codes jo pata hone chahiye</td>
+<td>200 ok, 201 created, 202 accepted, 204 no content; 400 bad request, 401 unauthenticated, 403 unauthorised, 404, 409 conflict, 422 validation, 429 rate limited; 500, 502 bad gateway, 503 unavailable, 504 gateway timeout</td>
+</tr>
+<tr>
+<td>401 vs 403?</td>
+<td><strong>401</strong> = tum kaun ho pata nahi (token missing/invalid). <strong>403</strong> = pata hai, par permission nahi</td>
+</tr>
+<tr>
+<td>502 vs 503 vs 504?</td>
+<td><strong>502</strong> proxy ko backend se galat response mila. <strong>503</strong> backend hi available nahi. <strong>504</strong> backend ne time pe jawab nahi diya</td>
+</tr>
+<tr>
+<td>Idempotent methods?</td>
+<td>GET, PUT, DELETE, HEAD idempotent. POST nahi — isliye POST retry karna khatarnak hai (double charge). Idempotency key use karte hain</td>
+</tr>
+<tr>
+<td>Retry kis pe karoge?</td>
+<td>Connection errors, timeouts, 429, 502/503/504. <strong>500 pe retry mat karo</strong> blindly, aur POST pe idempotency key ke bina kabhi nahi</td>
+</tr>
+<tr>
+<td>Backoff?</td>
+<td>Exponential + jitter. Bina jitter saare clients ek saath retry karte hain — thundering herd</td>
+</tr>
+<tr>
+<td>Rate limit handle?</td>
+<td>429 ke saath <code>Retry-After</code> header dekho aur usko respect karo</td>
+</tr>
+<tr>
+<td>Auth types?</td>
+<td>API key (header), Bearer/JWT, Basic, OAuth2 client credentials, mTLS</td>
+</tr>
+<tr>
+<td>Grafana API se dashboard?</td>
+<td><code>POST /api/dashboards/db</code> with JSON + Bearer token (service account). <code>GET /api/search</code>, <code>GET /api/health</code>, <code>POST /api/datasources</code></td>
+</tr>
+<tr>
+<td>Prometheus API?</td>
+<td><code>/api/v1/query</code>, <code>/api/v1/query_range</code>, <code>/api/v1/targets</code>, <code>/api/v1/rules</code>, <code>POST /-/reload</code> (needs <code>--web.enable-lifecycle</code>)</td>
+</tr>
+<tr>
+<td>Alertmanager webhook ka shape?</td>
+<td>JSON with <code>status</code>, <code>alerts[]</code>, har alert me <code>labels</code>, <code>annotations</code>, <code>startsAt</code>. Mere lab me notifications service ye receive karke email bhejti hai aur log line banati hai</td>
+</tr>
+<tr>
+<td>Pagination?</td>
+<td>Offset/limit ya cursor. <strong>Cursor better</strong> bade dataset pe — offset deep pages pe slow hota hai. Aur response pe <strong>hard max limit</strong> lagao, warna 40-50 MB response ban jaata hai (mera asli incident)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Git</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>merge vs rebase?</td>
+<td>merge history preserve karta hai (merge commit), rebase linear banata hai. <strong>Shared branch pe rebase mat karo</strong> — history rewrite hoti hai</td>
+</tr>
+<tr>
+<td><code>reset</code> vs <code>revert</code>?</td>
+<td><code>reset</code> history badalta hai (local). <code>revert</code> ek naya commit banata hai jo change undo karta hai — <strong>pushed commit ke liye yahi sahi hai</strong></td>
+</tr>
+<tr>
+<td>cherry-pick?</td>
+<td>Ek specific commit doosri branch pe uthana — hotfix backport ke liye</td>
+</tr>
+<tr>
+<td>stash?</td>
+<td>Kaam temporarily side me rakho: <code>git stash</code>, <code>git stash pop</code></td>
+</tr>
+<tr>
+<td>Conflict resolve?</td>
+<td>File edit karo, <code>git add</code>, phir <code>git rebase --continue</code> / <code>git commit</code>. <code>git diff --name-only --diff-filter=U</code> se conflicted files</td>
+</tr>
+<tr>
+<td>Branching strategy?</td>
+<td>Trunk-based (short-lived branches, feature flags) ya GitFlow. Monitoring configs ke liye trunk-based + PR review</td>
+</tr>
+<tr>
+<td>Secret galti se commit ho gaya?</td>
+<td>Us secret ko <strong>rotate</strong> karo pehle — history se hatana kaafi nahi, wo already leak hai. Phir <code>git filter-repo</code> / BFG se history clean</td>
+</tr>
+</tbody>
+</table></div>
+<h3>CI/CD</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jenkins pipeline stages?</td>
+<td><code>agent</code>, <code>stages { stage('Build'){ steps { ... } } }</code>, <code>post { always/failure }</code>. Declarative pipeline Jenkinsfile me, repo ke saath version controlled</td>
+</tr>
+<tr>
+<td>Jenkins credentials?</td>
+<td>Credentials plugin + <code>withCredentials([...])</code>. Secret kabhi Jenkinsfile me plain nahi</td>
+</tr>
+<tr>
+<td>GitHub Actions ke parts?</td>
+<td><code>on</code> (trigger), <code>jobs</code>, <code>runs-on</code>, <code>steps</code>, <code>uses</code> (action), <code>with</code> (inputs), <code>secrets.X</code>, <code>needs</code> (job dependency), matrix builds</td>
+</tr>
+<tr>
+<td>Monitoring config ka CI kaisa?</td>
+<td><code>promtool check config prometheus.yml</code>, <code>promtool check rules rules/*.yml</code>, <code>promtool test rules</code> (unit tests for alerts!), <code>amtool check-config</code>, aur dashboard JSON validate. Phir deploy + <code>POST /-/reload</code></td>
+</tr>
+<tr>
+<td><code>promtool test rules</code> kya hai?</td>
+<td>Alert rules ka <strong>unit test</strong> — synthetic series do, assert karo ki alert fire hua ya nahi. Isse "alert likha tha par kabhi fire nahi hua" wala problem CI me pakda jaata hai</td>
+</tr>
+<tr>
+<td>Pipeline me secrets?</td>
+<td>Platform secret store (GitHub Secrets, Jenkins Credentials, Azure Key Vault). Log me mask, aur PR from fork pe expose nahi</td>
+</tr>
+<tr>
+<td>Rollback strategy?</td>
+<td>Immutable artifacts + <code>kubectl rollout undo</code> / previous image tag. <code>latest</code> tag kabhi production me nahi — rollback impossible ho jaata hai</td>
+</tr>
+<tr>
+<td>Azure DevOps?</td>
+<td>Pipelines (YAML, GitHub Actions jaisa), Repos, Boards, Artifacts. Concepts transfer hote hain — stages, jobs, tasks, variable groups, service connections</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="28-incident-management-aur-rca"><div class="shead"><span class="idx">28</span><h2>Incident management aur RCA</h2><label class="mark"><input type="checkbox" id="done-28-incident-management-aur-rca"><span>done</span></label></div><div class="sbody">
+<h3>Incident ke dauraan ka structure — ye bolo</h3>
+<ol>
+<li><strong>Detect &amp; acknowledge</strong> — alert aaya, main owner hoon.</li>
+<li><strong>Assess impact</strong> — kitne users, kaunsa feature, kya data loss risk hai. Severity isse decide hoti hai, "kitna scary lag raha hai" se nahi.</li>
+<li><strong>Stabilise first</strong> — rollback, scale, feature flag off, traffic shift. <strong>Mitigation pehle, diagnosis baad me.</strong> Users ko intezaar nahi karana.</li>
+<li><strong>Communicate</strong> — status update fixed interval pe, business language me.</li>
+<li><strong>Diagnose</strong> — metrics, logs, traces, recent changes.</li>
+<li><strong>Fix &amp; verify</strong> — metrics se confirm karo, "lagta hai theek ho gaya" se nahi.</li>
+<li><strong>RCA + preventive action</strong> — timeline, root cause, corrective + preventive, aur monitoring gap.</li>
+</ol>
+<blockquote>
+<p><strong>Sabse important line:</strong> "Mitigation aur root cause alag cheez hain. Pehle
+bleeding roko — rollback ya restart. Root cause baad me, thanda dimaag se.
+Par restart ko fix mat likho — agar RCA me 'restarted the service' likha hai
+to wo RCA nahi hai."</p>
+</blockquote>
+<h3>RCA document ka structure</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Kya likhna hai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summary</td>
+<td>2 line: kya toota, kitni der, kitna impact</td>
+</tr>
+<tr>
+<td>Impact</td>
+<td>Users affected, requests failed, duration, data loss (haan/nahi)</td>
+</tr>
+<tr>
+<td>Timeline</td>
+<td>UTC timestamps: first error, alert fired, ack, mitigation, resolved. Monitoring data se, yaad se nahi</td>
+</tr>
+<tr>
+<td>Root cause</td>
+<td>Actual technical cause. Agar "load badh gaya" likh rahe ho to wo trigger hai, cause nahi — cause wo hai jo load pe toot gaya</td>
+</tr>
+<tr>
+<td>Detection</td>
+<td>Alert se pata chala ya user se? <strong>User se pata chala = monitoring gap, aur wo bhi ek action item hai</strong></td>
+</tr>
+<tr>
+<td>Corrective action</td>
+<td>Jo abhi kiya</td>
+</tr>
+<tr>
+<td>Preventive action</td>
+<td>Jo dobara na ho uske liye, owner aur date ke saath</td>
+</tr>
+<tr>
+<td>Monitoring gap</td>
+<td>Kaunsa alert hota to pehle pata chalta</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Questions</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Severity kaise decide?</td>
+<td>Impact x scope. S1 = complete outage ya data loss. S2 = major feature down ya bada subset affected. S3 = degraded, workaround hai. S4 = cosmetic</td>
+</tr>
+<tr>
+<td>MTTD / MTTA / MTTR?</td>
+<td>Mean time to <strong>detect</strong> (monitoring kitna achha hai), <strong>acknowledge</strong> (on-call process), <strong>resolve</strong> (runbooks + tooling)</td>
+</tr>
+<tr>
+<td>Blameless postmortem kyun?</td>
+<td>Blame hone pe log detail chhupate hain, aur tum asli cause kabhi nahi jaan paate. System ne insaan ko galti karne diya — wo system ka design problem hai</td>
+</tr>
+<tr>
+<td>"5 whys" ka example</td>
+<td>Site down -&gt; app crashed -&gt; OOM -&gt; memory leak in cache -&gt; cache had no size limit -&gt; <strong>code review me resource limits ka checklist item nahi tha</strong>. Asli fix last step pe hai</td>
+</tr>
+<tr>
+<td>Runbook me kya hona chahiye?</td>
+<td>Alert ka matlab, impact, pehle 3 checks (exact commands), mitigation steps, escalation contact, aur related dashboard ka link. Aise likho ki aadhi raat ko neend me padh ke follow kar sako</td>
+</tr>
+<tr>
+<td>Alert aaya par kuch galat nahi tha</td>
+<td>False positive. Threshold ya <code>for</code> duration tune karo, ya rule hi delete karo. Noisy alert asli alert se zyada khatarnak hai</td>
+</tr>
+<tr>
+<td>Same incident teesri baar</td>
+<td>Preventive action nahi hua. Permanent fix ka ticket priority ke saath, aur tab tak detection improve karo</td>
+</tr>
+<tr>
+<td>On-call handover?</td>
+<td>Open incidents, recent changes, kya watch karna hai, aur known-flaky cheezein</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="29-ai-driven-observability-aiops-tumhara-differentiator"><div class="shead"><span class="idx">29</span><h2>AI-driven observability / AIOps — tumhara differentiator</h2><label class="mark"><input type="checkbox" id="done-29-ai-driven-observability-aiops-tumhara-differentiator"><span>done</span></label></div><div class="sbody">
+<p>JD ka last responsibility: "observability modernization initiatives leveraging
+AI-driven analytics, anomaly detection, and intelligent incident management."
+Ye wo jagah hai jahan tumhara MailFlow/Langfuse kaam alag dikhayega — <strong>par
+ek line clear rakho</strong>: AI observability aur infrastructure observability alag
+cheezein hain. Dono bolo, mila ke mat bolo.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AIOps ka asli matlab?</td>
+<td>Operations data (metrics, logs, events, traces) pe ML lagana — anomaly detection, alert correlation/grouping, noise reduction, incident classification, aur predicted failures. Dashboards replace nahi karta, alert fatigue kam karta hai</td>
+</tr>
+<tr>
+<td>Anomaly detection static threshold se behtar kyun?</td>
+<td>Seasonal pattern. Raat 2 baje 10 req/s normal hai, dopahar 2 baje wahi 10 req/s ek outage hai. Static threshold dono me se ek case galat karega</td>
+</tr>
+<tr>
+<td>Prometheus me simple anomaly detection?</td>
+<td><code>predict_linear</code> trend ke liye; week-over-week comparison <code>offset 7d</code> se: <code>rate(x[5m]) / rate(x[5m] offset 7d)</code> — ratio 1 se bahut door = anomaly. Aur <code>holt_winters</code> / <code>double_exponential_smoothing</code> smoothing ke liye</td>
+</tr>
+<tr>
+<td>Alert correlation kya?</td>
+<td>Ek root cause se 15 alerts aate hain. Correlation unko ek incident me group karta hai — time proximity, topology (service dependency graph), aur label overlap se. Alertmanager ka <code>group_by</code> iska simple version hai; <code>inhibit_rules</code> uska causal version</td>
+</tr>
+<tr>
+<td>Log me AI kahan useful?</td>
+<td>Clustering (hazaaron error lines ko 5 patterns me), summarisation (incident channel ka summary), classification (ye DB issue hai ya network), aur unseen-pattern detection (naya error jo pehle kabhi nahi dikha)</td>
+</tr>
+<tr>
+<td>Tum ne AI ops me kya kiya?</td>
+<td>"MailFlow me ek LLM pipeline hai jo roz 100+ emails summarise aur classify karti hai. Langfuse se <strong>har step ka trace</strong> hai — latency, token cost, failure. Provider failover hai, aur prompt change se pehle regression evals chalte hain. Matlab maine LLM system ko ek production service ki tarah monitor kiya hai, demo ki tarah nahi."</td>
+</tr>
+<tr>
+<td>LLM observability me kya monitor karte ho?</td>
+<td>Latency per step, token count aur cost, error/timeout rate per provider, output quality score (eval judges), refusal rate, aur prompt version — kyunki regression usually prompt change se aata hai</td>
+</tr>
+<tr>
+<td>LLM ko incident response me kaise use karoge (honest answer)?</td>
+<td>"Teen jagah jahan mujhe safe lagta hai: logs ka summarisation (10,000 lines -&gt; 5 patterns), RCA draft banane me timeline assemble karna, aur runbook suggestion based on alert labels. Jahan main nahi use karunga: automated remediation action. Jab tak confidence measurable na ho, production me action LLM se nahi lena chahiye."</td>
+</tr>
+<tr>
+<td>Risk kya hai AI ops me?</td>
+<td>Hallucinated root cause jo team ko galat direction me le jaata hai. Isliye AI ka output <strong>evidence ke saath</strong> hona chahiye — kaunsi query, kaunsa log line. Mere lab me yahi principle hai: har claim ke peeche ek query hai jo chalayi ja sakti hai</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="30-hr-round-aur-jo-sawaal-tum-poochoge"><div class="shead"><span class="idx">30</span><h2>HR round aur jo sawaal TUM poochoge</h2><label class="mark"><input type="checkbox" id="done-30-hr-round-aur-jo-sawaal-tum-poochoge"><span>done</span></label></div><div class="sbody">
+<h3>"Tell me about yourself" — 45 second version</h3>
+<blockquote>
+<p>"Mere paas 3 saal ka experience hai Python services production me chalane ka
+Linux pe, aur unke around monitoring banane ka. Current role me main 10+
+Python services operate karta hoon — health checks, auto-restart watchdogs,
+Nginx with HTTPS, email alerting aur runbooks — aur automation Python, Bash
+aur PowerShell me likhta hoon.</p>
+<p>Do incidents jinpe mujhe sabse zyada seekhne ko mila: ek screen slow thi aur
+CPU, DB, errors sab normal the — API 40-50 MB ka response bhej rahi thi, aur
+response-size metric ne pakda; fix pagination tha. Doosra, orders API lock
+timeout de rahi thi bina kisi deploy ke — cause ek doosra backend tha jo wahi
+database share karta tha.</p>
+<p>Iske saath maine ek observability lab banaya hai — 12 Python services,
+Prometheus ke 40 targets, 6 Grafana dashboards code se generate hote hain,
+aur 12 failure scenarios jisme main RCA practice karta hoon. Aur AI side pe
+Langfuse se LLM pipelines ka tracing kiya hai.</p>
+<p>Is role me interest isliye hai ki ye chaar cheezein ek saath hain jo mujhe
+pasand hain: monitoring platforms, Linux troubleshooting, automation, aur AI
+ki taraf observability ka modernisation."</p>
+</blockquote>
+<h3>"Why are you leaving?" / "Why this role?"</h3>
+<blockquote>
+<p>"Mera kaam dhire-dhire development se operations aur monitoring ki taraf shift
+hua hai, aur mujhe wahi side zyada interesting lagta hai — production me kya
+ho raha hai, kyun ho raha hai. Is role me wo pura time ka kaam hai, aur ek
+bade scale pe. Full-stack background mere liye advantage hai: main application
+bhi likh sakta hoon, Linux pe chala bhi sakta hoon, monitor bhi kar sakta
+hoon, aur problem aane pe code level tak ja sakta hoon."</p>
+</blockquote>
+<h3>"Your weakness?" — honest, aur gap ko strength me mod do</h3>
+<blockquote>
+<p>"VictoriaMetrics aur OpenSearch pe mera production hands-on nahi hai. Main
+unke architecture aur query model samajhta hoon — VictoriaMetrics
+Prometheus-compatible hai to meri PromQL waise hi chalegi, aur OpenSearch
+Elasticsearch ka fork hai jahan mera ELK ka kaam transfer hota hai. Jo cheez
+main nahi jaanta usko main seedha bol deta hoon, kyunki monitoring me galat
+confidence se kaafi nuksaan hota hai."</p>
+</blockquote>
+<h3>Behavioural — STAR format, aur asli example</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Kaunsa example use karo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Tough problem you solved"</td>
+<td>40-50 MB response wala — kyunki saare obvious signals galat direction me point kar rahe the</td>
+</tr>
+<tr>
+<td>"Worked with other teams"</td>
+<td>Shared database scheduler wala — do codebase, ek DB, koi shared on-call view nahi</td>
+</tr>
+<tr>
+<td>"Mistake you made"</td>
+<td>Lab ka blocking Redis call — main async middleware me synchronous client call kar raha tha, p95 3-10 second ho gaya tha. Measure kiya, fix kiya, 137ms pe aaya, aur findings me likh diya</td>
+</tr>
+<tr>
+<td>"Disagreement with a decision"</td>
+<td>Watchdog ka probe timeout badhane wala argument — symptom chup karna vs asli fix (pagination)</td>
+</tr>
+<tr>
+<td>"Pressure me kaam"</td>
+<td>Incident during business hours, mitigation pehle phir RCA</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Jo sawaal TUM poochoge — ye bahut matter karta hai</h3>
+<ol>
+<li>"Monitoring stack ka current scale kya hai — kitne services, kitni series, kaunsa TSDB? Prometheus pe hain ya VictoriaMetrics pe migrate ho rahe ho?"</li>
+<li>"L2 ka on-call rotation kaisa hai, aur alert volume per shift roughly kitna hai?" — <em>ye question senior lagta hai, kyunki alert volume hi actual job quality batata hai</em></li>
+<li>"Dashboards aur alert rules version control me hain ya UI me manage hote hain?"</li>
+<li>"AI-driven analytics ka part kis stage pe hai — exploration, POC, ya production me kuch chal raha hai?"</li>
+<li>"Is role me pehle 90 din me success kaisa dikhega?"</li>
+<li>"Team monitoring ko product ki tarah treat karti hai ya support function ki tarah?"</li>
+</ol>
+<h3>Logistics</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sawaal</th>
+<th>Jawab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notice period</td>
+<td>Immediate / jo actual ho — honest bolo</td>
+</tr>
+<tr>
+<td>Current CTC / expected</td>
+<td>Market research karke range bolo, single number nahi. "Role ke scope ke hisaab se X se Y, aur package structure pe flexible hoon"</td>
+</tr>
+<tr>
+<td>Relocation</td>
+<td>Agar Pune/Bangalore chahiye to clear bolo</td>
+</tr>
+<tr>
+<td>"3 years" ka calculation</td>
+<td>Sep 2023 se ab tak — exact months ready rakho, kyunki interviewer calculate karta hai</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+</div></section>
+<section id="31-self-test-72-practice-questions-bina-answers"><div class="shead"><span class="idx">31</span><h2>Self-test — 72 practice questions, bina answers</h2><label class="mark"><input type="checkbox" id="done-31-self-test-72-practice-questions-bina-answers"><span>done</span></label></div><div class="sbody">
+<p>Ye drill hai. Rule ek hi: <strong>zor se jawab bolo, pehle, phir section kholo.</strong>
+Mann me "pata hai" sochna aur bol pana do alag cheezein hain — interview me
+dusri wali chahiye. Bracket me section number hai jahan answer hai.</p>
+<h3>PromQL (sections 1-13)</h3>
+<ol>
+<li>Counter aur gauge me farak kya hai, aur query karne ka tareeka kaise badalta hai? [0]</li>
+<li><code>rate()</code>, <code>irate()</code> aur <code>increase()</code> — kab kaunsa? [2]</li>
+<li><code>rate(sum(x))</code> kyun galat hai? [2]</li>
+<li>Service restart hone pe <code>rate()</code> negative kyun nahi deta? [2]</li>
+<li>Rate window kitna rakhna chahiye aur kyun? [2]</li>
+<li><code>histogram_quantile</code> me <code>le</code> label drop kar diya to kya hoga? [4]</li>
+<li>Histogram aur Summary me se multi-instance setup me kaunsa, aur kyun? [0]</li>
+<li>Average latency dashboard pe kyun nahi rakhte? [4]</li>
+<li>p95 52 MB ke response pe 97 MB kaise dikha? [4]</li>
+<li>Char golden signals kaunse hain aur paanchva kya add karoge? [5]</li>
+<li>Error rate ko count me nahi ratio me kyun alert karte hain? [5]</li>
+<li><code>/health</code> aur <code>/metrics</code> routes ko traffic panel se kyun exclude karte ho? [5]</li>
+<li><code>group_left</code> kab use karte hain? Ek example do. [6]</li>
+<li><code>on()</code> aur <code>ignoring()</code> me farak? [6]</li>
+<li>Scheduler band ho gaya, koi error nahi — alert kaise karoge? [7]</li>
+<li><code>absent()</code> aur <code>absent_over_time()</code> me farak, aur production me kaunsa? [7]</li>
+<li>Disk full hone pe static 85% threshold kyun bura hai? [8]</li>
+<li><code>predict_linear</code>, <code>deriv</code>, <code>delta</code>, <code>increase</code> — kaunsa kis metric type pe? [8]</li>
+<li>Subquery syntax kya hai aur uska cost kya? [9]</li>
+<li>Recording rule kab banate ho? Naming convention kya? [10]</li>
+<li><code>for: 5m</code> kya karta hai, aur usko tune kaise karte ho? [10]</li>
+<li>Multi-window burn rate alert kyun, single window se kya problem? [10]</li>
+<li>Zero se divide hone pe Grafana panel khaali kyun dikhta hai, fix? [11]</li>
+<li>24 ghante ka availability number kaise nikaloge? [11]</li>
+<li>Cardinality explosion kya hai, aur usko kaise pakdoge? [12, 10]</li>
+<li>Scrape config me <code>service</code> label daalne se kya hota hai? [12]</li>
+<li>Grafana panel khaali hai — tumhare pehle paanch step? [13]</li>
+</ol>
+<h3>Grafana (section 21)</h3>
+<ol start="28">
+<li>Grafana metrics store karta hai? Uska apna data kahan rehta hai?</li>
+<li>Production HA me SQLite kyun nahi chalega?</li>
+<li>Datasource <code>uid</code> fix rakhna kyun zaroori hai?</li>
+<li>UI me dashboard edit kiya, restart pe gayab — kyun?</li>
+<li>Template variable multi-value ke saath query me kya likhoge?</li>
+<li><code>$__rate_interval</code> kya hai aur hardcoded <code>[5m]</code> se behtar kyun?</li>
+<li>Grafana alerting aur Prometheus alerting — infra ke liye kaunsa aur kyun?</li>
+<li>Grafana alert ka "Pending" state ka matlab?</li>
+<li>Alert rule me "No Data" ko kaise handle karoge?</li>
+<li>Silence aur mute timing me farak?</li>
+<li>Dashboard bahut slow hai — char cheezein jo karoge?</li>
+<li>Alert fire hua par email nahi aaya — debug order?</li>
+</ol>
+<h3>Linux (section 22)</h3>
+<ol start="40">
+<li>Load average kya measure karta hai, aur usko kis se compare karte ho?</li>
+<li>Load high par CPU idle — kya chal raha hai?</li>
+<li><code>free -h</code> me kaunsa column dekhte ho aur kyun?</li>
+<li>OOM kill confirm kaise karoge, Linux pe aur container me?</li>
+<li><code>df</code> full dikha raha hai par <code>du</code> kuch nahi dikha raha — kya hua?</li>
+<li>Inode exhaustion kya hai aur kaise check karoge?</li>
+<li>"Connection refused" aur "connection timeout" me farak kya batata hai?</li>
+<li>Service chal rahi hai par connect nahi ho raha — pehla check?</li>
+<li><code>iostat -x 1</code> me kaunse do columns matter karte hain?</li>
+<li>systemd me <code>Restart=on-failure</code> ke saath restart loop kaise rokte hain?</li>
+<li><code>Type=simple</code> aur <code>Type=notify</code> me farak?</li>
+<li>Triage ke pehle 60 second me kaunse 6 commands chalaoge?</li>
+</ol>
+<h3>Docker aur Kubernetes (section 23)</h3>
+<ol start="52">
+<li>Exit code 137 ka matlab?</li>
+<li><code>CMD ["app"]</code> aur <code>CMD app</code> me farak — signals pe kya asar?</li>
+<li>Dockerfile me layer order kaise chunte ho?</li>
+<li>Pod <code>CrashLoopBackOff</code> me hai — tumhare pehle teen commands?</li>
+<li><code>kubectl logs --previous</code> kyun zaroori hai?</li>
+<li><code>Pending</code> pod ke teen possible causes?</li>
+<li>Liveness me DB check daalne se kya ho jaata hai?</li>
+<li>Requests aur limits me farak, aur limit cross hone pe CPU vs memory ka behaviour?</li>
+<li>CPU throttling kaise pakdoge?</li>
+<li>kube-state-metrics aur metrics-server me farak?</li>
+<li>ConfigMap badla — pod ko naya value kab milega?</li>
+</ol>
+<h3>Automation, DB, logs (sections 24-27)</h3>
+<ol start="63">
+<li>Health check script me char cheezein jo honi chahiye?</li>
+<li><code>set -euo pipefail</code> kyun?</li>
+<li>Bash me pipe ke andar <code>while</code> loop se array bahar khaali kyun aata hai?</li>
+<li>Cron me script chal nahi rahi — teen common causes?</li>
+<li>Slow query kaise pakdoge Postgres me, aur kis column se sort karoge?</li>
+<li><code>idle in transaction</code> khatarnak kyun hai?</li>
+<li>App slow hai par DB idle hai — kya ho raha hai?</li>
+<li>Elasticsearch cluster yellow aur red me farak?</li>
+<li>ILM kya hai aur cost pe kya asar?</li>
+<li>POST request retry karna khatarnak kyun, aur safe kaise banate ho?</li>
+</ol>
+<h3>Scenario drill — ye out loud structure ke saath bolo (sections 17, 28)</h3>
+<ul>
+<li>API slow hai, CPU aur memory normal — step by step kya karoge?</li>
+<li>Service down hai par alert nahi aaya — teen possible reasons?</li>
+<li>Ek service pe 5xx aa rahe hain par usme deploy nahi hua — kya poochoge?</li>
+<li>Dashboard sab green hai, users complain kar rahe hain — kahan dekhoge?</li>
+<li>Alerts bahut aa rahe hain, team ignore kar rahi hai — char kadam?</li>
+<li>Prometheus ka memory badh gaya — kya check karoge?</li>
+<li>p50 normal, p99 high — kya matlab?</li>
+<li>Memory leak ko OOM se pehle kaise pakdoge?</li>
+<li>Incident ke dauraan tumhara order kya hai — mitigate pehle ya diagnose pehle?</li>
+<li>RCA me "restarted the service" likhna kaafi kyun nahi hai?</li>
+</ul>
+<h3>Apne project pe — ye sabse zyada poocha jayega</h3>
+<ul>
+<li>Apne monitoring setup ka architecture whiteboard pe draw karke samjhao.</li>
+<li>Tumne kaunse custom metrics banaye aur <strong>kyun</strong> banaye?</li>
+<li>Watchdog kaise kaam karta hai, aur usme kaunse do guard rails hain?</li>
+<li>Dashboards code se kyun generate karte ho, UI me kyun nahi?</li>
+<li><code>promql_check.py</code> kya karta hai aur uski zaroorat kyun padi?</li>
+<li>Tumhare do asli incidents — symptom, investigation, root cause, fix, aur
+  monitoring me kya add kiya?</li>
+<li>Lab banate waqt tumse kya galti hui aur usse kya seekha?</li>
+</ul>
+<blockquote>
+<p><strong>Last cheez:</strong> jo cheez tum nahi jaante, usko seedha bol dena. "Us pe mera
+hands-on nahi hai, par architecture ye hai aur mera X ka experience yahan
+transfer hota hai" — ye jawab bluff se hamesha behtar score karta hai, kyunki
+monitoring me galat confidence se outage lamba hota hai, aur interviewer ko
+ye pata hai.</p>
+</blockquote></div></section>
+    <p class="empty" id="nohits" hidden>No section matches that. Try a metric name, a function, or a
+       word like <code>lock</code>, <code>cardinality</code> or <code>absence</code>.</p>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var sections = [].slice.call(document.querySelectorAll("section[id]"));
+  var links = [].slice.call(document.querySelectorAll("#toc a"));
+  var q = document.getElementById("q");
+  var hits = document.getElementById("hits");
+  var nohits = document.getElementById("nohits");
+  var KEY = "promql-prep-done-v1";
+
+  function readDone() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function writeDone(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private window */ }
+  }
+  function paintProgress() {
+    var d = readDone();
+    links.forEach(function (a) {
+      a.classList.toggle("done", d.indexOf(a.getAttribute("href").slice(1)) > -1);
+    });
+    document.getElementById("prog").textContent =
+      d.length + " of " + sections.length + " sections marked";
+    document.getElementById("barfill").style.width =
+      (sections.length ? Math.round((d.length / sections.length) * 100) : 0) + "%";
+  }
+  var initial = readDone();
+  sections.forEach(function (s) {
+    var cb = s.querySelector(".mark input");
+    if (!cb) return;
+    cb.checked = initial.indexOf(s.id) > -1;
+    cb.addEventListener("change", function () {
+      var list = readDone(), i = list.indexOf(s.id);
+      if (cb.checked && i < 0) list.push(s.id);
+      if (!cb.checked && i > -1) list.splice(i, 1);
+      writeDone(list);
+      paintProgress();
+    });
+  });
+  document.getElementById("clearDone").addEventListener("click", function () {
+    writeDone([]);
+    sections.forEach(function (s) {
+      var cb = s.querySelector(".mark input");
+      if (cb) cb.checked = false;
+    });
+    paintProgress();
+  });
+  paintProgress();
+
+  var hay = sections.map(function (s) {
+    return { el: s, text: (s.textContent || "").toLowerCase() };
+  });
+  /* Plain substring matching, no regex. Search terms are whatever the user
+     types -- "5..", "$labels", "rate(" -- and every one of those is regex
+     punctuation. Escaping it correctly is a bug waiting to happen; indexOf
+     cannot be confused by it. */
+  function unhighlight(el) {
+    [].slice.call(el.querySelectorAll("mark")).forEach(function (m) {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    el.normalize();
+  }
+  function highlight(el, term) {
+    var len = term.length;
+    if (!len) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.toLowerCase().indexOf(term) > -1) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var value = node.nodeValue;
+      var lower = value.toLowerCase();
+      var frag = document.createDocumentFragment();
+      var last = 0, at;
+      while ((at = lower.indexOf(term, last)) > -1) {
+        if (at > last) frag.appendChild(document.createTextNode(value.slice(last, at)));
+        var mk = document.createElement("mark");
+        mk.textContent = value.slice(at, at + len);
+        frag.appendChild(mk);
+        last = at + len;
+      }
+      frag.appendChild(document.createTextNode(value.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function runSearch() {
+    var term = q.value.trim().toLowerCase();
+    hay.forEach(function (h) { unhighlight(h.el); });
+    if (!term) {
+      hay.forEach(function (h) { h.el.classList.remove("hide"); });
+      links.forEach(function (a) { a.parentNode.hidden = false; });
+      hits.textContent = "";
+      nohits.hidden = true;
+      return;
+    }
+    var shown = 0;
+    hay.forEach(function (h) {
+      var match = h.text.indexOf(term) > -1;
+      h.el.classList.toggle("hide", !match);
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === h.el.id) a.parentNode.hidden = !match;
+      });
+      if (match) { shown++; highlight(h.el, term); }
+    });
+    hits.textContent = shown + (shown === 1 ? " section" : " sections");
+    nohits.hidden = shown !== 0;
+  }
+  var timer;
+  q.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 110);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== q) {
+      e.preventDefault(); q.focus(); q.select();
+    } else if (e.key === "Escape" && document.activeElement === q) {
+      q.value = ""; runSearch(); q.blur();
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle("on", a.getAttribute("href").slice(1) === en.target.id);
+        });
+      });
+    }, { rootMargin: "-8% 0px -82% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  [].slice.call(document.querySelectorAll(".cb")).forEach(function (box) {
+    var pre = box.querySelector("pre");
+    if (!pre) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", function () {
+      var reset = function () {
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pre.innerText).then(function () {
+          btn.textContent = "Copied"; btn.classList.add("ok"); reset();
+        }, function () {
+          btn.textContent = "Select and copy"; reset();
+        });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = "Press Ctrl+C"; reset();
+      }
+    });
+    box.appendChild(btn);
+  });
+
+  var tocBtn = document.getElementById("toggleToc");
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    tocBtn.hidden = false;
+    tocBtn.addEventListener("click", function () {
+      document.getElementById("toc").classList.toggle("open");
+    });
+  }
+})();
+</script>
+<style>
+/* -------------------------------------------------------------- printing
+   The page is a tool on screen and a handout on paper, and they want
+   different things. On paper there is no search, no scroll-spy and no
+   progress to tick, so all of that goes. The dark code blocks go too:
+   they are right on a screen and wrong on paper, where they cost a lot of
+   ink and lose contrast. Tokens are redefined to the light palette so the
+   PDF never depends on the viewer's theme. */
+@media print {
+  @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+
+  :root, :root[data-theme="dark"] {
+    --ground:#FFFFFF; --surface:#FFFFFF; --surface-2:#EEF2F3;
+    --ink:#101819; --ink-2:#36474D; --ink-3:#5E7076;
+    --rule:#C3CED1; --rule-soft:#DCE3E5;
+    --accent:#0A4F5E; --accent-2:#0A4F5E; --accent-soft:#EAF3F5;
+    --good:#0C5B3E; --bad:#8E2525; --warn:#7A4F08;
+    --code-bg:#F5F8F8; --code-ink:#121B1D; --code-dim:#5A6B70; --code-rule:#CBD6D9;
+    --shadow:none;
+  }
+  html, body { background:#fff; }
+  body { font-size:9.5pt; line-height:1.46; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  .rail, .mark, .cb .cp, .cb .lang, #nohits, .lede .meta { display:none !important; }
+  .wrap { display:block; max-width:none; margin:0; }
+  .main { padding:0; }
+
+  .lede { padding-bottom:8pt; margin-bottom:0; border-bottom:1pt solid var(--rule); }
+  .lede h1 { font-size:20pt; }
+  .lede p { font-size:9.5pt; margin-top:6pt; max-width:none; }
+
+  section { border-bottom:0; padding:12pt 0 0; }
+  .shead { gap:7pt; }
+  .shead .idx { font-size:9pt; padding-top:3pt; min-width:16pt; }
+  h2 { font-size:13.5pt; break-after:avoid; page-break-after:avoid; }
+  h3 { font-size:10.5pt; margin:11pt 0 3pt; break-after:avoid; page-break-after:avoid; }
+  .sbody { padding-left:0; }
+  p, ul, ol { max-width:none; margin-bottom:6pt; }
+  li { margin-bottom:2pt; }
+
+  /* nothing splits across a page if it can be helped */
+  .cb, .tw, blockquote, tr { break-inside:avoid; page-break-inside:avoid; }
+  .cb { margin-bottom:8pt; }
+  .cb pre { font-size:8.3pt; line-height:1.44; padding:7pt 9pt; border:0.6pt solid var(--code-rule); border-radius:3pt; }
+
+  /* token colours restepped for contrast on white */
+  .t-cm { color:#5A6B70; }
+  .t-cm.bad { color:#8E2525; }
+  .t-cm.good { color:#0C5B3E; }
+  .t-st { color:#0C5B3E; }
+  .t-du { color:#7A4F08; }
+  .t-fn { color:#0A4F5E; }
+  .t-nu { color:#8A3660; }
+  .t-kw { color:#55357F; }
+
+  .tw { border:0.6pt solid var(--rule); border-radius:3pt; margin-bottom:8pt; overflow:visible; }
+  table { font-size:8.6pt; }
+  th { font-size:7.6pt; padding:5pt 7pt; }
+  td { padding:5pt 7pt; }
+  td code, th code { font-size:8pt; }
+
+  blockquote { margin:8pt 0 9pt; padding:7pt 9pt; border-left:2pt solid var(--accent); border-radius:0; background:var(--accent-soft); }
+  blockquote p { font-size:9.2pt; }
+
+  code { background:var(--surface-2); font-size:8.6pt; padding:0.5pt 2.5pt; }
+  a { color:var(--accent); text-decoration:none; }
+  mark { background:none; color:inherit; }
+}
+</style>
