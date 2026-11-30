@@ -45,6 +45,16 @@ SHEETS = {
                 "finding rules in or out.",
         "meta": ["15 scenarios", "Symptom to command", "Press / to search"],
     },
+    "standard-statements": {
+        "title": "Standard Statements",
+        "brand": "Standard Statements",
+        "subtitle": "Jo bolna hi bolna hai",
+        "h1": "Lines to have in your pocket",
+        "lede": "Not tied to one question. Each of these can be dropped into almost any answer, "
+                "and each one signals something a list of commands does not. One per answer is "
+                "enough -- three makes it sound rehearsed.",
+        "meta": ["54 statements", "10 sections", "Press / to search"],
+    },
     "linux-answers": {
         "title": "Linux Scenario Answers",
         "brand": "Linux Answers",
